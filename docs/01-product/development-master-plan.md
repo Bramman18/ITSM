@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-15 (CR-0011).
+Last updated: 2026-12-15 (CR-0012).
 
 ## Phases
 
@@ -37,7 +37,7 @@ Last updated: 2026-12-15 (CR-0011).
 | 2   | Organisation management     | Done        | CR-0007              | Removal checks for employees and assets come with those modules      |
 | 3   | User management             | Done        | CR-0005, CR-0011     | Editing a person's name and email comes with employee records       |
 | 4   | Authentication              | Done        | CR-0003, CR-0006     | Two-step login deferred by product owner (US-109)                    |
-| 5   | Session management          | Partly done | CR-0003              | Users viewing and ending their own sessions (US-110)                 |
+| 5   | Session management          | Done        | CR-0003, CR-0012     | Notifying people of sign-ins from new devices comes with US-116      |
 | 6   | Role management             | Partly done | CR-0005              | Custom roles (US-112, later release)                                 |
 | 7   | Permission management       | Done        | CR-0005, CR-0009     | Custom permissions per role come with custom roles (US-112)          |
 | 8   | Tenant-level access control | Done        | CR-0009, CR-0010     | New tenant tables must get Row-Level Security (a test enforces it)   |

@@ -5,8 +5,9 @@ import { z } from "zod";
 import { Alert } from "@/components/ui";
 import { PageShell, formatDateTime } from "@/components/page-shell";
 import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { countMemberSessions } from "@/modules/platform/auth/sessions";
 import { getMember, listTenantRoles } from "@/modules/platform/users/service";
-import { cancelInvitationAction, resendInvitationAction } from "../actions";
+import { cancelInvitationAction, endSessionsAction, resendInvitationAction } from "../actions";
 import { MemberStateBadge } from "../member-ui";
 import { RoleCheckboxes } from "../role-checkboxes";
 import { MemberStatusForm } from "./member-status-form";
@@ -20,6 +21,7 @@ const ACTION_LABELS: Record<string, string> = {
   "role.assignment_changed": "Roles changed",
   "user.suspended": "Suspended",
   "user.reactivated": "Reactivated",
+  "user.sessions_ended": "Sessions ended",
 };
 
 export default function MemberPage(props: PageProps<"/app/people/[userId]">) {
@@ -39,10 +41,11 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
   const { userId } = await params;
   if (!z.uuid().safeParse(userId).success) notFound();
 
-  const [member, roles, query] = await Promise.all([
+  const [member, roles, query, sessionCount] = await Promise.all([
     getMember(user.tenant.id, userId),
     listTenantRoles(user.tenant.id),
     searchParams,
+    countMemberSessions(user.tenant.id, userId),
   ]);
   if (!member) notFound();
 
@@ -99,6 +102,24 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
       {member.state !== "pending" && canManageUsers && member.userId !== user.userId ? (
         <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
           <h2 className="text-sm font-semibold">Access</h2>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-zinc-700 dark:text-zinc-300">
+              {sessionCount === 0
+                ? "Not signed in to this organisation at the moment."
+                : `Signed in to this organisation on ${sessionCount} ${sessionCount === 1 ? "device" : "devices"}.`}
+            </span>
+            {sessionCount > 0 ? (
+              <form action={endSessionsAction}>
+                <input type="hidden" name="userId" value={member.userId} />
+                <button
+                  type="submit"
+                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 hover:border-red-600 dark:border-zinc-700 dark:bg-transparent"
+                >
+                  Sign out of this organisation everywhere
+                </button>
+              </form>
+            ) : null}
+          </div>
           <MemberStatusForm
             userId={member.userId}
             name={member.displayName}
@@ -155,6 +176,15 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Notices({ query }: { query: Record<string, string | string[] | undefined> }) {
+  if (query.sessions === "failed")
+    return <Alert>The sessions could not be ended. Reload the page.</Alert>;
+  if (typeof query.sessions === "string")
+    return (
+      <Alert tone="info">
+        {query.sessions === "1" ? "1 session" : `${query.sessions} sessions`} ended in this
+        organisation.
+      </Alert>
+    );
   if (query.changed === "suspend")
     return (
       <Alert tone="info">

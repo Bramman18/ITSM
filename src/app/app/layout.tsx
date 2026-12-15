@@ -44,13 +44,17 @@ async function HeaderContent() {
         <NavLinks items={items} />
       </div>
       <div className="flex items-center gap-4 text-sm">
-        <div className="hidden text-right sm:block">
+        <Link
+          href="/app/account/sessions"
+          title="My sessions"
+          className="hidden rounded-md px-1 text-right hover:bg-zinc-100 sm:block dark:hover:bg-zinc-900"
+        >
           <p className="leading-tight font-medium">{user.displayName}</p>
           <p className="text-xs leading-tight text-zinc-500">
             {user.tenant?.name ??
               (user.isPlatformAdmin ? "Platform administration" : "No organisation")}
           </p>
-        </div>
+        </Link>
         <form action={signOutAction}>
           <button
             type="submit"

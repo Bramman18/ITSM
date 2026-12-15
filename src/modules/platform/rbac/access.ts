@@ -29,6 +29,7 @@ export const PAGE_ACCESS = {
   "/forgot-password": pub,
   "/reset-password": pub,
   "/app": signedIn,
+  "/app/account/sessions": signedIn,
   "/app/people": tenant("user:read"),
   "/app/people/invite": tenant("user:manage", "role:manage"),
   "/app/people/[userId]": tenant("user:read"),
@@ -63,6 +64,16 @@ export const ACTION_ACCESS = {
   // Signing out must work even when the session has already expired.
   "session.signOut": { file: "app/actions.ts", fn: "signOutAction", ...pub },
   "session.switchTenant": { file: "app/actions.ts", fn: "switchTenantAction", ...signedIn },
+  "account.endSession": {
+    file: "app/account/sessions/actions.ts",
+    fn: "endSessionAction",
+    ...signedIn,
+  },
+  "account.endOtherSessions": {
+    file: "app/account/sessions/actions.ts",
+    fn: "endOtherSessionsAction",
+    ...signedIn,
+  },
   "people.invite": {
     file: "app/people/actions.ts",
     fn: "inviteAction",
@@ -81,6 +92,11 @@ export const ACTION_ACCESS = {
   "people.cancelInvitation": {
     file: "app/people/actions.ts",
     fn: "cancelInvitationAction",
+    ...tenant("user:manage"),
+  },
+  "people.endSessions": {
+    file: "app/people/actions.ts",
+    fn: "endSessionsAction",
     ...tenant("user:manage"),
   },
   "people.changeMember": {

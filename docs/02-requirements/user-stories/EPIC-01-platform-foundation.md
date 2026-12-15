@@ -136,13 +136,14 @@ Acceptance criteria:
 
 **As a** user, **I want** to see my active sessions and end any of them, **so that** I can sign out a lost device.
 
-- Priority: Later · Status: Planned
+- Priority: MVP (brought forward by the product owner, 2026-12-15) · Status: **Done** (CR-0012)
 
 Acceptance criteria:
 
-1. The list shows device/browser, IP address, sign-in time and last activity.
-2. I can end one session or all other sessions.
-3. An administrator can end all sessions of a user in their tenant.
+1. "My sessions" (from my name in the header) lists my open sessions: browser and operating system, IP address, sign-in time, last activity and the organisation each is working in. The one I am using is marked "This device". It works with or without an active organisation.
+2. I can end any one of my other sessions, or all of them at once; my current session stays signed in (to end it, I sign out). Ending takes effect on that device's next request. I cannot end anyone else's session this way.
+3. An administrator with `user:manage` can end all of a member's sessions that are working in their organisation, from the member page, which shows how many there are. Sessions the person has in other organisations are not shown or touched. Administrators cannot do this to themselves (they use "My sessions").
+4. Every ending is audited (`auth.session_ended`, `auth.other_sessions_ended`, `user.sessions_ended`) with the number of sessions ended.
 
 ## US-111 Assign roles to users
 

@@ -30,6 +30,8 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 - Sign-out revokes the session in the database, not just the cookie.
 - Setting a new password revokes all of the user's sessions.
 - A session's active tenant is ignored if the tenant is later suspended, or if the person's membership there is suspended or removed (CR-0011); they go back to choosing an organisation.
+- **My sessions** (`/app/account/sessions`, CR-0012): people see their open sessions (browser and system from the User-Agent, IP, sign-in, last activity, organisation) and end any other one, or all others. The current session is ended only by signing out. A session id that is not the person's own is treated as unknown.
+- Organisation administrators (`user:manage`) can end a member's sessions **working in their organisation** from the member page; sessions in other organisations are neither counted nor touched.
 
 ## Set-up and reset links (`AuthToken`)
 
@@ -63,6 +65,7 @@ The database refuses to change or delete audit events (CR-0009, migration `audit
 | `auth.password_set`                                                     | Password chosen through a set-up link                                                                                                    |
 | `auth.password_reset_requested`                                         | Forgot-password request; metadata has the email and outcome (`sent_reset`, `sent_setup`, `unknown_email`, `not_allowed`, `rate_limited`) |
 | `auth.password_reset`                                                   | Password changed through a reset link                                                                                                    |
+| `auth.session_ended` / `auth.other_sessions_ended`                      | A person ended one or all of their other sessions (CR-0012)                                                                              |
 | `auth.tenant_switched` / `auth.tenant_switch_denied`                    | Tenant selection                                                                                                                         |
 | `platform.admin_bootstrapped`                                           | Platform super administrator created or re-invited                                                                                       |
 | `platform.tenant_created`                                               | Tenant created (CR-0004)                                                                                                                 |
@@ -71,6 +74,7 @@ The database refuses to change or delete audit events (CR-0009, migration `audit
 | `auth.permission_denied`                                                | Page or action refused; metadata lists the missing permissions (CR-0005)                                                                 |
 | `user.invited` / `user.invitation_resent` / `user.invitation_cancelled` | Invitation lifecycle (CR-0005)                                                                                                           |
 | `user.suspended` / `user.reactivated` / `user.removed`                  | Member access changed by an administrator, with reason (CR-0011); removal also lists the roles held                                      |
+| `user.sessions_ended`                                                   | An administrator ended a member's sessions in the organisation, with the number ended (CR-0012)                                          |
 | `role.assignment_changed`                                               | A member's roles changed; metadata has `before` and `after`                                                                              |
 | `organisation.updated`                                                  | Organisation profile changed; metadata has the changed fields as `before` and `after` (CR-0007)                                          |
 | `department.created` / `department.updated` / `department.deleted`      | Department changes, with `before` and/or `after` values (CR-0007)                                                                        |

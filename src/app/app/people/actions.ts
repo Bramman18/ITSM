@@ -12,6 +12,7 @@ import {
   resendInvitation,
   setMemberRoles,
 } from "@/modules/platform/users/service";
+import { endMemberSessions } from "@/modules/platform/auth/sessions";
 import { getRequestInfo } from "@/server/request-info";
 
 /** Re-check the caller's tenant and permissions inside every action. */
@@ -173,4 +174,13 @@ export async function changeMemberAction(
   }
   if (parsed.data.change === "remove") redirect("/app/people?removed=1");
   redirect(`/app/people/${parsed.data.userId}?changed=${parsed.data.change}`);
+}
+
+// ─── Sessions (US-110) ────────────────────────────────────────
+
+export async function endSessionsAction(formData: FormData): Promise<void> {
+  const { tenantId, actor: who } = await actor("people.endSessions");
+  const { userId } = MemberInput.parse({ userId: formData.get("userId") });
+  const result = await endMemberSessions({ tenantId, userId }, who);
+  redirect(`/app/people/${userId}?sessions=${result.ok ? result.ended : "failed"}`);
 }

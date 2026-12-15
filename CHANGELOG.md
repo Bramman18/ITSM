@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0012 — See and end sessions (2026-12-15)
+
+- Added: "My sessions" page (from your name in the header, or the home page) listing your open sessions with device, IP, sign-in time, last activity and organisation (US-110).
+- Added: end one other session, or sign out all other sessions; your current session stays signed in.
+- Added: administrators can sign a member out of their organisation on every device from the member page; other organisations are not affected.
+- Added: audit events `auth.session_ended`, `auth.other_sessions_ended`, `user.sessions_ended`.
+
 ### CR-0011 — Suspend, reactivate and remove members (2026-12-15)
 
 - Added: organisation administrators can suspend, reactivate or remove a member from the member page, with a required reason (US-121).
