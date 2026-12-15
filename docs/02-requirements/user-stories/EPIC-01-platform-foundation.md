@@ -40,25 +40,28 @@ Acceptance criteria:
 
 **As an** organisation administrator, **I want** to maintain my organisation's name, legal name, country and time zone, **so that** records and reports show the correct details.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0007)
 
 Acceptance criteria:
 
-1. Only users with `organisation:manage` can edit; users with `organisation:read` can view.
-2. Changes are validated and audited with before and after values.
+1. Only users with `organisation:manage` can edit; users with `organisation:read` can view. Anyone else gets "not found" and the attempt is audited.
+2. Changes are validated and audited with before and after values. The name is required (2–120 characters); legal name and industry are optional.
+3. Country is chosen from the ISO 3166-1 list and the time zone from the IANA list (current names, e.g. Asia/Kolkata). Values outside those lists are rejected.
+4. Saving without changes records nothing. The page shows the change history (who, when, field: before → after).
 
 ## US-104 Manage departments and locations
 
 **As an** organisation administrator, **I want** to create, rename, nest and remove departments and locations, **so that** users, employees and assets can be mapped to the real organisation structure.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0007) — criterion 3's employee and asset checks are added when those records exist (EPIC employees, EPIC assets).
 
 Acceptance criteria:
 
-1. Department names are unique within an organisation; a department can have a parent department.
-2. A department cannot be its own ancestor.
-3. Removing a department that still has employees or assets is blocked with an explanation.
-4. All changes are audited.
+1. Department names are unique within an organisation, ignoring upper and lower case; a department can have a parent department. Departments have an optional code and cost centre and are listed as a tree.
+2. A department cannot be its own ancestor: the "Part of" list leaves out the department and its sub-departments, and the server refuses a loop.
+3. Removing a department that still has sub-departments is blocked with an explanation. The same applies to employees and assets once they exist.
+4. Locations have a name (unique, ignoring case), an optional address and a country from the ISO list.
+5. All changes (create, change, remove) are audited with before and after values and shown as history on the record. Viewing needs `organisation:read`; changing needs `organisation:manage`.
 
 ## US-105 Invite a user
 

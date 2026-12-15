@@ -4,6 +4,14 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0007 — Organisation profile, departments and locations (2026-12-15)
+
+- Added: "Organisation" area with Profile, Departments and Locations tabs (view with `organisation:read`, edit with `organisation:manage`).
+- Added: edit name, legal name, industry, country (ISO list) and time zone (IANA list) of the organisation.
+- Added: departments with code, cost centre and nesting, shown as a tree; loops and duplicate names (any case) are refused; removal is blocked while sub-departments exist.
+- Added: locations with address and country.
+- Added: change history on each record and audit events `organisation.updated`, `department.*`, `location.*`.
+
 ### CR-0006 — Forgot password (2026-12-15)
 
 - Added: "Forgot password?" on the sign-in page; reset links by email (single-use, 1 hour, max 3 per hour).

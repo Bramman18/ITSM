@@ -66,6 +66,6 @@ docs/                   product, architecture, database, security, testing, depl
 
 ## Current status
 
-Phase 4 (development foundation) complete. Phase 5 (platform foundation) in progress: tenancy, identity, RBAC and audit tables exist; sign-in, sessions, organisation choice, super-administrator set-up, tenant management, the app layout, inviting people, assigning roles and password reset work. Next: organisation profile, departments and locations. See [CHANGELOG.md](CHANGELOG.md) and [docs/changes/](docs/changes/).
+Phase 4 (development foundation) complete. Phase 5 (platform foundation) in progress: tenancy, identity, RBAC and audit tables exist; sign-in, sessions, organisation choice, super-administrator set-up, tenant management, the app layout, inviting people, assigning roles, password reset, and the organisation profile, departments and locations work. Next: audit log viewer and server-side permission test matrix. See [CHANGELOG.md](CHANGELOG.md) and [docs/changes/](docs/changes/).
 
 Local demo login: see [docs/09-devops-deployment/local-development.md](docs/09-devops-deployment/local-development.md#demo-data-and-sign-in).

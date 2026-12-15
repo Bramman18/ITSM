@@ -33,6 +33,8 @@ async function HeaderContent() {
 
   const items: NavItem[] = [{ href: "/app", label: "Home" }];
   if (hasPermissions(user, "user:read")) items.push({ href: "/app/people", label: "People" });
+  if (hasPermissions(user, "organisation:read"))
+    items.push({ href: "/app/organisation", label: "Organisation" });
   if (user.isPlatformAdmin) items.push({ href: "/app/platform/tenants", label: "Tenants" });
 
   return (

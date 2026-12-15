@@ -67,6 +67,9 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 | `auth.permission_denied`                                                | Page or action refused; metadata lists the missing permissions (CR-0005)                                                                 |
 | `user.invited` / `user.invitation_resent` / `user.invitation_cancelled` | Invitation lifecycle (CR-0005)                                                                                                           |
 | `role.assignment_changed`                                               | A member's roles changed; metadata has `before` and `after`                                                                              |
+| `organisation.updated`                                                  | Organisation profile changed; metadata has the changed fields as `before` and `after` (CR-0007)                                          |
+| `department.created` / `department.updated` / `department.deleted`      | Department changes, with `before` and/or `after` values (CR-0007)                                                                        |
+| `location.created` / `location.updated` / `location.deleted`            | Location changes, with `before` and/or `after` values (CR-0007)                                                                          |
 
 ## Permission checks
 

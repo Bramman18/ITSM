@@ -21,3 +21,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0004](CR-0004-tenant-management.md)          | Tenant management for the platform super administrator       | 2026-12-15 | US-101, US-102                         | Done   |
 | [CR-0005](CR-0005-layout-invitations-roles.md)   | App layout, user invitations and role assignment             | 2026-12-15 | US-105, US-111, US-119                 | Done   |
 | [CR-0006](CR-0006-forgot-password.md)            | Forgot password (self-service reset)                         | 2026-12-15 | US-120                                 | Done   |
+| [CR-0007](CR-0007-organisation-structure.md)     | Organisation profile, departments and locations              | 2026-12-15 | US-103, US-104                         | Done   |
