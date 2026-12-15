@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
+import { entityHistory as history } from "@/modules/platform/audit/query";
 import { isCountryCode, isTimeZone } from "./reference";
 
 /**
@@ -53,25 +54,7 @@ class Refused<E extends string> extends Error {
   }
 }
 
-async function history(tenantId: string, entityType: string, entityId: string) {
-  const rows = await withTenant(tenantId, (tx) =>
-    tx.auditEvent.findMany({
-      where: { tenantId, entityType, entityId },
-      include: { actor: { select: { email: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    }),
-  );
-  return rows.map((h) => ({
-    id: h.id,
-    action: h.action,
-    at: h.createdAt,
-    actorEmail: h.actor?.email ?? "system",
-    metadata: (h.metadata ?? {}) as Record<string, unknown>,
-  }));
-}
-
-export type HistoryEntry = Awaited<ReturnType<typeof history>>[number];
+export type { HistoryEntry } from "@/modules/platform/audit/query";
 
 // ─────────────────────────────────────────────────────────────
 // Organisation profile (US-103)
@@ -212,9 +195,17 @@ export async function getDepartment(tenantId: string, id: string) {
 }
 
 export type DepartmentError =
-  "not_found" | "no_organisation" | "name_taken" | "parent_not_found" | "cycle" | "has_children";
+  | "not_found"
+  | "no_organisation"
+  | "name_taken"
+  | "parent_not_found"
+  | "cycle"
+  | "has_children"
+  | "has_employees";
 
-type DeptResult<T> = ({ ok: true } & T) | { ok: false; error: DepartmentError };
+type DeptResult<T> =
+  | ({ ok: true } & T)
+  | { ok: false; error: DepartmentError; /** employees still assigned */ count?: number };
 
 async function departmentGuard<T>(work: () => Promise<DeptResult<T>>): Promise<DeptResult<T>> {
   try {
@@ -344,8 +335,9 @@ export async function updateDepartment(
 }
 
 /**
- * Removal is blocked while the department has sub-departments. Employees and assets
- * do not exist yet; when they do, their checks belong here too (US-104 criterion 3).
+ * Removal is blocked while the department has sub-departments or employees, exited ones
+ * included, because their history refers to it (US-104 criterion 3, US-205). The asset
+ * check comes with asset management.
  */
 export async function deleteDepartment(
   tenantId: string,
@@ -353,13 +345,15 @@ export async function deleteDepartment(
   actor: Actor,
 ): Promise<DeptResult<object>> {
   return departmentGuard(() =>
-    withTenant(tenantId, async (tx) => {
+    withTenant(tenantId, async (tx): Promise<DeptResult<object>> => {
       await lockTenant(tx, tenantId);
       const d = await tx.department.findFirst({ where: { tenantId, id } });
       if (!d) throw new Refused("not_found");
       if ((await tx.department.count({ where: { parentId: id } })) > 0) {
         throw new Refused("has_children");
       }
+      const employees = await tx.employee.count({ where: { tenantId, departmentId: id } });
+      if (employees > 0) return { ok: false, error: "has_employees", count: employees } as const;
       await tx.department.delete({ where: { id } });
       await writeAudit(
         {
@@ -422,9 +416,12 @@ export async function getLocation(tenantId: string, id: string) {
   };
 }
 
-export type LocationError = "not_found" | "no_organisation" | "name_taken" | "invalid_country";
+export type LocationError =
+  "not_found" | "no_organisation" | "name_taken" | "invalid_country" | "has_employees";
 
-type LocResult<T> = ({ ok: true } & T) | { ok: false; error: LocationError };
+type LocResult<T> =
+  | ({ ok: true } & T)
+  | { ok: false; error: LocationError; /** employees still assigned */ count?: number };
 
 async function locationGuard<T>(work: () => Promise<LocResult<T>>): Promise<LocResult<T>> {
   try {
@@ -525,17 +522,19 @@ export async function updateLocation(
   );
 }
 
-/** Nothing refers to locations yet; asset and employee checks will be added with those modules. */
+/** Blocked while employees (exited ones included) are assigned (US-205); assets come later. */
 export async function deleteLocation(
   tenantId: string,
   id: string,
   actor: Actor,
 ): Promise<LocResult<object>> {
   return locationGuard(() =>
-    withTenant(tenantId, async (tx) => {
+    withTenant(tenantId, async (tx): Promise<LocResult<object>> => {
       await lockTenant(tx, tenantId);
       const l = await tx.location.findFirst({ where: { tenantId, id } });
       if (!l) throw new Refused("not_found");
+      const employees = await tx.employee.count({ where: { tenantId, locationId: id } });
+      if (employees > 0) return { ok: false, error: "has_employees", count: employees } as const;
       await tx.location.delete({ where: { id } });
       await writeAudit(
         {

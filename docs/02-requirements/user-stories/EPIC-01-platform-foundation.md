@@ -59,7 +59,7 @@ Acceptance criteria:
 
 1. Department names are unique within an organisation, ignoring upper and lower case; a department can have a parent department. Departments have an optional code and cost centre and are listed as a tree.
 2. A department cannot be its own ancestor: the "Part of" list leaves out the department and its sub-departments, and the server refuses a loop.
-3. Removing a department that still has sub-departments is blocked with an explanation. The same applies to employees and assets once they exist.
+3. Removing a department that still has sub-departments is blocked with an explanation. The same applies to employees (done in CR-0015, US-205) and assets once they exist.
 4. Locations have a name (unique, ignoring case), an optional address and a country from the ISO list.
 5. All changes (create, change, remove) are audited with before and after values and shown as history on the record. Viewing needs `organisation:read`; changing needs `organisation:manage`.
 

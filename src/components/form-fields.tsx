@@ -46,6 +46,7 @@ export function TextField({
   required = false,
   maxLength,
   disabled,
+  type = "text",
 }: {
   label: string;
   name: string;
@@ -55,6 +56,7 @@ export function TextField({
   required?: boolean;
   maxLength?: number;
   disabled?: boolean;
+  type?: "text" | "email" | "date";
 }) {
   const id = `field-${name}`;
   return (
@@ -62,6 +64,7 @@ export function TextField({
       <input
         id={id}
         name={name}
+        type={type}
         required={required}
         maxLength={maxLength}
         disabled={disabled}

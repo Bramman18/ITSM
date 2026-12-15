@@ -115,3 +115,24 @@ export async function auditFilterOptions(tenantId: string) {
     hasSystemEvents: actors.some((a) => a.actorUserId === null),
   };
 }
+
+/** The latest changes to one record, newest first, for its "History" section. */
+export async function entityHistory(tenantId: string, entityType: string, entityId: string) {
+  const rows = await withTenant(tenantId, (tx) =>
+    tx.auditEvent.findMany({
+      where: { tenantId, entityType, entityId },
+      include: { actor: { select: { email: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  );
+  return rows.map((h) => ({
+    id: h.id,
+    action: h.action,
+    at: h.createdAt,
+    actorEmail: h.actor?.email ?? "system",
+    metadata: (h.metadata ?? {}) as Record<string, unknown>,
+  }));
+}
+
+export type HistoryEntry = Awaited<ReturnType<typeof entityHistory>>[number];

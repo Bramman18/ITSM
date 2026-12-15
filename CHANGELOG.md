@@ -4,6 +4,14 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0015 — Employee records (2026-12-16)
+
+- Added: Employees area: list with search and filters, add and edit, direct reports and change history (US-201, US-202).
+- Added: status (Active, On leave, Left) with exit dates; a manager cannot leave while people report to them (US-203).
+- Added: reporting lines with loop protection (US-204).
+- Changed: departments and locations in use by employees cannot be removed (US-205).
+- Added: table `Employee` with database rules and Row-Level Security (migration `employees`); six demo employees in the local seed.
+
 ### CR-0014 — In-app notifications (2026-12-15)
 
 - Added: notification bell with unread count and a Notifications page; opening one marks it read and goes to its page (US-116).

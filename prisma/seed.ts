@@ -3,7 +3,7 @@
  * Run with: npm run db:seed
  *
  * Creates the permission catalogue, a demo tenant ("ABC Technologies") with
- * departments, a location, the system roles, and a demo org admin user.
+ * departments, a location, six demo employees, the system roles, and a demo org admin user.
  *
  * Demo login (local development only):
  *   email:    admin@abc-technologies.test
@@ -67,11 +67,48 @@ async function main() {
     });
   }
 
-  await db.location.upsert({
+  const headOffice = await db.location.upsert({
     where: { organisationId_name: { organisationId: org.id, name: "Head Office" } },
     update: {},
     create: { tenantId: tenant.id, organisationId: org.id, name: "Head Office" },
   });
+
+  // A small demo staff list with reporting lines (fictional people, .test addresses).
+  const departmentId = async (name: string) =>
+    (
+      await db.department.findUniqueOrThrow({
+        where: { organisationId_name: { organisationId: org.id, name } },
+      })
+    ).id;
+  const staff = [
+    ["ABC-001", "Asha", "Raman", "Chief Information Officer", "IT", null],
+    ["ABC-002", "Daniel", "Okoro", "IT Operations Manager", "IT", "ABC-001"],
+    ["ABC-003", "Meera", "Iyer", "Service Desk Analyst", "IT", "ABC-002"],
+    ["ABC-004", "Lucas", "Ferreira", "Security Analyst", "Security", "ABC-001"],
+    ["ABC-005", "Priya", "Nair", "HR Business Partner", "HR", null],
+    ["ABC-006", "Tom", "Becker", "Financial Controller", "Finance", null],
+  ] as const;
+  const employeeIds = new Map<string, string>();
+  for (const [employeeNumber, firstName, lastName, jobTitle, dept, manager] of staff) {
+    const e = await db.employee.upsert({
+      where: { tenantId_employeeNumber: { tenantId: tenant.id, employeeNumber } },
+      update: {},
+      create: {
+        tenantId: tenant.id,
+        organisationId: org.id,
+        employeeNumber,
+        firstName,
+        lastName,
+        jobTitle,
+        workEmail: `${firstName}.${lastName}@abc-technologies.test`.toLowerCase(),
+        startDate: new Date("2023-04-01T00:00:00Z"),
+        departmentId: await departmentId(dept),
+        locationId: headOffice.id,
+        managerId: manager ? employeeIds.get(manager) : null,
+      },
+    });
+    employeeIds.set(employeeNumber, e.id);
+  }
 
   await provisionSystemRoles(db, tenant.id);
 

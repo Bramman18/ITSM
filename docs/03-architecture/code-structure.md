@@ -24,7 +24,7 @@ Browser ──► src/app (page or server action)
 | `src/app/`           | Every screen and server action, arranged exactly like the web addresses. See below.                          |
 | `src/modules/`       | Business logic, one folder per module. No HTML, no Next.js routing.                                          |
 | `src/server/`        | Infrastructure shared by all modules: database clients, settings, email, request details.                    |
-| `src/components/`    | Reusable UI pieces: buttons, alerts, form fields, the page frame.                                            |
+| `src/components/`    | Reusable UI pieces: buttons, alerts, form fields, the page frame, record details and change history.         |
 | `src/generated/`     | Prisma's generated database client. Created by `npm install`; never edited or committed.                     |
 | `prisma/`            | Database schema, migrations (every database change, in order) and the development seed.                      |
 | `tests/integration/` | Tests that run real code against the real database. Unit tests sit next to the code they test (`*.test.ts`). |
@@ -40,7 +40,8 @@ Next.js turns folders into addresses: `src/app/app/people/page.tsx` is the page 
 | `page.tsx`           | `/`                                                                | Anyone (landing page)                          |
 | `(auth)/`            | `/sign-in`, `/set-password`, `/forgot-password`, `/reset-password` | Anyone: getting into an account                |
 | `app/`               | `/app/...`                                                         | Signed-in people: the application itself       |
-| `app/people/`        | `/app/people`                                                      | People and roles in your organisation          |
+| `app/employees/`     | `/app/employees`                                                   | Employee records: list, add, edit              |
+| `app/people/`        | `/app/people`                                                      | People who can sign in, and their roles        |
 | `app/organisation/`  | `/app/organisation`                                                | Organisation profile, departments, locations   |
 | `app/audit/`         | `/app/audit`                                                       | Audit log                                      |
 | `app/account/`       | `/app/account/sessions`                                            | Your own account (sessions)                    |
@@ -63,7 +64,7 @@ Inside a screen folder you will find these files:
 
 ## `src/modules`: business rules
 
-Modules are grouped by area. Today there is one area, `platform`: the foundation every other module builds on. Later phases add areas such as `employees`, `assets` and `service` next to it.
+Modules are grouped by area. `platform` is the foundation every other module builds on; `employees` (Phase 6) is the first business area. Later phases add areas such as `assets` and `service` next to them.
 
 | Module                   | Responsibility                                                             | Main files                                             |
 | ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -74,6 +75,7 @@ Modules are grouped by area. Today there is one area, `platform`: the foundation
 | `platform/organisation`  | Organisation profile, departments, locations                               | `service.ts`, `reference.ts`                           |
 | `platform/audit`         | Writing and searching the audit trail                                      | `audit.ts`, `query.ts`                                 |
 | `platform/notifications` | In-app notifications: `notify` for other modules, reading and marking read | `service.ts`                                           |
+| `employees`              | Employee records, reporting lines, status and exit                         | `service.ts`                                           |
 
 Conventions every module follows:
 

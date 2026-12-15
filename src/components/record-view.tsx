@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/components/page-shell";
-import type { HistoryEntry } from "@/modules/platform/organisation/service";
+import type { HistoryEntry } from "@/modules/platform/audit/query";
 
-const ACTION_LABELS: Record<string, string> = {
-  "organisation.updated": "Profile updated",
-  "department.created": "Created",
-  "department.updated": "Changed",
-  "location.created": "Created",
-  "location.updated": "Changed",
-};
+/** Pieces shared by record pages (departments, locations, employees): details and history. */
+
+const ACTION_LABELS: Record<string, string> = { "organisation.updated": "Profile updated" };
+
+function actionLabel(action: string) {
+  if (ACTION_LABELS[action]) return ACTION_LABELS[action];
+  if (action.endsWith(".created")) return "Created";
+  if (action.endsWith(".updated")) return "Changed";
+  return action;
+}
 
 /**
  * Change history from the audit log. `labels` names the fields; `show` turns a stored
@@ -41,7 +44,7 @@ export function HistoryList({
               <li key={h.id} className="flex flex-col gap-1 text-zinc-700 dark:text-zinc-300">
                 <div className="flex flex-wrap gap-x-3">
                   <span className="text-zinc-500">{formatDateTime(h.at)}</span>
-                  <span className="font-medium">{ACTION_LABELS[h.action] ?? h.action}</span>
+                  <span className="font-medium">{actionLabel(h.action)}</span>
                   <span className="text-zinc-500">by {h.actorEmail}</span>
                 </div>
                 {changed.length > 0 ? (

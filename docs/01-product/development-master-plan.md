@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-15 (CR-0014).
+Last updated: 2026-12-16 (CR-0015).
 
 ## Phases
 
@@ -27,14 +27,15 @@ Last updated: 2026-12-15 (CR-0014).
 | 3     | UI/UX design                                 | Not started | Screens are designed as each feature is built; a design system and wireframes are still to do          |
 | 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
 | 5     | Platform foundation                          | Done        | MVP scope complete and exit criterion met (CR-0003 to CR-0014); custom roles and two-step login deferred |
-| 6–16  | Employee/identity management through launch  | Not started |                                                                                                         |
+| 6     | Employee and identity management             | In progress | See the Phase 6 table below                                                                             |
+| 7–16  | IT asset management through launch           | Not started |                                                                                                         |
 
 ## Phase 5 – Platform foundation
 
 | #   | Item                        | Status      | Change records       | Remaining                                                            |
 | --- | --------------------------- | ----------- | -------------------- | -------------------------------------------------------------------- |
 | 1   | Tenant management           | Done        | CR-0004              |                                                                      |
-| 2   | Organisation management     | Done        | CR-0007              | Removal checks for employees and assets come with those modules      |
+| 2   | Organisation management     | Done        | CR-0007, CR-0015     | Removal check for assets comes with asset management                 |
 | 3   | User management             | Done        | CR-0005, CR-0011     | Editing a person's name and email comes with employee records       |
 | 4   | Authentication              | Done        | CR-0003, CR-0006     | Two-step login deferred by product owner (US-109)                    |
 | 5   | Session management          | Done        | CR-0003, CR-0012     | New-device sign-in notices could use the notification framework      |
@@ -46,6 +47,26 @@ Last updated: 2026-12-15 (CR-0014).
 | 11  | Basic administration        | Done        | CR-0004 to CR-0012   | A tenant settings page when modules need configurable defaults       |
 
 Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
+
+## Phase 6 – Employee and identity management
+
+| #   | Item                              | Status      | Change records   | Remaining                                                                       |
+| --- | --------------------------------- | ----------- | ---------------- | ------------------------------------------------------------------------------- |
+| 1   | Employee management               | Partly done | CR-0015          | Onboarding, transfer and offboarding workflows; CSV import; link to sign-in account |
+| 2   | Department management             | Done        | CR-0007, CR-0015 | Employees are assigned to departments; removal is blocked while assigned        |
+| 3   | Employee-manager relationships    | Done        | CR-0015          | Org chart view later                                                            |
+| 4   | Application catalogue             | Not started |                  |                                                                                 |
+| 5   | Application ownership             | Not started |                  |                                                                                 |
+| 6   | Application access policies       | Not started |                  |                                                                                 |
+| 7   | Access request submission         | Not started |                  |                                                                                 |
+| 8   | Approval workflows                | Not started |                  |                                                                                 |
+| 9   | Access rejection                  | Not started |                  |                                                                                 |
+| 10  | Provisioning task tracking        | Not started |                  |                                                                                 |
+| 11  | Access revocation tracking        | Not started |                  |                                                                                 |
+| 12  | Access history                    | Not started |                  |                                                                                 |
+| 13  | Periodic access reviews           | Not started |                  |                                                                                 |
+
+Phase 6 deliverable: "Employees can request application access and authorised managers or application owners can approve requests."
 
 ---
 

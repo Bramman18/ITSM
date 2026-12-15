@@ -8,7 +8,7 @@ import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/curre
 import { getDepartment, listDepartments } from "@/modules/platform/organisation/service";
 import { deleteDepartmentAction } from "../../actions";
 import { DeleteForm } from "../../org-client";
-import { Detail, DetailGrid, HistoryList, LOADING } from "../../org-ui";
+import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { DepartmentForm } from "../department-form";
 import { parentOptions } from "../tree";
 
@@ -102,7 +102,8 @@ async function Department({
         <section className="flex flex-col gap-2 text-sm">
           <h2 className="font-semibold">Remove department</h2>
           <p className="text-zinc-600 dark:text-zinc-400">
-            A department with sub-departments cannot be removed. Its history stays in the audit log.
+            A department with sub-departments or employees cannot be removed. Its history stays in
+            the audit log.
           </p>
           <DeleteForm
             id={department.id}

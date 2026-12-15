@@ -33,6 +33,8 @@ async function HeaderContent() {
   if (!user) return <div className="flex-1" />;
 
   const items: NavItem[] = [{ href: "/app", label: "Home" }];
+  if (hasPermissions(user, "employee:read"))
+    items.push({ href: "/app/employees", label: "Employees" });
   if (hasPermissions(user, "user:read")) items.push({ href: "/app/people", label: "People" });
   if (hasPermissions(user, "organisation:read"))
     items.push({ href: "/app/organisation", label: "Organisation" });

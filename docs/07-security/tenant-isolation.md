@@ -12,7 +12,7 @@ How Nexora keeps each customer organisation's (tenant's) data apart. Decision: [
 
 ## Row-Level Security
 
-**Protected tables:** Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification (CR-0014). A test fails if a table with a `tenantId` column is added without protection. Session is the only exception: it belongs to the user, and its `tenantId` only records the organisation they are working in.
+**Protected tables:** Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification (CR-0014), Employee (CR-0015). A test fails if a table with a `tenantId` column is added without protection. Session is the only exception: it belongs to the user, and its `tenantId` only records the organisation they are working in.
 
 **How code reaches tenant data** (`src/server/db.ts`):
 

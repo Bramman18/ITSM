@@ -10,7 +10,7 @@ import {
 } from "@/modules/platform/organisation/reference";
 import { getOrganisationProfile } from "@/modules/platform/organisation/service";
 import { OrgTabs } from "./org-client";
-import { Detail, DetailGrid, HistoryList, LOADING } from "./org-ui";
+import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Organisation" };

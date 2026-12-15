@@ -1,0 +1,139 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { z } from "zod";
+import { PageShell } from "@/components/page-shell";
+import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
+import { employeeNames, getEmployee, managerOptions } from "@/modules/employees/service";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
+import { parentOptions } from "../../organisation/departments/tree";
+import { EmployeeForm } from "../employee-form";
+import { EmployeeStatusBadge, STATUS_LABELS, TYPE_LABELS } from "../employee-ui";
+
+export const metadata: Metadata = { title: "Employee" };
+
+const LABELS: Record<string, string> = {
+  employeeNumber: "Employee ID",
+  firstName: "First name",
+  lastName: "Last name",
+  workEmail: "Work email",
+  jobTitle: "Job title",
+  employmentType: "Employment type",
+  status: "Status",
+  startDate: "Start date",
+  exitDate: "Exit date",
+  departmentId: "Department",
+  locationId: "Location",
+  managerId: "Manager",
+};
+
+export default function EmployeePage(props: PageProps<"/app/employees/[id]">) {
+  return (
+    <Suspense fallback={LOADING}>
+      <Employee {...props} />
+    </Suspense>
+  );
+}
+
+async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]">) {
+  const user = await requirePageAccess("/app/employees/[id]");
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const tenantId = user.tenant.id;
+
+  const [employee, departments, locations, query] = await Promise.all([
+    getEmployee(tenantId, id),
+    listDepartments(tenantId),
+    listLocations(tenantId),
+    searchParams,
+  ]);
+  if (!employee) notFound();
+  const canManage = hasPermissions(user, "employee:manage");
+
+  // Names for ids in the history: managers, departments and locations.
+  const managerIds = employee.history.flatMap((h) =>
+    ["before", "after"].map(
+      (side) => (h.metadata[side] as Record<string, unknown> | undefined)?.managerId,
+    ),
+  );
+  const people = await employeeNames(
+    tenantId,
+    managerIds.filter((m): m is string => typeof m === "string"),
+  );
+  const places = new Map([...departments, ...locations].map((r) => [r.id, r.name]));
+  const show = (field: string, value: string) => {
+    if (field === "managerId") return people.get(value) ?? "a removed employee";
+    if (field === "departmentId" || field === "locationId") return places.get(value) ?? "removed";
+    if (field === "status") return STATUS_LABELS[value as keyof typeof STATUS_LABELS] ?? value;
+    if (field === "employmentType") return TYPE_LABELS[value as keyof typeof TYPE_LABELS] ?? value;
+    return value;
+  };
+
+  const notice = query.created ? "Employee added." : query.saved ? "Employee saved." : undefined;
+
+  return (
+    <PageShell
+      title={employee.name}
+      back={{ href: "/app/employees", label: "Employees" }}
+      actions={<EmployeeStatusBadge status={employee.status} />}
+    >
+      {canManage ? (
+        <EmployeeForm
+          // Remount after each save so the form starts from the saved values.
+          key={employee.history[0]?.id ?? employee.id}
+          id={employee.id}
+          notice={notice}
+          employee={employee}
+          departments={parentOptions(departments)}
+          locations={locations.map((l) => ({ value: l.id, label: l.name }))}
+          managers={(await managerOptions(tenantId)).filter((m) => m.value !== employee.id)}
+        />
+      ) : (
+        <DetailGrid>
+          <Detail label="Employee ID">{employee.employeeNumber}</Detail>
+          <Detail label="Work email">{employee.workEmail}</Detail>
+          <Detail label="Job title">{employee.jobTitle}</Detail>
+          <Detail label="Employment type">{TYPE_LABELS[employee.employmentType]}</Detail>
+          <Detail label="Department">{employee.department?.name}</Detail>
+          <Detail label="Location">{employee.location?.name}</Detail>
+          <Detail label="Manager">
+            {employee.manager ? (
+              <Link
+                href={`/app/employees/${employee.manager.id}`}
+                className="text-blue-600 hover:underline"
+              >
+                {employee.manager.name}
+              </Link>
+            ) : null}
+          </Detail>
+          <Detail label="Start date">{employee.startDate}</Detail>
+          <Detail label="Exit date">{employee.exitDate}</Detail>
+        </DetailGrid>
+      )}
+
+      <section className="flex flex-col gap-2 text-sm">
+        <h2 className="font-semibold">Direct reports</h2>
+        {employee.reports.length === 0 ? (
+          <p className="text-zinc-500">None.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {employee.reports.map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/app/employees/${r.id}`}
+                  className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                >
+                  {r.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <HistoryList entries={employee.history} labels={LABELS} show={show} />
+    </PageShell>
+  );
+}

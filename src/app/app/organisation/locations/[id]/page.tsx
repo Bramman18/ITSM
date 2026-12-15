@@ -8,7 +8,7 @@ import { countryName, countryOptions } from "@/modules/platform/organisation/ref
 import { getLocation } from "@/modules/platform/organisation/service";
 import { deleteLocationAction } from "../../actions";
 import { DeleteForm } from "../../org-client";
-import { Detail, DetailGrid, HistoryList, LOADING } from "../../org-ui";
+import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { LocationForm } from "../location-form";
 
 export const metadata: Metadata = { title: "Location" };
@@ -71,7 +71,9 @@ async function Location({ params, searchParams }: PageProps<"/app/organisation/l
       {canManage ? (
         <section className="flex flex-col gap-2 text-sm">
           <h2 className="font-semibold">Remove location</h2>
-          <p className="text-zinc-600 dark:text-zinc-400">Its history stays in the audit log.</p>
+          <p className="text-zinc-600 dark:text-zinc-400">
+            A location with employees cannot be removed. Its history stays in the audit log.
+          </p>
           <DeleteForm
             id={locationId}
             action={deleteLocationAction}

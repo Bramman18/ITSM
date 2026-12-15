@@ -38,6 +38,7 @@ model Tenant {
   auditEvents   AuditEvent[]
   sessions      Session[]
   notifications Notification[]
+  employees     Employee[]
 }
 
 enum OrganisationStatus {
@@ -62,6 +63,7 @@ model Organisation {
   tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   departments Department[]
   locations   Location[]
+  employees   Employee[]
 
   @@unique([tenantId, name])
   @@index([tenantId])
@@ -82,6 +84,7 @@ model Department {
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   parent       Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children     Department[] @relation("DepartmentHierarchy")
+  employees    Employee[]
 
   @@unique([organisationId, name])
   @@index([tenantId])
@@ -103,9 +106,61 @@ model Location {
 
   tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  employees    Employee[]
 
   @@unique([organisationId, name])
   @@index([tenantId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Employees (Phase 6, CR-0015). Staff records, separate from sign-in accounts.
+// ─────────────────────────────────────────────────────────────
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACTOR
+  INTERN
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  EXITED
+}
+
+model Employee {
+  id             String         @id @default(uuid()) @db.Uuid
+  tenantId       String         @db.Uuid
+  organisationId String         @db.Uuid
+  employeeNumber String // the organisation's own employee ID, e.g. "EMP-0042"
+  firstName      String
+  lastName       String
+  workEmail      String? // stored lower-case
+  jobTitle       String?
+  employmentType EmploymentType @default(FULL_TIME)
+  status         EmployeeStatus @default(ACTIVE)
+  startDate      DateTime       @db.Date
+  exitDate       DateTime?      @db.Date // set only when status is EXITED
+  departmentId   String?        @db.Uuid
+  locationId     String?        @db.Uuid
+  managerId      String?        @db.Uuid
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: NoAction)
+  location     Location?    @relation(fields: [locationId], references: [id], onDelete: NoAction)
+  manager      Employee?    @relation("ReportingLine", fields: [managerId], references: [id], onDelete: NoAction)
+  reports      Employee[]   @relation("ReportingLine")
+
+  @@unique([tenantId, employeeNumber])
+  @@unique([tenantId, workEmail])
+  @@index([tenantId, lastName, firstName])
+  @@index([departmentId])
+  @@index([locationId])
+  @@index([managerId])
 }
 
 // ─────────────────────────────────────────────────────────────

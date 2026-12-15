@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui";
 import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments } from "@/modules/platform/organisation/service";
 import { OrgTabs } from "../org-client";
-import { LOADING } from "../org-ui";
+import { LOADING } from "@/components/record-view";
 
 export const metadata: Metadata = { title: "Departments" };
 
