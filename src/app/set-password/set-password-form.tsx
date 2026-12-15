@@ -3,13 +3,21 @@
 import { useActionState } from "react";
 import { Alert, Button, Field } from "@/components/ui";
 import { PASSWORD_MIN_LENGTH } from "@/modules/platform/auth/password-rules";
-import { setPasswordAction, type SetPasswordState } from "./actions";
+import type { SetPasswordState } from "./actions";
 
-export function SetPasswordForm({ token, email }: { token: string; email: string }) {
-  const [state, action, pending] = useActionState<SetPasswordState, FormData>(
-    setPasswordAction,
-    {},
-  );
+/** New-password form shared by the set-up (invitation) and reset pages. */
+export function SetPasswordForm({
+  token,
+  email,
+  action: submit,
+  submitLabel = "Set password",
+}: {
+  token: string;
+  email: string;
+  action: (state: SetPasswordState, formData: FormData) => Promise<SetPasswordState>;
+  submitLabel?: string;
+}) {
+  const [state, action, pending] = useActionState<SetPasswordState, FormData>(submit, {});
 
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -43,7 +51,7 @@ export function SetPasswordForm({ token, email }: { token: string; email: string
         required
       />
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Set password"}
+        {pending ? "Saving…" : submitLabel}
       </Button>
     </form>
   );

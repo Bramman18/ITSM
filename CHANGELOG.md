@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0006 — Forgot password (2026-12-15)
+
+- Added: "Forgot password?" on the sign-in page; reset links by email (single-use, 1 hour, max 3 per hour).
+- Added: "your password was changed" email; reset ends all sessions and clears lockout.
+- Added: audit events `auth.password_reset_requested` and `auth.password_reset`.
+- Changed: set-up and reset links share one code path; using any link voids the person's other outstanding links.
+
 ### CR-0005 — App layout, user invitations and role assignment (2026-12-15)
 
 - Added: shared header on every signed-in page with permission-filtered navigation, current organisation and sign-out.

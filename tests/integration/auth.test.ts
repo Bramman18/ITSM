@@ -111,6 +111,7 @@ describe("set-up links (US-106)", () => {
 
     expect(await completePasswordSetup({ token, password: PASSWORD, ipAddress: null })).toEqual({
       ok: true,
+      userId,
     });
     const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
     expect(user.status).toBe("ACTIVE");

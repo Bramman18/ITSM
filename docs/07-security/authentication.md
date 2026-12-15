@@ -31,31 +31,42 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 - Setting a new password revokes all of the user's sessions.
 - A session's active tenant is ignored if the tenant is later suspended.
 
-## Set-up links (`AuthToken`)
+## Set-up and reset links (`AuthToken`)
 
 - Random 256-bit token; only the SHA-256 hash is stored.
-- Single use (consumed with a conditional update, safe against double submission); valid 7 days.
-- Issuing a new link cancels earlier unused links for the same purpose.
+- Single use (consumed with a conditional update, safe against double submission).
+- Set-up links (`/set-password`, invitations) are valid 7 days; reset links (`/reset-password`, forgotten password) 1 hour. A link only works on its own page.
+- Issuing a new link cancels earlier unused links for the same purpose; using any link cancels all of the person's other outstanding links.
+- Disabled and locked accounts cannot use links. Only accepting an invitation changes the account status (to Active).
 - Expired, used and unknown links all show the same message.
+
+## Forgotten password (CR-0006)
+
+- `/forgot-password` always shows the same message. The lookup and email run after the response (`after()`), so timing does not reveal whether the account exists.
+- Active accounts get a reset link; invited people who never set a password get a fresh set-up link; disabled, locked and unknown emails get nothing.
+- At most 3 emails per account per hour, counted from `auth.password_reset_requested` audit events.
+- A successful reset ends all sessions, clears the lockout counter and emails the owner that the password changed.
 
 ## Audit events
 
-| Action                                                                  | When                                                                     |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `auth.sign_in`                                                          | Successful sign-in (IP, user agent)                                      |
-| `auth.sign_in_failed`                                                   | Wrong password, unknown email, invited or disabled account               |
-| `auth.account_locked`                                                   | The failure that triggers a lockout                                      |
-| `auth.sign_in_blocked_locked`                                           | Attempt while locked                                                     |
-| `auth.sign_out`                                                         | Sign-out                                                                 |
-| `auth.password_set`                                                     | Password chosen through a set-up link                                    |
-| `auth.tenant_switched` / `auth.tenant_switch_denied`                    | Tenant selection                                                         |
-| `platform.admin_bootstrapped`                                           | Platform super administrator created or re-invited                       |
-| `platform.tenant_created`                                               | Tenant created (CR-0004)                                                 |
-| `platform.tenant_admin_invited`                                         | Tenant administrator sent a set-up link or access notice                 |
-| `platform.tenant_suspended` / `platform.tenant_reactivated`             | Tenant status change, with reason; suspension ends sessions              |
-| `auth.permission_denied`                                                | Page or action refused; metadata lists the missing permissions (CR-0005) |
-| `user.invited` / `user.invitation_resent` / `user.invitation_cancelled` | Invitation lifecycle (CR-0005)                                           |
-| `role.assignment_changed`                                               | A member's roles changed; metadata has `before` and `after`              |
+| Action                                                                  | When                                                                                                                                     |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.sign_in`                                                          | Successful sign-in (IP, user agent)                                                                                                      |
+| `auth.sign_in_failed`                                                   | Wrong password, unknown email, invited or disabled account                                                                               |
+| `auth.account_locked`                                                   | The failure that triggers a lockout                                                                                                      |
+| `auth.sign_in_blocked_locked`                                           | Attempt while locked                                                                                                                     |
+| `auth.sign_out`                                                         | Sign-out                                                                                                                                 |
+| `auth.password_set`                                                     | Password chosen through a set-up link                                                                                                    |
+| `auth.password_reset_requested`                                         | Forgot-password request; metadata has the email and outcome (`sent_reset`, `sent_setup`, `unknown_email`, `not_allowed`, `rate_limited`) |
+| `auth.password_reset`                                                   | Password changed through a reset link                                                                                                    |
+| `auth.tenant_switched` / `auth.tenant_switch_denied`                    | Tenant selection                                                                                                                         |
+| `platform.admin_bootstrapped`                                           | Platform super administrator created or re-invited                                                                                       |
+| `platform.tenant_created`                                               | Tenant created (CR-0004)                                                                                                                 |
+| `platform.tenant_admin_invited`                                         | Tenant administrator sent a set-up link or access notice                                                                                 |
+| `platform.tenant_suspended` / `platform.tenant_reactivated`             | Tenant status change, with reason; suspension ends sessions                                                                              |
+| `auth.permission_denied`                                                | Page or action refused; metadata lists the missing permissions (CR-0005)                                                                 |
+| `user.invited` / `user.invitation_resent` / `user.invitation_cancelled` | Invitation lifecycle (CR-0005)                                                                                                           |
+| `role.assignment_changed`                                               | A member's roles changed; metadata has `before` and `after`                                                                              |
 
 ## Permission checks
 

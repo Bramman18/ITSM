@@ -1,6 +1,6 @@
 # EPIC-01: Platform foundation
 
-Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003, tenant management in CR-0004, layout, invitations and role assignment in CR-0005; the other stories are not built yet.
+Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003, tenant management in CR-0004, layout, invitations and role assignment in CR-0005, password reset in CR-0006; the other stories are not built yet.
 
 Exit criterion for the epic: tenant isolation and role-based access tests pass.
 
@@ -252,3 +252,18 @@ Acceptance criteria:
 2. Navigation shows only the areas I am allowed to use (People needs `user:read`; Tenants needs platform super administrator).
 3. The current area is highlighted.
 4. Pages I am not allowed to use return "not found", and the denial is audited.
+
+## US-120 Reset a forgotten password
+
+**As a** user who has forgotten my password, **I want** to get a reset link by email, **so that** I can get back in without asking an administrator.
+
+- Priority: MVP · Status: **Done** (CR-0006)
+
+Acceptance criteria:
+
+1. The sign-in page has a "Forgot password?" link where I enter my email.
+2. The page always shows the same message ("if an account exists, we have emailed a link") and takes about the same time, so it never reveals whether an email has an account.
+3. An active account receives a reset link that works once and expires after 1 hour; requesting a new link cancels older ones. A person who was invited but never set a password receives a fresh set-up link instead. Disabled accounts receive nothing.
+4. At most 3 links are emailed per account per hour; extra requests are silently ignored.
+5. The new password follows the same rules as US-106. Setting it ends all my sessions, clears any lockout, and sends me a "your password was changed" email.
+6. Requests and resets are audited.

@@ -232,67 +232,101 @@ export async function getTenantAccess(userId: string, tenantId: string) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Password set-up links
+// Password links: set-up (invitations) and reset (forgotten password)
 // ─────────────────────────────────────────────────────────────
+
+export type PasswordLinkPurpose = "PASSWORD_SETUP" | "PASSWORD_RESET";
 
 export function passwordSetupUrl(token: string): string {
   return `${env.APP_URL}/set-password?token=${encodeURIComponent(token)}`;
 }
 
-/** Issue a new single-use set-up link, cancelling earlier unused ones. */
-export async function issuePasswordSetup(userId: string, now = new Date()): Promise<string> {
+export function passwordResetUrl(token: string): string {
+  return `${env.APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
+}
+
+function linkLifetimeMs(purpose: PasswordLinkPurpose): number {
+  return purpose === "PASSWORD_SETUP"
+    ? AUTH_POLICY.setupLinkValidDays * 86_400_000
+    : AUTH_POLICY.resetLinkValidMinutes * 60_000;
+}
+
+/** Issue a new single-use link, cancelling earlier unused links of the same purpose. */
+export async function issuePasswordLink(
+  userId: string,
+  purpose: PasswordLinkPurpose,
+  now = new Date(),
+): Promise<string> {
   const token = generateToken();
   await db.$transaction([
     db.authToken.updateMany({
-      where: { userId, purpose: "PASSWORD_SETUP", usedAt: null },
+      where: { userId, purpose, usedAt: null },
       data: { usedAt: now },
     }),
     db.authToken.create({
       data: {
         userId,
-        purpose: "PASSWORD_SETUP",
+        purpose,
         tokenHash: hashToken(token),
         createdAt: now,
-        expiresAt: new Date(now.getTime() + AUTH_POLICY.setupLinkValidDays * 86_400_000),
+        expiresAt: new Date(now.getTime() + linkLifetimeMs(purpose)),
       },
     }),
   ]);
   return token;
 }
 
-async function findUsableSetupToken(token: string, now: Date) {
+export function issuePasswordSetup(userId: string, now = new Date()): Promise<string> {
+  return issuePasswordLink(userId, "PASSWORD_SETUP", now);
+}
+
+async function findUsableLink(token: string, purpose: PasswordLinkPurpose, now: Date) {
   const record = await db.authToken.findUnique({
     where: { tokenHash: hashToken(token) },
     include: { user: true },
   });
   if (
     !record ||
-    record.purpose !== "PASSWORD_SETUP" ||
+    record.purpose !== purpose ||
     record.usedAt ||
     record.expiresAt <= now ||
-    record.user.status === "DISABLED"
+    record.user.status === "DISABLED" ||
+    record.user.status === "LOCKED"
   ) {
     return null;
   }
   return record;
 }
 
-/** For the set-password page: is the link usable, and for which email? */
-export async function describeSetupLink(token: string, now = new Date()) {
-  const record = await findUsableSetupToken(token, now);
+/** For the set/reset password pages: is the link usable, and for which email? */
+export async function describePasswordLink(
+  token: string,
+  purpose: PasswordLinkPurpose,
+  now = new Date(),
+) {
+  const record = await findUsableLink(token, purpose, now);
   return record ? { email: record.user.email } : null;
 }
 
+export function describeSetupLink(token: string, now = new Date()) {
+  return describePasswordLink(token, "PASSWORD_SETUP", now);
+}
+
 export type SetPasswordResult =
-  | { ok: true }
+  | { ok: true; userId: string }
   | { ok: false; reason: "invalid_link" }
   | { ok: false; reason: "weak_password"; problems: PasswordProblem[] };
 
-export async function completePasswordSetup(
-  input: { token: string; password: string; ipAddress: string | null },
+export async function completePasswordLink(
+  input: {
+    token: string;
+    password: string;
+    ipAddress: string | null;
+    purpose: PasswordLinkPurpose;
+  },
   now = new Date(),
 ): Promise<SetPasswordResult> {
-  const record = await findUsableSetupToken(input.token, now);
+  const record = await findUsableLink(input.token, input.purpose, now);
   if (!record) return { ok: false, reason: "invalid_link" };
 
   const problems = checkPasswordStrength(input.password, record.user.email);
@@ -307,9 +341,20 @@ export async function completePasswordSetup(
       data: { usedAt: now },
     });
     if (count === 0) return false;
+    // Any other outstanding link (set-up or reset) stops working once a password is chosen.
+    await tx.authToken.updateMany({
+      where: { userId: record.userId, usedAt: null },
+      data: { usedAt: now },
+    });
     await tx.user.update({
       where: { id: record.userId },
-      data: { passwordHash, status: "ACTIVE", failedLogins: 0, lockedUntil: null },
+      data: {
+        passwordHash,
+        // Accepting an invitation activates the account; other statuses are left alone.
+        status: record.user.status === "INVITED" ? "ACTIVE" : record.user.status,
+        failedLogins: 0,
+        lockedUntil: null,
+      },
     });
     // A new password ends every existing session.
     await tx.session.updateMany({
@@ -317,13 +362,24 @@ export async function completePasswordSetup(
       data: { revokedAt: now },
     });
     await writeAudit(
-      { action: "auth.password_set", actorUserId: record.userId, ipAddress: input.ipAddress },
+      {
+        action: input.purpose === "PASSWORD_SETUP" ? "auth.password_set" : "auth.password_reset",
+        actorUserId: record.userId,
+        ipAddress: input.ipAddress,
+      },
       tx,
     );
     return true;
   });
 
-  return consumed ? { ok: true } : { ok: false, reason: "invalid_link" };
+  return consumed ? { ok: true, userId: record.userId } : { ok: false, reason: "invalid_link" };
+}
+
+export function completePasswordSetup(
+  input: { token: string; password: string; ipAddress: string | null },
+  now = new Date(),
+): Promise<SetPasswordResult> {
+  return completePasswordLink({ ...input, purpose: "PASSWORD_SETUP" }, now);
 }
 
 // ─────────────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Alert, AuthCard } from "@/components/ui";
 import { describeSetupLink } from "@/modules/platform/auth/service";
+import { setPasswordAction } from "./actions";
 import { SetPasswordForm } from "./set-password-form";
 
 export const metadata: Metadata = { title: "Set your password" };
@@ -48,7 +49,7 @@ async function SetPasswordContent({
       <p className="text-sm">
         Account: <span className="font-medium">{link.email}</span>
       </p>
-      <SetPasswordForm token={token} email={link.email} />
+      <SetPasswordForm token={token} email={link.email} action={setPasswordAction} />
     </div>
   );
 }

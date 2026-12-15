@@ -10,6 +10,9 @@ export const AUTH_POLICY = {
   /** Avoid a database write on every request: refresh "last seen" at most this often. */
   sessionTouchIntervalSeconds: 60,
   setupLinkValidDays: 7,
+  resetLinkValidMinutes: 60,
+  /** Reset emails per account per hour; further requests are silently ignored. */
+  resetEmailsPerHour: 3,
 } as const;
 
 const MINUTE = 60_000;
