@@ -13,12 +13,11 @@ import "dotenv/config";
 import { hash } from "@node-rs/argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { SYSTEM_ROLES } from "../src/modules/platform/rbac/catalogue";
 import {
-  PERMISSIONS,
-  SYSTEM_ROLES,
-  permissionParts,
-  type PermissionKey,
-} from "../src/modules/platform/rbac/catalogue";
+  provisionSystemRoles,
+  syncPermissionCatalogue,
+} from "../src/modules/platform/rbac/provision";
 
 const DEMO_ADMIN_EMAIL = "admin@abc-technologies.test";
 const DEMO_ADMIN_PASSWORD = "abc-demo-local-only-2026";
@@ -31,42 +30,8 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
-async function syncPermissions() {
-  for (const [key, description] of Object.entries(PERMISSIONS)) {
-    const { module, action } = permissionParts(key as PermissionKey);
-    await db.permission.upsert({
-      where: { key },
-      update: { description, module, action },
-      create: { key, description, module, action },
-    });
-  }
-}
-
-async function syncSystemRoles(tenantId: string) {
-  const permissions = await db.permission.findMany({ select: { id: true, key: true } });
-  const idByKey = new Map(permissions.map((p) => [p.key, p.id]));
-
-  for (const def of SYSTEM_ROLES) {
-    const role = await db.role.upsert({
-      where: { tenantId_key: { tenantId, key: def.key } },
-      update: { name: def.name, description: def.description, isSystem: true },
-      create: {
-        tenantId,
-        key: def.key,
-        name: def.name,
-        description: def.description,
-        isSystem: true,
-      },
-    });
-    await db.rolePermission.deleteMany({ where: { roleId: role.id } });
-    await db.rolePermission.createMany({
-      data: def.permissions.map((key) => ({ roleId: role.id, permissionId: idByKey.get(key)! })),
-    });
-  }
-}
-
 async function main() {
-  await syncPermissions();
+  await syncPermissionCatalogue(db);
 
   const tenant = await db.tenant.upsert({
     where: { slug: "abc-technologies" },
@@ -104,7 +69,7 @@ async function main() {
     create: { tenantId: tenant.id, organisationId: org.id, name: "Head Office" },
   });
 
-  await syncSystemRoles(tenant.id);
+  await provisionSystemRoles(db, tenant.id);
 
   // Local-only demo login so developers can sign in straight after seeding.
   // Never used outside development: the seed refuses to run in production.

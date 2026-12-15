@@ -40,16 +40,23 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 
 ## Audit events
 
-| Action                                               | When                                                       |
-| ---------------------------------------------------- | ---------------------------------------------------------- |
-| `auth.sign_in`                                       | Successful sign-in (IP, user agent)                        |
-| `auth.sign_in_failed`                                | Wrong password, unknown email, invited or disabled account |
-| `auth.account_locked`                                | The failure that triggers a lockout                        |
-| `auth.sign_in_blocked_locked`                        | Attempt while locked                                       |
-| `auth.sign_out`                                      | Sign-out                                                   |
-| `auth.password_set`                                  | Password chosen through a set-up link                      |
-| `auth.tenant_switched` / `auth.tenant_switch_denied` | Tenant selection                                           |
-| `platform.admin_bootstrapped`                        | Platform super administrator created or re-invited         |
+| Action                                                      | When                                                        |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `auth.sign_in`                                              | Successful sign-in (IP, user agent)                         |
+| `auth.sign_in_failed`                                       | Wrong password, unknown email, invited or disabled account  |
+| `auth.account_locked`                                       | The failure that triggers a lockout                         |
+| `auth.sign_in_blocked_locked`                               | Attempt while locked                                        |
+| `auth.sign_out`                                             | Sign-out                                                    |
+| `auth.password_set`                                         | Password chosen through a set-up link                       |
+| `auth.tenant_switched` / `auth.tenant_switch_denied`        | Tenant selection                                            |
+| `platform.admin_bootstrapped`                               | Platform super administrator created or re-invited          |
+| `platform.tenant_created`                                   | Tenant created (CR-0004)                                    |
+| `platform.tenant_admin_invited`                             | Tenant administrator sent a set-up link or access notice    |
+| `platform.tenant_suspended` / `platform.tenant_reactivated` | Tenant status change, with reason; suspension ends sessions |
+
+## Platform administration
+
+Pages and server actions under `/app/platform/` call `requirePlatformAdmin()` (`auth/current.ts`): signed-out visitors go to sign-in, signed-in users without `isPlatformAdmin` get a 404 so the area is not revealed. Server actions re-check on every call.
 
 ## Two-step login (MFA)
 

@@ -2,7 +2,7 @@ import "server-only";
 import { io } from "next/cache";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { env } from "@/server/env";
 import { AUTH_POLICY } from "./policy";
 import { getSessionByToken, getTenantAccess } from "./service";
@@ -77,5 +77,15 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
+  return user;
+}
+
+/**
+ * For platform administration pages and actions. Signed-in users who are not
+ * platform administrators get "not found", so the area's existence is not revealed.
+ */
+export async function requirePlatformAdmin(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!user.isPlatformAdmin) notFound();
   return user;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui";
 import { requireUser } from "@/modules/platform/auth/current";
@@ -41,10 +42,13 @@ async function AppHome() {
       {user.isPlatformAdmin ? (
         <section className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-100">
           <h2 className="font-semibold">Platform super administrator</h2>
-          <p className="mt-1">
-            You administer the whole Nexora platform. Tenant management (create, suspend and
-            reactivate customer tenants) is the next feature to be built.
-          </p>
+          <p className="mt-1">You administer the whole Nexora platform.</p>
+          <Link
+            href="/app/platform/tenants"
+            className="mt-3 inline-block rounded-md bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700"
+          >
+            Manage tenants →
+          </Link>
         </section>
       ) : null}
 

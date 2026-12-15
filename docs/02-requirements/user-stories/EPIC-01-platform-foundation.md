@@ -1,6 +1,6 @@
 # EPIC-01: Platform foundation
 
-Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003; the other stories are not built yet.
+Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003, tenant management in CR-0004; the other stories are not built yet.
 
 Exit criterion for the epic: tenant isolation and role-based access tests pass.
 
@@ -10,27 +10,31 @@ Exit criterion for the epic: tenant isolation and role-based access tests pass.
 
 **As a** platform super administrator, **I want** to create a tenant with its first organisation and administrator, **so that** a new customer can start using Nexora.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0004)
 
 Acceptance criteria:
 
-1. I enter the tenant name, a unique URL slug, the organisation name and the first administrator's email.
+1. I enter the tenant name, a unique short code (slug: 3–40 lowercase letters, numbers and hyphens), the organisation name and the first administrator's name and email. The slug is suggested from the name.
 2. The tenant starts in `TRIAL` status and receives all system roles.
-3. The administrator receives an invitation and holds the Organisation Administrator role.
-4. A duplicate slug is rejected with a clear message.
-5. The action is written to the audit log as a platform event.
+3. The administrator holds the Organisation Administrator role. A new person receives a set-up link by email; a person who already has a Nexora account receives an "you now have access" email and keeps their password.
+4. I can re-send the set-up link to an administrator who has not set a password yet.
+5. A duplicate or reserved slug is rejected with a clear message.
+6. Only platform super administrators can see or use tenant management; anyone else gets "not found".
+7. The action is written to the audit log as a platform event.
+8. I can see a list of all tenants with status, member count and creation date, and open each one.
 
 ## US-102 Suspend or reactivate a tenant
 
 **As a** platform super administrator, **I want** to suspend a tenant, **so that** access stops immediately when a customer's contract ends or is breached.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0004)
 
 Acceptance criteria:
 
-1. A suspended tenant's users cannot sign in to it, and their active sessions for it end.
-2. Data is kept; reactivation restores access.
-3. Both actions are audited with a reason.
+1. A reason is required to suspend or reactivate.
+2. A suspended tenant's users cannot work in it, and their active sessions for it end at once.
+3. Data is kept; reactivation restores access.
+4. Both actions are audited with the reason and shown in the tenant's history.
 
 ## US-103 Manage the organisation profile
 

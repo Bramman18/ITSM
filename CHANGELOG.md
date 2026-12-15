@@ -4,6 +4,14 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0004 — Tenant management for the platform super administrator (2026-12-15)
+
+- Added: tenant list, create and detail screens under `/app/platform/tenants`, visible only to platform administrators.
+- Added: creating a tenant sets up its organisation, system roles and first administrator, who gets a set-up link (or an access notice if they already use Nexora).
+- Added: re-send set-up link; suspend and reactivate with a required reason, ending active sessions on suspension.
+- Added: tenant history from the audit log (`platform.tenant_*` events).
+- Changed: system-role set-up moved from the seed into a shared module used by tenant creation.
+
 ### CR-0003 — Sign-in, sessions and platform super administrator set-up (2026-12-15)
 
 - Added: sign-in and sign-out with Argon2id passwords, 5-attempt lockout and server-side sessions (30-minute idle, 12-hour maximum).
