@@ -55,14 +55,20 @@ Full guide: [docs/09-devops-deployment/local-development.md](docs/09-devops-depl
 ## Project structure
 
 ```
-prisma/                 schema, migrations, seed
+prisma/                 database schema, migrations, development seed
 src/
-  app/                  Next.js routes (UI pages and /api route handlers)
-  modules/<module>/     business modules (modular monolith) — e.g. platform/rbac
-  server/               server-only infrastructure (db client, env validation)
-  generated/prisma/     generated Prisma client (not committed)
-docs/                   product, architecture, database, security, testing, deployment docs
+  app/                  screens and server actions, arranged like the web addresses
+    (auth)/             sign-in and password pages (public)
+    app/                the signed-in application (/app/...)
+  modules/platform/     business rules: auth, rbac, tenants, users, organisation, audit
+  server/               shared infrastructure: database, settings, email
+  components/           reusable UI pieces
+tests/integration/      real services against the real database
+scripts/                command-line tools
+docs/                   product, requirements, architecture, security, change records, decisions
 ```
+
+New to the code? Read the [code structure guide](docs/03-architecture/code-structure.md).
 
 ## Current status
 

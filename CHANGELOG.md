@@ -4,6 +4,11 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0013 — Code structure guide and folder grouping (2026-12-15)
+
+- Added: `docs/03-architecture/code-structure.md`, a guided tour of the code, plus short READMEs in `src/`, `src/modules/` and `tests/`.
+- Changed: public sign-in and password pages grouped in `src/app/(auth)/` (addresses unchanged).
+
 ### CR-0012 — See and end sessions (2026-12-15)
 
 - Added: "My sessions" page (from your name in the header, or the home page) listing your open sessions with device, IP, sign-in time, last activity and organisation (US-110).

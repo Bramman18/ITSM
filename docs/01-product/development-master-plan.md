@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-15 (CR-0012).
+Last updated: 2026-12-15 (CR-0013).
 
 ## Phases
 
@@ -25,7 +25,7 @@ Last updated: 2026-12-15 (CR-0012).
 | 1     | Product discovery and planning               | Done        | Product description, personas, non-functional requirements, user stories (CR-0001, CR-0002)             |
 | 2     | System architecture and technical design     | Partly done | Architecture overview, ADR-0001 to 0004, schema overview done; API standards and threat model to follow |
 | 3     | UI/UX design                                 | Not started | Screens are designed as each feature is built; a design system and wireframes are still to do          |
-| 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002)                          |
+| 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
 | 5     | Platform foundation                          | In progress | See the Phase 5 table below                                                                             |
 | 6–16  | Employee/identity management through launch  | Not started |                                                                                                         |
 

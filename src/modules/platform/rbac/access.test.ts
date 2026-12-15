@@ -20,7 +20,12 @@ function files(dir: string, name: string): string[] {
 }
 
 const rel = (path: string) => relative(APP_DIR, path).split(sep).join("/");
-const routeOf = (path: string) => "/" + rel(path).replace(/\/?[^/]+$/, "");
+// Route groups such as "(auth)" organise folders without appearing in the address.
+const routeOf = (path: string) =>
+  "/" +
+  rel(path)
+    .replace(/\([\w-]+\)\//g, "")
+    .replace(/\/?[^/]+$/, "");
 const read = (path: string) => readFileSync(path, "utf8");
 
 /** Older guard helpers that pages and actions must no longer call directly. */

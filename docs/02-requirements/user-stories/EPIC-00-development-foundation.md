@@ -74,3 +74,16 @@ Acceptance criteria:
 1. Every change has a change record in `docs/changes/` that links its user stories.
 2. `CHANGELOG.md` names the change record.
 3. Each change is committed with the CR number in the message and pushed to `https://github.com/Bramman18/ITSM`.
+
+## US-007 Code that newcomers can find their way around
+
+**As the** product owner, **I want** the code organised and explained so that anyone opening the repository understands it quickly, **so that** new developers, reviewers and auditors can work with it without a walkthrough.
+
+- Priority: MVP · Status: **Done** (CR-0013)
+
+Acceptance criteria:
+
+1. One guide explains the folders, the path of a request (screen → module → database), what each module does, the file conventions and where a new feature's pieces go (`docs/03-architecture/code-structure.md`).
+2. The main folders (`src/`, `src/modules/`, `tests/`) each have a short README pointing to that guide, and the root README shows the layout.
+3. Folders are grouped by purpose: public sign-in and password pages sit together in `src/app/(auth)/`, without changing any web address.
+4. Tests keep working after reorganisation: the access registry tests understand grouping folders.

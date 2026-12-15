@@ -27,3 +27,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0010](CR-0010-row-level-security.md)          | PostgreSQL Row-Level Security                                        | 2026-12-15 | US-114                                 | Done   |
 | [CR-0011](CR-0011-suspend-remove-members.md)      | Suspend, reactivate and remove members                               | 2026-12-15 | US-121                                 | Done   |
 | [CR-0012](CR-0012-my-sessions.md)                 | See and end sessions                                                 | 2026-12-15 | US-110                                 | Done   |
+| [CR-0013](CR-0013-code-structure-guide.md)        | Code structure guide and folder grouping                             | 2026-12-15 | US-007                                 | Done   |

@@ -30,6 +30,8 @@ A feature is complete only when (master plan §7):
 
 ## Code standards
 
+Where code goes and the conventions modules follow: [code structure](docs/03-architecture/code-structure.md).
+
 - TypeScript strict mode; no `any` without a comment explaining why.
 - Validate all external input (request bodies, query strings, integration payloads) with Zod.
 - Business logic lives in `src/modules/<module>/`, not in route handlers or React components.

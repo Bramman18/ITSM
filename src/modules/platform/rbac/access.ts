@@ -53,14 +53,18 @@ export type PageRoute = keyof typeof PAGE_ACCESS;
  * exported function, so tests can find each one in the source.
  */
 export const ACTION_ACCESS = {
-  "auth.signIn": { file: "sign-in/actions.ts", fn: "signInAction", ...pub },
-  "auth.setPassword": { file: "set-password/actions.ts", fn: "setPasswordAction", ...pub },
+  "auth.signIn": { file: "(auth)/sign-in/actions.ts", fn: "signInAction", ...pub },
+  "auth.setPassword": { file: "(auth)/set-password/actions.ts", fn: "setPasswordAction", ...pub },
   "auth.forgotPassword": {
-    file: "forgot-password/actions.ts",
+    file: "(auth)/forgot-password/actions.ts",
     fn: "forgotPasswordAction",
     ...pub,
   },
-  "auth.resetPassword": { file: "reset-password/actions.ts", fn: "resetPasswordAction", ...pub },
+  "auth.resetPassword": {
+    file: "(auth)/reset-password/actions.ts",
+    fn: "resetPasswordAction",
+    ...pub,
+  },
   // Signing out must work even when the session has already expired.
   "session.signOut": { file: "app/actions.ts", fn: "signOutAction", ...pub },
   "session.switchTenant": { file: "app/actions.ts", fn: "switchTenantAction", ...signedIn },
