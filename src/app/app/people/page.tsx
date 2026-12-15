@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui";
 import { PageShell, formatDateTime, primaryLinkClass } from "@/components/page-shell";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listMembers } from "@/modules/platform/users/service";
 import { MemberStateBadge } from "./member-ui";
 
@@ -22,7 +22,7 @@ export default function PeoplePage(props: PageProps<"/app/people">) {
 }
 
 async function People({ searchParams }: PageProps<"/app/people">) {
-  const user = await requireTenantPermission("user:read");
+  const user = await requirePageAccess("/app/people");
   const [members, query] = await Promise.all([listMembers(user.tenant.id), searchParams]);
   const canInvite = hasPermissions(user, "user:manage", "role:manage");
 

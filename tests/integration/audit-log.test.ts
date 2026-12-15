@@ -11,6 +11,7 @@ import {
   auditFilterOptions,
   searchAuditEvents,
 } from "@/modules/platform/audit/query";
+import { purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -80,7 +81,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db.auditEvent.deleteMany({ where: { tenantId: { in: [tenantId, otherTenantId] } } });
+  await purgeAuditEvents({ tenantId: { in: [tenantId, otherTenantId] } });
   await db.tenant.deleteMany({ where: { id: { in: [tenantId, otherTenantId] } } });
   await db.user.deleteMany({ where: { id: { in: [aliceId, bobId] } } });
   await db.$disconnect();

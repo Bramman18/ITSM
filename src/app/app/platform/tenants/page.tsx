@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { requirePlatformAdmin } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import { listTenants } from "@/modules/platform/tenants/service";
 import { PageShell, formatDateTime, primaryLinkClass } from "@/components/page-shell";
 import { StatusBadge } from "./ui";
@@ -26,7 +26,7 @@ export default function TenantsPage() {
 }
 
 async function TenantTable() {
-  await requirePlatformAdmin();
+  await requirePageAccess("/app/platform/tenants");
   const tenants = await listTenants();
 
   if (tenants.length === 0) {

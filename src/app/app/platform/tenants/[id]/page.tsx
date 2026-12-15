@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { Alert } from "@/components/ui";
-import { requirePlatformAdmin } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import { getTenantDetail } from "@/modules/platform/tenants/service";
 import { resendSetupLinkAction } from "../actions";
 import { PageShell, formatDateTime } from "@/components/page-shell";
@@ -32,7 +32,7 @@ export default function TenantDetailPage(props: PageProps<"/app/platform/tenants
 }
 
 async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/tenants/[id]">) {
-  await requirePlatformAdmin();
+  await requirePageAccess("/app/platform/tenants/[id]");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

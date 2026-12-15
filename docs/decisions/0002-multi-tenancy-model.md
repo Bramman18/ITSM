@@ -23,6 +23,8 @@ Enforcement, in layers:
 2. **Tests:** every module has tenant-isolation tests (user of tenant A cannot read/modify tenant B records).
 3. **Database (planned):** PostgreSQL Row-Level Security policies keyed on a per-transaction `app.tenant_id` setting, as defence in depth before the first commercial release.
 
+Status (CR-0009): layers 1 and 2 are in place. Every module has cross-tenant tests (`tests/integration/tenant-isolation.test.ts`), and a test checks that tenant pages and actions never take the tenant from input. Layer 3 (Row-Level Security) is the next change.
+
 `Tenant` is the isolation boundary; `Organisation` is a legal entity inside a tenant, so a single customer (or later, an MSP) can hold several.
 
 ## Consequences

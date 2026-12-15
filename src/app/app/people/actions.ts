@@ -3,8 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
-import { requireTenantPermission } from "@/modules/platform/auth/current";
+import { requireActionAccess } from "@/modules/platform/auth/current";
+import type { ActionKey } from "@/modules/platform/rbac/access";
 import {
   cancelInvitation,
   inviteUser,
@@ -14,8 +14,8 @@ import {
 import { getRequestInfo } from "@/server/request-info";
 
 /** Re-check the caller's tenant and permissions inside every action. */
-async function actor(...required: PermissionKey[]) {
-  const user = await requireTenantPermission(...required);
+async function actor(action: Extract<ActionKey, `people.${string}`>) {
+  const user = await requireActionAccess(action);
   const { ipAddress } = await getRequestInfo();
   return { tenantId: user.tenant.id, actor: { actorUserId: user.userId, ipAddress } };
 }
@@ -35,7 +35,7 @@ const InviteInput = z.object({
 });
 
 export async function inviteAction(_prev: InviteState, formData: FormData): Promise<InviteState> {
-  const { tenantId, actor: who } = await actor("user:manage", "role:manage");
+  const { tenantId, actor: who } = await actor("people.invite");
   const values = {
     displayName: String(formData.get("displayName") ?? ""),
     email: String(formData.get("email") ?? "").trim(),
@@ -85,7 +85,7 @@ const RolesInput = z.object({
 });
 
 export async function setRolesAction(_prev: RolesState, formData: FormData): Promise<RolesState> {
-  const { tenantId, actor: who } = await actor("role:manage");
+  const { tenantId, actor: who } = await actor("people.setRoles");
   const parsed = RolesInput.safeParse({
     userId: formData.get("userId"),
     roles: formData.getAll("roles").map(String),
@@ -116,7 +116,7 @@ export async function setRolesAction(_prev: RolesState, formData: FormData): Pro
 const MemberInput = z.object({ userId: z.uuid() });
 
 export async function resendInvitationAction(formData: FormData): Promise<void> {
-  const { tenantId, actor: who } = await actor("user:manage");
+  const { tenantId, actor: who } = await actor("people.resendInvitation");
   const { userId } = MemberInput.parse({ userId: formData.get("userId") });
   const result = await resendInvitation({ tenantId, userId }, who);
   const flag = !result.ok ? "failed" : result.emailDelivered ? "sent" : "not-sent";
@@ -124,7 +124,7 @@ export async function resendInvitationAction(formData: FormData): Promise<void> 
 }
 
 export async function cancelInvitationAction(formData: FormData): Promise<void> {
-  const { tenantId, actor: who } = await actor("user:manage");
+  const { tenantId, actor: who } = await actor("people.cancelInvitation");
   const { userId } = MemberInput.parse({ userId: formData.get("userId") });
   const result = await cancelInvitation({ tenantId, userId }, who);
   if (!result.ok) redirect(`/app/people/${userId}?cancel=failed`);

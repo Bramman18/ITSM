@@ -82,3 +82,14 @@ Never use the normal Gmail password, and never commit `.env`.
 ## Tests
 
 `npm test` runs unit tests and integration tests. Integration tests use the local database (Docker must be running) and remove the test data they create.
+
+Audit events are append-only in the database. To remove audit rows by hand (for example after a manual test), do it in one transaction that first enables maintenance:
+
+```sql
+BEGIN;
+SELECT set_config('nexora.audit_maintenance', 'on', true);
+DELETE FROM "AuditEvent" WHERE ...;
+COMMIT;
+```
+
+Tests use `purgeAuditEvents()` from `tests/integration/helpers.ts`, which does the same.

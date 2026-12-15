@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { Alert } from "@/components/ui";
 import { PageShell, formatDateTime } from "@/components/page-shell";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { getMember, listTenantRoles } from "@/modules/platform/users/service";
 import { cancelInvitationAction, resendInvitationAction } from "../actions";
 import { MemberStateBadge } from "../member-ui";
@@ -32,7 +32,7 @@ export default function MemberPage(props: PageProps<"/app/people/[userId]">) {
 }
 
 async function Member({ params, searchParams }: PageProps<"/app/people/[userId]">) {
-  const user = await requireTenantPermission("user:read");
+  const user = await requirePageAccess("/app/people/[userId]");
   const { userId } = await params;
   if (!z.uuid().safeParse(userId).success) notFound();
 

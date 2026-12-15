@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
-import { requireTenantPermission } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import { listTenantRoles } from "@/modules/platform/users/service";
 import { InviteForm } from "./invite-form";
 
@@ -18,7 +18,7 @@ export default function InvitePage() {
 }
 
 async function Invite() {
-  const user = await requireTenantPermission("user:manage", "role:manage");
+  const user = await requirePageAccess("/app/people/invite");
   const roles = await listTenantRoles(user.tenant.id);
   return <InviteForm roles={roles} />;
 }

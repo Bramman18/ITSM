@@ -16,6 +16,7 @@ import {
   issuePasswordLink,
   signIn,
 } from "@/modules/platform/auth/service";
+import { purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -44,10 +45,10 @@ const unused = (userId: string, purpose: "PASSWORD_SETUP" | "PASSWORD_RESET") =>
 afterAll(async () => {
   const users = await db.user.findMany({ where: { email: { endsWith: `-${RUN}@${DOMAIN}` } } });
   const ids = users.map((u) => u.id);
-  await db.auditEvent.deleteMany({
-    where: { OR: [{ actorUserId: { in: ids } }, { entityId: { in: ids } }] },
+  await purgeAuditEvents({ OR: [{ actorUserId: { in: ids } }, { entityId: { in: ids } }] });
+  await purgeAuditEvents({
+    metadata: { path: ["email"], string_ends_with: `-${RUN}@${DOMAIN}` },
   });
-  await db.$executeRaw`DELETE FROM "AuditEvent" WHERE metadata->>'email' LIKE ${`%-${RUN}@${DOMAIN}`}`;
   await db.user.deleteMany({ where: { id: { in: ids } } });
   await db.$disconnect();
 });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PageShell, formatDateTime } from "@/components/page-shell";
-import { requireTenantPermission } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import {
   SYSTEM_ACTOR,
   auditFilterOptions,
@@ -56,7 +56,7 @@ export default function AuditPage(props: PageProps<"/app/audit">) {
 }
 
 async function Audit({ searchParams }: PageProps<"/app/audit">) {
-  const user = await requireTenantPermission("audit:read");
+  const user = await requirePageAccess("/app/audit");
   const raw = await searchParams;
   const { page, ...filters } = Query.parse(
     Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, first(v)])),

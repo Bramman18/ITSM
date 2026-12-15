@@ -174,26 +174,28 @@ Acceptance criteria:
 
 **As a** security administrator, **I want** every page, action and API endpoint to check permissions on the server, **so that** users cannot reach data or actions by bypassing the interface.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0005, CR-0009)
 
 Acceptance criteria:
 
-1. A request without a valid session receives 401 (API) or is redirected to sign-in (pages).
-2. A request without the required permission receives 403 and is audited as denied.
-3. Automated tests cover every route against every system role.
+1. A request without a valid session is redirected to sign-in (pages and server actions). API routes that need a session will answer 401; today the only API route, `/api/health`, is public.
+2. A request without the required permission is answered "not found" (404), so the page or record is not revealed, and is audited as `auth.permission_denied` with the missing permissions and the page or action. (Changed from 403 in CR-0005 for the same reason as US-114 criterion 2.)
+3. Every page, server action and API route is listed in one access registry, and calls its guard before doing anything else. A test fails when one is missing or skips its guard.
+4. Automated tests cover every page and server action against every system role, a platform administrator, a user without an organisation and an anonymous visitor, using real sign-ins. The expected results are published in `docs/07-security/route-access.md`.
 
 ## US-114 Tenant data isolation
 
 **As a** customer, **I want** a guarantee that other customers can never see or change my data, **so that** I can trust Nexora with sensitive information.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **In progress** — criteria 1–3 and 5 done (CR-0009); criterion 4 (Row-Level Security) is the next change.
 
 Acceptance criteria:
 
-1. Every tenant-owned query is filtered by the active tenant from the session, never from client input.
+1. Every tenant-owned query is filtered by the active tenant from the session, never from client input. A test checks that no tenant page or server action reads a tenant id from the form or the address.
 2. Requesting another tenant's record by ID returns 404, not 403, so its existence is not revealed.
 3. Automated tests attempt cross-tenant read, update and delete for every module and must fail to do so.
 4. PostgreSQL Row-Level Security is enabled as a second layer before the first commercial release (ADR-0002).
+5. Audit events cannot be changed or deleted, even directly in the database by the application's account (only a marked maintenance transaction may delete them).
 
 ## US-115 View the audit log
 

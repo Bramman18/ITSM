@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireTenantPermission } from "@/modules/platform/auth/current";
+import { requireActionAccess } from "@/modules/platform/auth/current";
+import type { ActionKey } from "@/modules/platform/rbac/access";
 import {
   createDepartment,
   createLocation,
@@ -19,8 +20,8 @@ import {
 import { getRequestInfo } from "@/server/request-info";
 
 /** Every change needs organisation:manage, re-checked inside the action. */
-async function actor() {
-  const user = await requireTenantPermission("organisation:manage");
+async function actor(action: Extract<ActionKey, `organisation.${string}`>) {
+  const user = await requireActionAccess(action);
   const { ipAddress } = await getRequestInfo();
   return { tenantId: user.tenant.id, who: { actorUserId: user.userId, ipAddress } };
 }
@@ -79,7 +80,7 @@ export async function updateProfileAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const { tenantId, who } = await actor();
+  const { tenantId, who } = await actor("organisation.updateProfile");
   const values = readForm(formData, ["name", "legalName", "industry", "country", "timezone"]);
   const parsed = ProfileInput.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
@@ -120,7 +121,7 @@ export async function saveDepartmentAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const { tenantId, who } = await actor();
+  const { tenantId, who } = await actor("organisation.saveDepartment");
   const id = String(formData.get("id") ?? "");
   const values = readForm(formData, DEPARTMENT_KEYS);
   const parsed = DepartmentInput.safeParse(values);
@@ -142,7 +143,7 @@ export async function deleteDepartmentAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const { tenantId, who } = await actor();
+  const { tenantId, who } = await actor("organisation.deleteDepartment");
   const id = z.uuid().safeParse(formData.get("id"));
   if (!id.success) return { error: "Invalid request." };
   const result = await deleteDepartment(tenantId, id.data, who);
@@ -180,7 +181,7 @@ const LOCATION_KEYS = [
 ] as const;
 
 export async function saveLocationAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { tenantId, who } = await actor();
+  const { tenantId, who } = await actor("organisation.saveLocation");
   const id = String(formData.get("id") ?? "");
   const values = readForm(formData, LOCATION_KEYS);
   const parsed = LocationInput.safeParse(values);
@@ -201,7 +202,7 @@ export async function deleteLocationAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const { tenantId, who } = await actor();
+  const { tenantId, who } = await actor("organisation.deleteLocation");
   const id = z.uuid().safeParse(formData.get("id"));
   if (!id.success) return { error: "Invalid request." };
   const result = await deleteLocation(tenantId, id.data, who);

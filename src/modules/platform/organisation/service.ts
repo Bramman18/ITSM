@@ -103,6 +103,8 @@ export async function updateOrganisationProfile(
   input: ProfileInput,
   actor: Actor,
 ): Promise<{ ok: true; changed: boolean } | { ok: false; error: ProfileError }> {
+  // Only the known fields are written and audited, whatever else the caller passed.
+  input = pick<ProfileInput>(input, PROFILE_FIELDS);
   if (input.country && !isCountryCode(input.country))
     return { ok: false, error: "invalid_country" };
   if (!isTimeZone(input.timezone)) return { ok: false, error: "invalid_timezone" };
@@ -268,6 +270,8 @@ export async function createDepartment(
   input: DepartmentInput,
   actor: Actor,
 ): Promise<DeptResult<{ id: string }>> {
+  // Only the known fields are written and audited, whatever else the caller passed.
+  input = pick<DepartmentInput>(input, DEPARTMENT_FIELDS);
   return departmentGuard(() =>
     db.$transaction(async (tx) => {
       await lockTenant(tx, tenantId);
@@ -302,6 +306,8 @@ export async function updateDepartment(
   input: DepartmentInput,
   actor: Actor,
 ): Promise<DeptResult<{ changed: boolean }>> {
+  // Only the known fields are written and audited, whatever else the caller passed.
+  input = pick<DepartmentInput>(input, DEPARTMENT_FIELDS);
   return departmentGuard<{ changed: boolean }>(() =>
     db.$transaction(async (tx) => {
       await lockTenant(tx, tenantId);
@@ -444,6 +450,8 @@ export async function createLocation(
   input: LocationInput,
   actor: Actor,
 ): Promise<LocResult<{ id: string }>> {
+  // Only the known fields are written and audited, whatever else the caller passed.
+  input = pick<LocationInput>(input, LOCATION_FIELDS);
   if (input.country && !isCountryCode(input.country))
     return { ok: false, error: "invalid_country" };
   return locationGuard(() =>
@@ -477,6 +485,8 @@ export async function updateLocation(
   input: LocationInput,
   actor: Actor,
 ): Promise<LocResult<{ changed: boolean }>> {
+  // Only the known fields are written and audited, whatever else the caller passed.
+  input = pick<LocationInput>(input, LOCATION_FIELDS);
   if (input.country && !isCountryCode(input.country))
     return { ok: false, error: "invalid_country" };
   return locationGuard<{ changed: boolean }>(() =>

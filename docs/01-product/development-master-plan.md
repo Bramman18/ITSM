@@ -12,6 +12,43 @@
 
 ---
 
+# 0. PROGRESS TRACKER
+
+Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
+
+Last updated: 2026-12-15 (CR-0009).
+
+## Phases
+
+| Phase | Name                                         | Status      | Notes                                                                                                   |
+| ----- | -------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| 1     | Product discovery and planning               | Done        | Product description, personas, non-functional requirements, user stories (CR-0001, CR-0002)             |
+| 2     | System architecture and technical design     | Partly done | Architecture overview, ADR-0001 to 0004, schema overview done; API standards and threat model to follow |
+| 3     | UI/UX design                                 | Not started | Screens are designed as each feature is built; a design system and wireframes are still to do          |
+| 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002)                          |
+| 5     | Platform foundation                          | In progress | See the Phase 5 table below                                                                             |
+| 6–16  | Employee/identity management through launch  | Not started |                                                                                                         |
+
+## Phase 5 – Platform foundation
+
+| #   | Item                        | Status      | Change records       | Remaining                                                            |
+| --- | --------------------------- | ----------- | -------------------- | -------------------------------------------------------------------- |
+| 1   | Tenant management           | Done        | CR-0004              |                                                                      |
+| 2   | Organisation management     | Done        | CR-0007              | Removal checks for employees and assets come with those modules      |
+| 3   | User management             | Partly done | CR-0005              | Suspend or remove members                                            |
+| 4   | Authentication              | Done        | CR-0003, CR-0006     | Two-step login deferred by product owner (US-109)                    |
+| 5   | Session management          | Partly done | CR-0003              | Users viewing and ending their own sessions (US-110)                 |
+| 6   | Role management             | Partly done | CR-0005              | Custom roles (US-112, later release)                                 |
+| 7   | Permission management       | Done        | CR-0005, CR-0009     | Custom permissions per role come with custom roles (US-112)          |
+| 8   | Tenant-level access control | In progress | CR-0009              | Database Row-Level Security (US-114 criterion 4) is next             |
+| 9   | Audit logging               | Done        | CR-0003 to CR-0009   | Append-only in the database since CR-0009; export later              |
+| 10  | Notification framework      | Not started |                      | Email sending exists (CR-0003); in-app notifications (US-116) later  |
+| 11  | Basic administration        | Partly done | CR-0004, CR-0005     |                                                                      |
+
+Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
+
+---
+
 # 1. PROJECT OBJECTIVE
 
 Build Nexora as a secure, scalable, multi-tenant enterprise SaaS platform that integrates organisation management, identity and access governance, IT asset management, IT service management, CMDB, cybersecurity intelligence, automation and reporting.

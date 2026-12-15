@@ -18,6 +18,7 @@ import {
   signIn,
   switchTenant,
 } from "@/modules/platform/auth/service";
+import { purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -53,9 +54,11 @@ beforeAll(async () => {
 afterAll(async () => {
   const users = await db.user.findMany({ where: { email: { endsWith: `-${RUN}@${DOMAIN}` } } });
   const ids = users.map((u) => u.id);
-  await db.auditEvent.deleteMany({ where: { actorUserId: { in: ids } } });
-  await db.auditEvent.deleteMany({ where: { entityId: { in: ids } } });
-  await db.$executeRaw`DELETE FROM "AuditEvent" WHERE metadata->>'email' LIKE ${`%-${RUN}@${DOMAIN}`}`;
+  await purgeAuditEvents({ actorUserId: { in: ids } });
+  await purgeAuditEvents({ entityId: { in: ids } });
+  await purgeAuditEvents({
+    metadata: { path: ["email"], string_ends_with: `-${RUN}@${DOMAIN}` },
+  });
   await db.user.deleteMany({ where: { id: { in: ids } } });
   await db.tenant.deleteMany({ where: { slug: { endsWith: `-${RUN}` } } });
   await db.$disconnect();

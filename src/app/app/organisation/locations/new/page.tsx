@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
-import { requireTenantPermission } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import { countryOptions } from "@/modules/platform/organisation/reference";
 import { LocationForm } from "../location-form";
 
@@ -21,6 +21,6 @@ export default function NewLocationPage() {
 }
 
 async function NewLocation() {
-  await requireTenantPermission("organisation:manage");
+  await requirePageAccess("/app/organisation/locations/new");
   return <LocationForm countries={countryOptions()} />;
 }

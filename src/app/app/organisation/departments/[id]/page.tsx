@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PageShell } from "@/components/page-shell";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { getDepartment, listDepartments } from "@/modules/platform/organisation/service";
 import { deleteDepartmentAction } from "../../actions";
 import { DeleteForm } from "../../org-client";
@@ -33,7 +33,7 @@ async function Department({
   params,
   searchParams,
 }: PageProps<"/app/organisation/departments/[id]">) {
-  const user = await requireTenantPermission("organisation:read");
+  const user = await requirePageAccess("/app/organisation/departments/[id]");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

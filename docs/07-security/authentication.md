@@ -51,6 +51,8 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 
 People with `audit:read` can read their organisation's events on the Audit log page (`/app/audit`, CR-0008). Events without a tenant (platform set-up, password-reset requests) are not shown there.
 
+The database refuses to change or delete audit events (CR-0009, migration `audit_events_append_only`). Deleting a tenant or user only clears the link to it and keeps the event. Maintenance deletes, such as test clean-up, must run in a transaction that first calls `set_config('nexora.audit_maintenance', 'on', true)`.
+
 | Action                                                                  | When                                                                                                                                     |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth.sign_in`                                                          | Successful sign-in (IP, user agent)                                                                                                      |
@@ -77,9 +79,10 @@ People with `audit:read` can read their organisation's events on the Audit log p
 
 All checks run on the server in `auth/current.ts`; the navigation only hides links and is not a security control.
 
-- `requireTenantPermission(...keys)`: for tenant pages and server actions. No session → sign-in page; no active tenant → home page to choose one; missing permission → 404 and an `auth.permission_denied` audit event.
-- `requirePlatformAdmin()`: for `/app/platform/`. Non-platform-admins get a 404, also audited.
-- Server actions call the same helpers again; they never trust that the request came from the page. The tenant always comes from the session, never from form data.
+- **Registry (CR-0009):** every page, server action and API route is listed in `rbac/access.ts` with the access it needs. Pages call `requirePageAccess("<route>")` and actions call `requireActionAccess("<action>")` first; both read the registry. The full result for every caller is in the [route access matrix](route-access.md).
+- No session → sign-in page; no active tenant → home page to choose one; missing permission or not a platform administrator → 404 and an `auth.permission_denied` audit event naming the missing permissions and the page or action (`target`).
+- Server actions check again on every call; they never trust that the request came from the page. The tenant always comes from the session, never from form data or the address (a test checks every tenant page and action).
+- Tests: `src/modules/platform/rbac/access.test.ts` fails if a page, action or API route is unregistered or skips its guard; `tests/integration/access-matrix.test.ts` signs in as every system role, a platform administrator and a user without an organisation, and checks every page and action gives the documented result.
 - Role changes apply on the next request, because permissions are loaded per request from the database.
 
 ## Two-step login (MFA)

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import {
   countryName,
   countryOptions,
@@ -32,7 +32,7 @@ export default function OrganisationPage() {
 }
 
 async function Profile() {
-  const user = await requireTenantPermission("organisation:read");
+  const user = await requirePageAccess("/app/organisation");
   const profile = await getOrganisationProfile(user.tenant.id);
   if (!profile) notFound();
   const canManage = hasPermissions(user, "organisation:manage");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { hasPermissions, requireUser } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listAvailableTenants } from "@/modules/platform/auth/service";
 import { switchTenantAction } from "./actions";
 
@@ -18,7 +18,7 @@ export default function AppHomePage() {
 }
 
 async function AppHome() {
-  const user = await requireUser();
+  const user = await requirePageAccess("/app");
   const tenants = await listAvailableTenants(user.userId);
 
   return (

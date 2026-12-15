@@ -4,6 +4,16 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0009 — Permission test matrix, tenant isolation tests and append-only audit (2026-12-15)
+
+- Added: one access registry for every page, server action and API route; pages and actions call `requirePageAccess` / `requireActionAccess`.
+- Added: tests that fail if a page or action is unregistered or skips its guard, and that run every page and action against every system role with real sign-ins.
+- Added: cross-tenant test suite for every module, and a check that tenant pages never take the tenant id from input.
+- Added: database trigger making audit events append-only (migration `audit_events_append_only`).
+- Added: published route access matrix (`docs/07-security/route-access.md`) and a progress tracker in the master plan.
+- Changed: permission-denied audit events name the page or action refused.
+- Fixed: organisation service writes only its known fields, even if a caller passes extra properties.
+
 ### CR-0008 — Audit log viewer (2026-12-15)
 
 - Added: "Audit log" page for people with `audit:read`, listing everything recorded for their organisation, newest first, 50 per page.

@@ -1,0 +1,177 @@
+import type { PermissionKey } from "./catalogue";
+
+/**
+ * Who may open each page and run each server action (US-113). This is the single
+ * source of truth: the guards in `auth/current.ts` read it, and tests check that
+ * every page and action in `src/app` is listed and calls its guard.
+ */
+
+export type Access =
+  /** Anyone, signed in or not (sign-in, password pages). */
+  | { kind: "public" }
+  /** Any signed-in user, with or without an active organisation. */
+  | { kind: "signed_in" }
+  /** Platform super administrators only. */
+  | { kind: "platform_admin" }
+  /** A signed-in user with an active organisation and every listed permission. */
+  | { kind: "tenant"; permissions: readonly PermissionKey[] };
+
+const pub = { kind: "public" } as const;
+const signedIn = { kind: "signed_in" } as const;
+const platform = { kind: "platform_admin" } as const;
+const tenant = (...permissions: PermissionKey[]) => ({ kind: "tenant", permissions }) as const;
+
+/** Every page, keyed by its route as in `src/app` (dynamic segments in brackets). */
+export const PAGE_ACCESS = {
+  "/": pub,
+  "/sign-in": pub,
+  "/set-password": pub,
+  "/forgot-password": pub,
+  "/reset-password": pub,
+  "/app": signedIn,
+  "/app/people": tenant("user:read"),
+  "/app/people/invite": tenant("user:manage", "role:manage"),
+  "/app/people/[userId]": tenant("user:read"),
+  "/app/organisation": tenant("organisation:read"),
+  "/app/organisation/departments": tenant("organisation:read"),
+  "/app/organisation/departments/new": tenant("organisation:manage"),
+  "/app/organisation/departments/[id]": tenant("organisation:read"),
+  "/app/organisation/locations": tenant("organisation:read"),
+  "/app/organisation/locations/new": tenant("organisation:manage"),
+  "/app/organisation/locations/[id]": tenant("organisation:read"),
+  "/app/audit": tenant("audit:read"),
+  "/app/platform/tenants": platform,
+  "/app/platform/tenants/new": platform,
+  "/app/platform/tenants/[id]": platform,
+} as const satisfies Record<string, Access>;
+
+export type PageRoute = keyof typeof PAGE_ACCESS;
+
+/**
+ * Every server action. `file` is the actions file under `src/app` and `fn` the
+ * exported function, so tests can find each one in the source.
+ */
+export const ACTION_ACCESS = {
+  "auth.signIn": { file: "sign-in/actions.ts", fn: "signInAction", ...pub },
+  "auth.setPassword": { file: "set-password/actions.ts", fn: "setPasswordAction", ...pub },
+  "auth.forgotPassword": {
+    file: "forgot-password/actions.ts",
+    fn: "forgotPasswordAction",
+    ...pub,
+  },
+  "auth.resetPassword": { file: "reset-password/actions.ts", fn: "resetPasswordAction", ...pub },
+  // Signing out must work even when the session has already expired.
+  "session.signOut": { file: "app/actions.ts", fn: "signOutAction", ...pub },
+  "session.switchTenant": { file: "app/actions.ts", fn: "switchTenantAction", ...signedIn },
+  "people.invite": {
+    file: "app/people/actions.ts",
+    fn: "inviteAction",
+    ...tenant("user:manage", "role:manage"),
+  },
+  "people.setRoles": {
+    file: "app/people/actions.ts",
+    fn: "setRolesAction",
+    ...tenant("role:manage"),
+  },
+  "people.resendInvitation": {
+    file: "app/people/actions.ts",
+    fn: "resendInvitationAction",
+    ...tenant("user:manage"),
+  },
+  "people.cancelInvitation": {
+    file: "app/people/actions.ts",
+    fn: "cancelInvitationAction",
+    ...tenant("user:manage"),
+  },
+  "organisation.updateProfile": {
+    file: "app/organisation/actions.ts",
+    fn: "updateProfileAction",
+    ...tenant("organisation:manage"),
+  },
+  "organisation.saveDepartment": {
+    file: "app/organisation/actions.ts",
+    fn: "saveDepartmentAction",
+    ...tenant("organisation:manage"),
+  },
+  "organisation.deleteDepartment": {
+    file: "app/organisation/actions.ts",
+    fn: "deleteDepartmentAction",
+    ...tenant("organisation:manage"),
+  },
+  "organisation.saveLocation": {
+    file: "app/organisation/actions.ts",
+    fn: "saveLocationAction",
+    ...tenant("organisation:manage"),
+  },
+  "organisation.deleteLocation": {
+    file: "app/organisation/actions.ts",
+    fn: "deleteLocationAction",
+    ...tenant("organisation:manage"),
+  },
+  "tenants.create": {
+    file: "app/platform/tenants/actions.ts",
+    fn: "createTenantAction",
+    ...platform,
+  },
+  "tenants.changeStatus": {
+    file: "app/platform/tenants/actions.ts",
+    fn: "changeTenantStatusAction",
+    ...platform,
+  },
+  "tenants.resendSetupLink": {
+    file: "app/platform/tenants/actions.ts",
+    fn: "resendSetupLinkAction",
+    ...platform,
+  },
+} as const satisfies Record<string, Access & { file: string; fn: string }>;
+
+export type ActionKey = keyof typeof ACTION_ACCESS;
+
+/** Route handlers under `src/app/api`. */
+export const API_ACCESS = {
+  "/api/health": pub,
+} as const satisfies Record<string, Access>;
+
+/** The facts about a caller that access depends on. */
+export interface Subject {
+  signedIn: boolean;
+  isPlatformAdmin: boolean;
+  hasTenant: boolean;
+  permissions: readonly string[];
+}
+
+/**
+ * What happens when a subject reaches a page or action:
+ * - `allow`: it runs;
+ * - `sign_in`: not signed in, sent to the sign-in page;
+ * - `choose_org`: signed in without an active organisation, sent home to choose one;
+ * - `not_found`: signed in but not allowed; answered "not found" and audited.
+ */
+export type Outcome = "allow" | "sign_in" | "choose_org" | "not_found";
+
+export function outcome(access: Access, s: Subject): Outcome {
+  if (access.kind === "public") return "allow";
+  if (!s.signedIn) return "sign_in";
+  switch (access.kind) {
+    case "signed_in":
+      return "allow";
+    case "platform_admin":
+      return s.isPlatformAdmin ? "allow" : "not_found";
+    case "tenant":
+      if (!s.hasTenant) return "choose_org";
+      return access.permissions.every((p) => s.permissions.includes(p)) ? "allow" : "not_found";
+  }
+}
+
+export function describeAccess(access: Access): string {
+  switch (access.kind) {
+    case "public":
+      return "Anyone";
+    case "signed_in":
+      return "Any signed-in user";
+    case "platform_admin":
+      return "Platform administrator";
+    case "tenant":
+      return access.permissions.map((p) => `\`${p}\``).join(" + ");
+  }
+}

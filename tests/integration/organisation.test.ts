@@ -21,6 +21,7 @@ import {
   type DepartmentInput,
   type LocationInput,
 } from "@/modules/platform/organisation/service";
+import { purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -88,8 +89,8 @@ afterAll(async () => {
   const users = await db.user.findMany({ where: { email: { endsWith: `-${RUN}@${DOMAIN}` } } });
   const tenantIds = tenants.map((t) => t.id);
   const userIds = users.map((u) => u.id);
-  await db.auditEvent.deleteMany({
-    where: { OR: [{ tenantId: { in: tenantIds } }, { actorUserId: { in: userIds } }] },
+  await purgeAuditEvents({
+    OR: [{ tenantId: { in: tenantIds } }, { actorUserId: { in: userIds } }],
   });
   await db.tenant.deleteMany({ where: { id: { in: tenantIds } } });
   await db.user.deleteMany({ where: { id: { in: userIds } } });
@@ -133,6 +134,30 @@ describe("organisation profile (US-103)", () => {
       changed: false,
     });
     expect((await getOrganisationProfile(tenantId))?.history).toHaveLength(1);
+  });
+
+  it("writes only the profile fields, whatever else the caller passes", async () => {
+    const profile = await getOrganisationProfile(tenantId);
+    const sneaky = {
+      name: profile!.name,
+      legalName: profile!.legalName,
+      industry: "Hijack attempt",
+      country: profile!.country,
+      timezone: profile!.timezone,
+      tenantId: otherTenantId,
+      status: "INACTIVE",
+    } as unknown as Parameters<typeof updateOrganisationProfile>[1];
+    expect(await updateOrganisationProfile(tenantId, sneaky, actor)).toEqual({
+      ok: true,
+      changed: true,
+    });
+    const org = await db.organisation.findFirstOrThrow({ where: { id: profile!.id } });
+    expect(org).toMatchObject({ tenantId, status: "ACTIVE", industry: "Hijack attempt" });
+    const [latest] = (await getOrganisationProfile(tenantId))!.history;
+    expect(latest.metadata).toEqual({
+      before: { industry: "Software" },
+      after: { industry: "Hijack attempt" },
+    });
   });
 
   it("rejects an unknown country or time zone", async () => {

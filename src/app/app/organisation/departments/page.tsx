@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageShell, primaryLinkClass } from "@/components/page-shell";
 import { Alert } from "@/components/ui";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments } from "@/modules/platform/organisation/service";
 import { OrgTabs } from "../org-client";
 import { LOADING } from "../org-ui";
@@ -19,7 +19,7 @@ export default function DepartmentsPage(props: PageProps<"/app/organisation/depa
 }
 
 async function Departments({ searchParams }: PageProps<"/app/organisation/departments">) {
-  const user = await requireTenantPermission("organisation:read");
+  const user = await requirePageAccess("/app/organisation/departments");
   const [rows, query] = await Promise.all([listDepartments(user.tenant.id), searchParams]);
   const canManage = hasPermissions(user, "organisation:manage");
 

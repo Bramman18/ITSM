@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requirePlatformAdmin } from "@/modules/platform/auth/current";
+import { requireActionAccess } from "@/modules/platform/auth/current";
+import type { ActionKey } from "@/modules/platform/rbac/access";
 import { SLUG_PROBLEM_MESSAGES } from "@/modules/platform/tenants/slug";
 import {
   createTenant,
@@ -12,9 +13,9 @@ import {
 } from "@/modules/platform/tenants/service";
 import { getRequestInfo } from "@/server/request-info";
 
-async function actor() {
+async function actor(action: Extract<ActionKey, `tenants.${string}`>) {
   // Every action re-checks the caller: never trust that the form came from our page.
-  const user = await requirePlatformAdmin();
+  const user = await requireActionAccess(action);
   const { ipAddress } = await getRequestInfo();
   return { actorUserId: user.userId, ipAddress };
 }
@@ -40,7 +41,7 @@ export async function createTenantAction(
   _prev: CreateTenantState,
   formData: FormData,
 ): Promise<CreateTenantState> {
-  const who = await actor();
+  const who = await actor("tenants.create");
   const values = Object.fromEntries(
     ["name", "slug", "organisationName", "adminName", "adminEmail"].map((k) => [
       k,
@@ -92,7 +93,7 @@ export async function changeTenantStatusAction(
   _prev: StatusState,
   formData: FormData,
 ): Promise<StatusState> {
-  const who = await actor();
+  const who = await actor("tenants.changeStatus");
   const parsed = StatusInput.safeParse({
     tenantId: formData.get("tenantId"),
     action: formData.get("action"),
@@ -119,7 +120,7 @@ export async function changeTenantStatusAction(
 // ─── Re-send set-up link ──────────────────────────────────────
 
 export async function resendSetupLinkAction(formData: FormData): Promise<void> {
-  const who = await actor();
+  const who = await actor("tenants.resendSetupLink");
   const tenantId = z.uuid().parse(formData.get("tenantId"));
   const userId = z.uuid().parse(formData.get("userId"));
   const result = await resendAdminSetupLink({ tenantId, userId }, who);

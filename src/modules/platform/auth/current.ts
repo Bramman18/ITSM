@@ -6,6 +6,13 @@ import { notFound, redirect } from "next/navigation";
 import { env } from "@/server/env";
 import { getRequestInfo } from "@/server/request-info";
 import { writeAudit } from "@/modules/platform/audit/audit";
+import {
+  ACTION_ACCESS,
+  PAGE_ACCESS,
+  type Access,
+  type ActionKey,
+  type PageRoute,
+} from "@/modules/platform/rbac/access";
 import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
 import { AUTH_POLICY } from "./policy";
 import { getSessionByToken, getTenantAccess } from "./service";
@@ -87,10 +94,10 @@ export async function requireUser(): Promise<CurrentUser> {
  * For platform administration pages and actions. Signed-in users who are not
  * platform administrators get "not found", so the area's existence is not revealed.
  */
-export async function requirePlatformAdmin(): Promise<CurrentUser> {
+export async function requirePlatformAdmin(target?: string): Promise<CurrentUser> {
   const user = await requireUser();
   if (!user.isPlatformAdmin) {
-    await auditDenied(user, ["platform_admin"]);
+    await auditDenied(user, ["platform_admin"], target);
     notFound();
   }
   return user;
@@ -103,28 +110,71 @@ export function hasPermissions(user: CurrentUser, ...required: PermissionKey[]):
 }
 
 /**
- * For tenant pages and actions (US-113). Requires an active tenant and every listed
- * permission. Without a tenant the user is sent home to choose one; without the
- * permission they get "not found" and the denial is audited.
+ * Requires an active tenant and every listed permission. Without a tenant the user
+ * is sent home to choose one; without the permission they get "not found" (so other
+ * areas are not revealed) and the denial is audited.
  */
 export async function requireTenantPermission(...required: PermissionKey[]): Promise<TenantUser> {
+  return tenantGuard(required);
+}
+
+async function tenantGuard(required: readonly PermissionKey[], target?: string) {
   const user = await requireUser();
   if (!user.tenant) redirect("/app");
   const missing = required.filter((p) => !user.permissions.includes(p));
   if (missing.length > 0) {
-    await auditDenied(user, missing);
+    await auditDenied(user, missing, target);
     notFound();
   }
   return user as TenantUser;
 }
 
-async function auditDenied(user: CurrentUser, missing: string[]): Promise<void> {
+// ─── Registry-driven guards (US-113) ──────────────────────────
+// Pages and server actions call these with their own key; the access rules live in
+// `rbac/access.ts`, and tests check every page and action does so.
+
+type Guarded<A> = A extends { kind: "tenant" } ? TenantUser : CurrentUser;
+type ProtectedPage = {
+  [R in PageRoute]: (typeof PAGE_ACCESS)[R]["kind"] extends "public" ? never : R;
+}[PageRoute];
+type ProtectedAction = {
+  [K in ActionKey]: (typeof ACTION_ACCESS)[K]["kind"] extends "public" ? never : K;
+}[ActionKey];
+
+async function enforce(access: Access, target: string): Promise<CurrentUser> {
+  switch (access.kind) {
+    case "public":
+      throw new Error(`${target} is public and needs no guard`);
+    case "signed_in":
+      return requireUser();
+    case "platform_admin":
+      return requirePlatformAdmin(target);
+    case "tenant":
+      return tenantGuard(access.permissions, target);
+  }
+}
+
+/** Guard for a page; call it first in the page's data-loading component. */
+export async function requirePageAccess<R extends ProtectedPage>(
+  route: R,
+): Promise<Guarded<(typeof PAGE_ACCESS)[R]>> {
+  return (await enforce(PAGE_ACCESS[route], route)) as Guarded<(typeof PAGE_ACCESS)[R]>;
+}
+
+/** Guard for a server action; call it first in every action, before reading the form. */
+export async function requireActionAccess<K extends ProtectedAction>(
+  action: K,
+): Promise<Guarded<(typeof ACTION_ACCESS)[K]>> {
+  return (await enforce(ACTION_ACCESS[action], action)) as Guarded<(typeof ACTION_ACCESS)[K]>;
+}
+
+async function auditDenied(user: CurrentUser, missing: string[], target?: string): Promise<void> {
   const { ipAddress } = await getRequestInfo();
   await writeAudit({
     action: "auth.permission_denied",
     tenantId: user.tenant?.id ?? null,
     actorUserId: user.userId,
-    metadata: { missing },
+    metadata: target ? { missing, target } : { missing },
     ipAddress,
   });
 }

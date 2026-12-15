@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
-import { requireTenantPermission } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments } from "@/modules/platform/organisation/service";
 import { DepartmentForm } from "../department-form";
 import { parentOptions } from "../tree";
@@ -22,7 +22,7 @@ export default function NewDepartmentPage() {
 }
 
 async function NewDepartment() {
-  const user = await requireTenantPermission("organisation:manage");
+  const user = await requirePageAccess("/app/organisation/departments/new");
   const rows = await listDepartments(user.tenant.id);
   return <DepartmentForm parents={parentOptions(rows)} />;
 }

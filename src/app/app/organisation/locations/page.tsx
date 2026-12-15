@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageShell, primaryLinkClass } from "@/components/page-shell";
 import { Alert } from "@/components/ui";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { countryName } from "@/modules/platform/organisation/reference";
 import { listLocations } from "@/modules/platform/organisation/service";
 import { OrgTabs } from "../org-client";
@@ -20,7 +20,7 @@ export default function LocationsPage(props: PageProps<"/app/organisation/locati
 }
 
 async function Locations({ searchParams }: PageProps<"/app/organisation/locations">) {
-  const user = await requireTenantPermission("organisation:read");
+  const user = await requirePageAccess("/app/organisation/locations");
   const [rows, query] = await Promise.all([listLocations(user.tenant.id), searchParams]);
   const canManage = hasPermissions(user, "organisation:manage");
 

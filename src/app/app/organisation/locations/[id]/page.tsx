@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PageShell } from "@/components/page-shell";
-import { hasPermissions, requireTenantPermission } from "@/modules/platform/auth/current";
+import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { countryName, countryOptions } from "@/modules/platform/organisation/reference";
 import { getLocation } from "@/modules/platform/organisation/service";
 import { deleteLocationAction } from "../../actions";
@@ -32,7 +32,7 @@ export default function LocationPage(props: PageProps<"/app/organisation/locatio
 }
 
 async function Location({ params, searchParams }: PageProps<"/app/organisation/locations/[id]">) {
-  const user = await requireTenantPermission("organisation:read");
+  const user = await requirePageAccess("/app/organisation/locations/[id]");
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 

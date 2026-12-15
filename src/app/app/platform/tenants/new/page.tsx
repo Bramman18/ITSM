@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requirePlatformAdmin } from "@/modules/platform/auth/current";
+import { requirePageAccess } from "@/modules/platform/auth/current";
 import { PageShell } from "@/components/page-shell";
 import { CreateTenantForm } from "./create-tenant-form";
 
@@ -17,6 +17,6 @@ export default function NewTenantPage() {
 }
 
 async function Guarded() {
-  await requirePlatformAdmin();
+  await requirePageAccess("/app/platform/tenants/new");
   return <CreateTenantForm />;
 }

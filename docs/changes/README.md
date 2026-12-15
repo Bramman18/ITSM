@@ -13,13 +13,14 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 
 ## Index
 
-| CR                                               | Title                                                        | Date       | Stories                                | Status |
-| ------------------------------------------------ | ------------------------------------------------------------ | ---------- | -------------------------------------- | ------ |
-| [CR-0001](CR-0001-project-foundation.md)         | Project foundation                                           | 2026-12-15 | US-001, US-002, US-003, US-004         | Done   |
-| [CR-0002](CR-0002-cleanup-and-change-process.md) | Remove unused services; change documentation process; GitHub | 2026-12-15 | US-005, US-006                         | Done   |
-| [CR-0003](CR-0003-sign-in-and-super-admin.md)    | Sign-in, sessions and platform super administrator set-up    | 2026-12-15 | US-106, US-107, US-108, US-117, US-118 | Done   |
-| [CR-0004](CR-0004-tenant-management.md)          | Tenant management for the platform super administrator       | 2026-12-15 | US-101, US-102                         | Done   |
-| [CR-0005](CR-0005-layout-invitations-roles.md)   | App layout, user invitations and role assignment             | 2026-12-15 | US-105, US-111, US-119                 | Done   |
-| [CR-0006](CR-0006-forgot-password.md)            | Forgot password (self-service reset)                         | 2026-12-15 | US-120                                 | Done   |
-| [CR-0007](CR-0007-organisation-structure.md)     | Organisation profile, departments and locations              | 2026-12-15 | US-103, US-104                         | Done   |
-| [CR-0008](CR-0008-audit-log-viewer.md)           | Audit log viewer                                             | 2026-12-15 | US-115                                 | Done   |
+| CR                                                | Title                                                                | Date       | Stories                                | Status |
+| ------------------------------------------------- | -------------------------------------------------------------------- | ---------- | -------------------------------------- | ------ |
+| [CR-0001](CR-0001-project-foundation.md)          | Project foundation                                                   | 2026-12-15 | US-001, US-002, US-003, US-004         | Done   |
+| [CR-0002](CR-0002-cleanup-and-change-process.md)  | Remove unused services; change documentation process; GitHub         | 2026-12-15 | US-005, US-006                         | Done   |
+| [CR-0003](CR-0003-sign-in-and-super-admin.md)     | Sign-in, sessions and platform super administrator set-up            | 2026-12-15 | US-106, US-107, US-108, US-117, US-118 | Done   |
+| [CR-0004](CR-0004-tenant-management.md)           | Tenant management for the platform super administrator               | 2026-12-15 | US-101, US-102                         | Done   |
+| [CR-0005](CR-0005-layout-invitations-roles.md)    | App layout, user invitations and role assignment                     | 2026-12-15 | US-105, US-111, US-119                 | Done   |
+| [CR-0006](CR-0006-forgot-password.md)             | Forgot password (self-service reset)                                 | 2026-12-15 | US-120                                 | Done   |
+| [CR-0007](CR-0007-organisation-structure.md)      | Organisation profile, departments and locations                      | 2026-12-15 | US-103, US-104                         | Done   |
+| [CR-0008](CR-0008-audit-log-viewer.md)            | Audit log viewer                                                     | 2026-12-15 | US-115                                 | Done   |
+| [CR-0009](CR-0009-access-matrix-and-isolation.md) | Permission test matrix, tenant isolation tests and append-only audit | 2026-12-15 | US-113, US-114                         | Done   |
