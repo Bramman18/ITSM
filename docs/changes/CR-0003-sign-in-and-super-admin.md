@@ -33,21 +33,21 @@ Master plan Phase 5 steps 3–5 (user management, authentication, session manage
 
 ## 5. Acceptance criteria and verification
 
-| Story  | Criterion                                                                                              | How verified                                                          | Result           |
-| ------ | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------- |
-| US-106 | Link single-use, 7 days, hash only                                                                     | Integration tests; browser: used link shows "invalid"                 | Pass             |
-| US-106 | Password rules; Argon2id                                                                               | Unit + integration tests; browser: "too common" message shown         | Pass             |
-| US-106 | Same message for expired/used/unknown links                                                            | Integration tests; browser with bogus link                            | Pass             |
-| US-107 | Same message for wrong email and wrong password                                                        | Integration test; browser                                             | Pass             |
-| US-107 | Lockout after 5 failures, 15 minutes                                                                   | Unit + integration tests                                              | Pass             |
-| US-107 | Server-side session; HttpOnly cookie                                                                   | Integration test; browser: cookie not readable by scripts             | Pass             |
-| US-107 | Idle 30 min / absolute 12 h                                                                            | Unit + integration tests                                              | Pass             |
-| US-107 | Sign-out revokes server session                                                                        | Integration test; browser: `/app` redirects to sign-in after sign-out | Pass             |
-| US-107 | Sign-ins audited with IP and user agent                                                                | Integration test                                                      | Pass             |
-| US-108 | One tenant chosen automatically; only active tenants offered; switching audited; other tenants refused | Integration tests; browser: demo admin lands in ABC Technologies      | Pass             |
-| US-117 | Command creates super admin with link, no password; re-run cancels old link; audited                   | Integration tests; run for bramman119@gmail.com                       | Pass             |
-| US-118 | Log fallback without Gmail settings                                                                    | Integration test; command output                                      | Pass             |
-| US-118 | Real Gmail delivery                                                                                    | Needs the Gmail App Password in `.env`                                | Not yet verified |
+| Story  | Criterion                                                                                              | How verified                                                                                | Result |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------ |
+| US-106 | Link single-use, 7 days, hash only                                                                     | Integration tests; browser: used link shows "invalid"                                       | Pass   |
+| US-106 | Password rules; Argon2id                                                                               | Unit + integration tests; browser: "too common" message shown                               | Pass   |
+| US-106 | Same message for expired/used/unknown links                                                            | Integration tests; browser with bogus link                                                  | Pass   |
+| US-107 | Same message for wrong email and wrong password                                                        | Integration test; browser                                                                   | Pass   |
+| US-107 | Lockout after 5 failures, 15 minutes                                                                   | Unit + integration tests                                                                    | Pass   |
+| US-107 | Server-side session; HttpOnly cookie                                                                   | Integration test; browser: cookie not readable by scripts                                   | Pass   |
+| US-107 | Idle 30 min / absolute 12 h                                                                            | Unit + integration tests                                                                    | Pass   |
+| US-107 | Sign-out revokes server session                                                                        | Integration test; browser: `/app` redirects to sign-in after sign-out                       | Pass   |
+| US-107 | Sign-ins audited with IP and user agent                                                                | Integration test                                                                            | Pass   |
+| US-108 | One tenant chosen automatically; only active tenants offered; switching audited; other tenants refused | Integration tests; browser: demo admin lands in ABC Technologies                            | Pass   |
+| US-117 | Command creates super admin with link, no password; re-run cancels old link; audited                   | Integration tests; run for bramman119@gmail.com                                             | Pass   |
+| US-118 | Log fallback without Gmail settings                                                                    | Integration test; command output                                                            | Pass   |
+| US-118 | Real Gmail delivery                                                                                    | 2026-12-15: `platform:bootstrap` for bramman119@gmail.com — Gmail SMTP accepted the message | Pass   |
 
 Checks: format, lint, typecheck, 35 tests (unit + integration), production build.
 
