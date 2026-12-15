@@ -4,6 +4,14 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0005 — App layout, user invitations and role assignment (2026-12-15)
+
+- Added: shared header on every signed-in page with permission-filtered navigation, current organisation and sign-out.
+- Added: People list, invite person (with roles), person page with role editing, re-send and cancel invitation.
+- Added: protection for the last active Organisation Administrator.
+- Added: server-side permission checks (`requireTenantPermission`) that return "not found" and audit `auth.permission_denied`.
+- Changed: tenant-creation emails and invitation emails share one access-email module.
+
 ### CR-0004 — Tenant management for the platform super administrator (2026-12-15)
 
 - Added: tenant list, create and detail screens under `/app/platform/tenants`, visible only to platform administrators.

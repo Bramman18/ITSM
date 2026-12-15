@@ -3,20 +3,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requirePlatformAdmin } from "@/modules/platform/auth/current";
 import { listTenants } from "@/modules/platform/tenants/service";
-import { PlatformPage, StatusBadge, formatDateTime } from "./ui";
+import { PageShell, formatDateTime, primaryLinkClass } from "@/components/page-shell";
+import { StatusBadge } from "./ui";
 
 export const metadata: Metadata = { title: "Tenants" };
 
 export default function TenantsPage() {
   return (
-    <PlatformPage
+    <PageShell
       title="Tenants"
-      back={{ href: "/app", label: "Home" }}
       actions={
-        <Link
-          href="/app/platform/tenants/new"
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
+        <Link href="/app/platform/tenants/new" className={primaryLinkClass}>
           New tenant
         </Link>
       }
@@ -24,7 +21,7 @@ export default function TenantsPage() {
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading tenants…</p>}>
         <TenantTable />
       </Suspense>
-    </PlatformPage>
+    </PageShell>
   );
 }
 

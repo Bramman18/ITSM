@@ -19,3 +19,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0002](CR-0002-cleanup-and-change-process.md) | Remove unused services; change documentation process; GitHub | 2026-12-15 | US-005, US-006                         | Done   |
 | [CR-0003](CR-0003-sign-in-and-super-admin.md)    | Sign-in, sessions and platform super administrator set-up    | 2026-12-15 | US-106, US-107, US-108, US-117, US-118 | Done   |
 | [CR-0004](CR-0004-tenant-management.md)          | Tenant management for the platform super administrator       | 2026-12-15 | US-101, US-102                         | Done   |
+| [CR-0005](CR-0005-layout-invitations-roles.md)   | App layout, user invitations and role assignment             | 2026-12-15 | US-105, US-111, US-119                 | Done   |

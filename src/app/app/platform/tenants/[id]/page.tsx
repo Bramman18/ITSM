@@ -6,7 +6,8 @@ import { Alert } from "@/components/ui";
 import { requirePlatformAdmin } from "@/modules/platform/auth/current";
 import { getTenantDetail } from "@/modules/platform/tenants/service";
 import { resendSetupLinkAction } from "../actions";
-import { PlatformPage, StatusBadge, formatDateTime } from "../ui";
+import { PageShell, formatDateTime } from "@/components/page-shell";
+import { StatusBadge } from "../ui";
 import { StatusForm } from "./status-form";
 
 export const metadata: Metadata = { title: "Tenant" };
@@ -40,7 +41,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
   const query = await searchParams;
 
   return (
-    <PlatformPage title={tenant.name} back={{ href: "/app/platform/tenants", label: "Tenants" }}>
+    <PageShell title={tenant.name} back={{ href: "/app/platform/tenants", label: "Tenants" }}>
       <Notices query={query} />
 
       <section className="grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
@@ -117,7 +118,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
           ))}
         </ul>
       </section>
-    </PlatformPage>
+    </PageShell>
   );
 }
 

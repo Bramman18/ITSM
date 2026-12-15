@@ -4,6 +4,9 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { env } from "@/server/env";
+import { getRequestInfo } from "@/server/request-info";
+import { writeAudit } from "@/modules/platform/audit/audit";
+import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
 import { AUTH_POLICY } from "./policy";
 import { getSessionByToken, getTenantAccess } from "./service";
 
@@ -86,6 +89,42 @@ export async function requireUser(): Promise<CurrentUser> {
  */
 export async function requirePlatformAdmin(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (!user.isPlatformAdmin) notFound();
+  if (!user.isPlatformAdmin) {
+    await auditDenied(user, ["platform_admin"]);
+    notFound();
+  }
   return user;
+}
+
+export type TenantUser = CurrentUser & { tenant: NonNullable<CurrentUser["tenant"]> };
+
+export function hasPermissions(user: CurrentUser, ...required: PermissionKey[]): boolean {
+  return user.tenant !== null && required.every((p) => user.permissions.includes(p));
+}
+
+/**
+ * For tenant pages and actions (US-113). Requires an active tenant and every listed
+ * permission. Without a tenant the user is sent home to choose one; without the
+ * permission they get "not found" and the denial is audited.
+ */
+export async function requireTenantPermission(...required: PermissionKey[]): Promise<TenantUser> {
+  const user = await requireUser();
+  if (!user.tenant) redirect("/app");
+  const missing = required.filter((p) => !user.permissions.includes(p));
+  if (missing.length > 0) {
+    await auditDenied(user, missing);
+    notFound();
+  }
+  return user as TenantUser;
+}
+
+async function auditDenied(user: CurrentUser, missing: string[]): Promise<void> {
+  const { ipAddress } = await getRequestInfo();
+  await writeAudit({
+    action: "auth.permission_denied",
+    tenantId: user.tenant?.id ?? null,
+    actorUserId: user.userId,
+    metadata: { missing },
+    ipAddress,
+  });
 }

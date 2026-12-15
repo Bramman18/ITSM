@@ -40,23 +40,31 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 
 ## Audit events
 
-| Action                                                      | When                                                        |
-| ----------------------------------------------------------- | ----------------------------------------------------------- |
-| `auth.sign_in`                                              | Successful sign-in (IP, user agent)                         |
-| `auth.sign_in_failed`                                       | Wrong password, unknown email, invited or disabled account  |
-| `auth.account_locked`                                       | The failure that triggers a lockout                         |
-| `auth.sign_in_blocked_locked`                               | Attempt while locked                                        |
-| `auth.sign_out`                                             | Sign-out                                                    |
-| `auth.password_set`                                         | Password chosen through a set-up link                       |
-| `auth.tenant_switched` / `auth.tenant_switch_denied`        | Tenant selection                                            |
-| `platform.admin_bootstrapped`                               | Platform super administrator created or re-invited          |
-| `platform.tenant_created`                                   | Tenant created (CR-0004)                                    |
-| `platform.tenant_admin_invited`                             | Tenant administrator sent a set-up link or access notice    |
-| `platform.tenant_suspended` / `platform.tenant_reactivated` | Tenant status change, with reason; suspension ends sessions |
+| Action                                                                  | When                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `auth.sign_in`                                                          | Successful sign-in (IP, user agent)                                      |
+| `auth.sign_in_failed`                                                   | Wrong password, unknown email, invited or disabled account               |
+| `auth.account_locked`                                                   | The failure that triggers a lockout                                      |
+| `auth.sign_in_blocked_locked`                                           | Attempt while locked                                                     |
+| `auth.sign_out`                                                         | Sign-out                                                                 |
+| `auth.password_set`                                                     | Password chosen through a set-up link                                    |
+| `auth.tenant_switched` / `auth.tenant_switch_denied`                    | Tenant selection                                                         |
+| `platform.admin_bootstrapped`                                           | Platform super administrator created or re-invited                       |
+| `platform.tenant_created`                                               | Tenant created (CR-0004)                                                 |
+| `platform.tenant_admin_invited`                                         | Tenant administrator sent a set-up link or access notice                 |
+| `platform.tenant_suspended` / `platform.tenant_reactivated`             | Tenant status change, with reason; suspension ends sessions              |
+| `auth.permission_denied`                                                | Page or action refused; metadata lists the missing permissions (CR-0005) |
+| `user.invited` / `user.invitation_resent` / `user.invitation_cancelled` | Invitation lifecycle (CR-0005)                                           |
+| `role.assignment_changed`                                               | A member's roles changed; metadata has `before` and `after`              |
 
-## Platform administration
+## Permission checks
 
-Pages and server actions under `/app/platform/` call `requirePlatformAdmin()` (`auth/current.ts`): signed-out visitors go to sign-in, signed-in users without `isPlatformAdmin` get a 404 so the area is not revealed. Server actions re-check on every call.
+All checks run on the server in `auth/current.ts`; the navigation only hides links and is not a security control.
+
+- `requireTenantPermission(...keys)`: for tenant pages and server actions. No session → sign-in page; no active tenant → home page to choose one; missing permission → 404 and an `auth.permission_denied` audit event.
+- `requirePlatformAdmin()`: for `/app/platform/`. Non-platform-admins get a 404, also audited.
+- Server actions call the same helpers again; they never trust that the request came from the page. The tenant always comes from the session, never from form data.
+- Role changes apply on the next request, because permissions are loaded per request from the database.
 
 ## Two-step login (MFA)
 

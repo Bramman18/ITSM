@@ -1,6 +1,6 @@
 # EPIC-01: Platform foundation
 
-Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003, tenant management in CR-0004; the other stories are not built yet.
+Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003, tenant management in CR-0004, layout, invitations and role assignment in CR-0005; the other stories are not built yet.
 
 Exit criterion for the epic: tenant isolation and role-based access tests pass.
 
@@ -64,14 +64,16 @@ Acceptance criteria:
 
 **As an** organisation administrator, **I want** to invite a person by email and choose their roles, **so that** they can access Nexora with the right permissions.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0005)
 
 Acceptance criteria:
 
-1. The invitation link is single-use and expires after 7 days.
-2. Inviting an email that already belongs to another tenant adds a membership to my tenant; it does not reveal the other tenant.
-3. I can resend or cancel a pending invitation.
-4. The invitation is audited.
+1. I enter the person's name and email and choose one or more roles (Employee is pre-selected). Inviting needs both `user:manage` and `role:manage`.
+2. A new person receives a set-up link by email; the link is single-use and expires after 7 days.
+3. Inviting an email that already has a Nexora account adds a membership to my tenant and sends an access notice; their password is untouched and neither the email nor the screen reveals their other tenants. I see the same confirmation in both cases.
+4. Inviting someone who is already a member of my tenant is rejected with a clear message.
+5. I can see who is still pending (has not set a password), re-send their link, or cancel the invitation, which removes them from my tenant and voids the link.
+6. Every invitation, re-send and cancellation is audited.
 
 ## US-106 Accept an invitation and set a password
 
@@ -143,14 +145,15 @@ Acceptance criteria:
 
 **As an** organisation administrator, **I want** to assign and remove roles for users in my tenant, **so that** each person has only the access their job needs.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0005)
 
 Acceptance criteria:
 
-1. Only users with `role:manage` can change role assignments.
-2. An administrator cannot remove the last Organisation Administrator of a tenant.
-3. Changes take effect on the user's next request.
-4. Every assignment change is audited with old and new roles.
+1. Only users with `role:manage` can change role assignments; others see roles read-only.
+2. Every member keeps at least one role.
+3. An administrator cannot remove the last Organisation Administrator of a tenant (including themself).
+4. Changes take effect on the user's next request.
+5. Every assignment change is audited with old and new roles.
 
 ## US-112 Create custom roles
 
@@ -236,3 +239,16 @@ Acceptance criteria:
 1. Email is sent through Gmail SMTP using an app password held only in `.env` (production: AWS Secrets Manager).
 2. When SMTP is not configured (local development or tests), the email is written to the server log instead, and nothing fails.
 3. A failed send is logged without exposing credentials.
+
+## US-119 Find my way around the application
+
+**As a** signed-in user, **I want** a consistent header with navigation, my organisation and a sign-out button on every page, **so that** I can move between areas without typing addresses.
+
+- Priority: MVP · Status: **Done** (CR-0005)
+
+Acceptance criteria:
+
+1. Every page under `/app` shows the Nexora name, the current organisation, my name and a sign-out button.
+2. Navigation shows only the areas I am allowed to use (People needs `user:read`; Tenants needs platform super administrator).
+3. The current area is highlighted.
+4. Pages I am not allowed to use return "not found", and the denial is audited.

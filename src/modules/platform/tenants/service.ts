@@ -1,15 +1,9 @@
 import "server-only";
 import { Prisma, type TenantStatus } from "@/generated/prisma/client";
 import { db } from "@/server/db";
-import { env } from "@/server/env";
-import { sendEmail } from "@/server/email";
-import { writeAudit } from "@/modules/platform/audit/audit";
-import { AUTH_POLICY } from "@/modules/platform/auth/policy";
-import {
-  issuePasswordSetup,
-  normaliseEmail,
-  passwordSetupUrl,
-} from "@/modules/platform/auth/service";
+import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
+import { normaliseEmail } from "@/modules/platform/auth/service";
+import { sendAccessEmail, type AccessInvite } from "@/modules/platform/users/access-email";
 import { provisionSystemRoles, syncPermissionCatalogue } from "@/modules/platform/rbac/provision";
 import { checkSlug, type SlugProblem } from "./slug";
 
@@ -19,11 +13,6 @@ import { checkSlug, type SlugProblem } from "./slug";
  */
 
 const ORG_ADMIN_ROLE = "org_admin";
-
-interface Actor {
-  actorUserId: string;
-  ipAddress: string | null;
-}
 
 // ─────────────────────────────────────────────────────────────
 // Create
@@ -37,10 +26,8 @@ export interface CreateTenantInput {
   adminEmail: string;
 }
 
-export type AdminInvite = "setup_link_sent" | "access_email_sent";
-
 export type CreateTenantResult =
-  | { ok: true; tenantId: string; invite: AdminInvite; emailDelivered: boolean }
+  | { ok: true; tenantId: string; invite: AccessInvite; emailDelivered: boolean }
   | { ok: false; error: "slug_taken" }
   | { ok: false; error: "slug_invalid"; problem: SlugProblem };
 
@@ -55,7 +42,7 @@ export async function createTenant(
   const adminEmail = normaliseEmail(input.adminEmail);
   const name = input.name.trim();
 
-  let created: { tenantId: string; userId: string; userHasPassword: boolean };
+  let created: { tenantId: string; userId: string };
   try {
     created = await db.$transaction(
       async (tx) => {
@@ -97,11 +84,7 @@ export async function createTenant(
           },
           tx,
         );
-        return {
-          tenantId: tenant.id,
-          userId: user.id,
-          userHasPassword: user.passwordHash !== null,
-        };
+        return { tenantId: tenant.id, userId: user.id };
       },
       { timeout: 15_000 },
     );
@@ -115,7 +98,6 @@ export async function createTenant(
   const sent = await inviteTenantAdmin({
     tenantId: created.tenantId,
     userId: created.userId,
-    hasPassword: created.userHasPassword,
     actor,
   });
   return { ok: true, tenantId: created.tenantId, ...sent };
@@ -124,56 +106,25 @@ export async function createTenant(
 async function inviteTenantAdmin(input: {
   tenantId: string;
   userId: string;
-  hasPassword: boolean;
   actor: Actor;
-}): Promise<{ invite: AdminInvite; emailDelivered: boolean }> {
-  const [tenant, user] = await Promise.all([
-    db.tenant.findUniqueOrThrow({ where: { id: input.tenantId } }),
-    db.user.findUniqueOrThrow({ where: { id: input.userId } }),
-  ]);
-
-  let invite: AdminInvite;
-  let text: string[];
-  if (input.hasPassword) {
-    invite = "access_email_sent";
-    text = [
-      `Hello ${user.displayName},`,
-      "",
-      `You are now an administrator of ${tenant.name} in Nexora.`,
-      `Sign in with your existing password: ${env.APP_URL}/sign-in`,
-    ];
-  } else {
-    invite = "setup_link_sent";
-    const link = passwordSetupUrl(await issuePasswordSetup(user.id));
-    text = [
-      `Hello ${user.displayName},`,
-      "",
-      `You have been made the administrator of ${tenant.name} in Nexora.`,
-      `Choose your password here (the link works once and expires in ${AUTH_POLICY.setupLinkValidDays} days):`,
-      "",
-      link,
-    ];
-  }
-
-  const result = await sendEmail({
-    to: user.email,
-    subject: `Your Nexora access to ${tenant.name}`,
-    text: [...text, "", "If you did not expect this email, you can ignore it."].join("\n"),
+}): Promise<{ invite: AccessInvite; emailDelivered: boolean }> {
+  const sent = await sendAccessEmail({
+    tenantId: input.tenantId,
+    userId: input.userId,
+    invitedBy: null,
+    asAdministrator: true,
   });
-
   await writeAudit({
     action: "platform.tenant_admin_invited",
-    tenantId: tenant.id,
+    tenantId: input.tenantId,
     actorUserId: input.actor.actorUserId,
     entityType: "User",
-    entityId: user.id,
-    metadata: { invite, emailDelivered: result.delivered },
+    entityId: input.userId,
+    metadata: sent,
     ipAddress: input.actor.ipAddress,
   });
-
-  return { invite, emailDelivered: result.delivered };
+  return sent;
 }
-
 /** Re-send the set-up link to a tenant member who has not chosen a password yet. */
 export async function resendAdminSetupLink(
   input: { tenantId: string; userId: string },
@@ -184,7 +135,7 @@ export async function resendAdminSetupLink(
     include: { user: true },
   });
   if (!membership || membership.user.passwordHash !== null) return { ok: false };
-  const sent = await inviteTenantAdmin({ ...input, hasPassword: false, actor });
+  const sent = await inviteTenantAdmin({ ...input, actor });
   return { ok: true, emailDelivered: sent.emailDelivered };
 }
 

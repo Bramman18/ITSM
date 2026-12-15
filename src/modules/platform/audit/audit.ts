@@ -2,6 +2,12 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 
+/** Who performed an action, for audit records. */
+export interface Actor {
+  actorUserId: string;
+  ipAddress: string | null;
+}
+
 export interface AuditInput {
   action: string;
   tenantId?: string | null;
