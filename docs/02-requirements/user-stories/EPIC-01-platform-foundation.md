@@ -215,12 +215,16 @@ Acceptance criteria:
 
 **As a** user, **I want** to be notified in Nexora when something needs my attention, **so that** I don't miss approvals or changes.
 
-- Priority: Later · Status: Planned
+- Priority: MVP (brought forward by the product owner, 2026-12-15) · Status: **Done** (CR-0014)
 
 Acceptance criteria:
 
-1. Notifications show in the app with unread count.
-2. Notification records are tenant-scoped and visible only to their recipient.
+1. A bell in the header shows how many unread notifications I have in the organisation I am working in. The Notifications page lists them newest first (the latest 100), unread ones highlighted, with when they happened.
+2. Notification records are tenant-scoped and visible only to their recipient: other people, and other organisations, cannot see, open or mark them. Tenant scoping is also enforced by Row-Level Security.
+3. Opening a notification marks it read and takes me to the related page, if it has one. I can mark everything read at once.
+4. I am notified when: I am added to an organisation, my roles there change, my suspended access is restored, or an administrator signs me out of the organisation. Each says who did it. Nobody is notified about their own action.
+5. A notification is created in the same transaction as the change it describes, so a change that fails never leaves a notification behind. Notifications do not repeat what the audit log already records (they are not audited themselves).
+6. Other modules can send notifications through one function (`notify`), so approvals and alerts in later phases reuse it.
 
 ## US-117 Set up the platform super administrator
 

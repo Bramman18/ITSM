@@ -41,6 +41,8 @@ export const PAGE_ACCESS = {
   "/app/organisation/locations/new": tenant("organisation:manage"),
   "/app/organisation/locations/[id]": tenant("organisation:read"),
   "/app/audit": tenant("audit:read"),
+  // Notifications belong to an organisation, so they need an active one (no permission).
+  "/app/notifications": tenant(),
   "/app/platform/tenants": platform,
   "/app/platform/tenants/new": platform,
   "/app/platform/tenants/[id]": platform,
@@ -97,6 +99,16 @@ export const ACTION_ACCESS = {
     file: "app/people/actions.ts",
     fn: "cancelInvitationAction",
     ...tenant("user:manage"),
+  },
+  "notifications.open": {
+    file: "app/notifications/actions.ts",
+    fn: "openNotificationAction",
+    ...tenant(),
+  },
+  "notifications.markAllRead": {
+    file: "app/notifications/actions.ts",
+    fn: "markAllReadAction",
+    ...tenant(),
   },
   "people.endSessions": {
     file: "app/people/actions.ts",

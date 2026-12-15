@@ -4,6 +4,7 @@ import { systemDb } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { normaliseEmail } from "@/modules/platform/auth/service";
 import { sendAccessEmail, type AccessInvite } from "@/modules/platform/users/access-email";
+import { notify } from "@/modules/platform/notifications/service";
 import { provisionSystemRoles, syncPermissionCatalogue } from "@/modules/platform/rbac/provision";
 import { checkSlug, type SlugProblem } from "./slug";
 
@@ -82,6 +83,18 @@ export async function createTenant(
             entityId: tenant.id,
             metadata: { slug, name, organisationName: input.organisationName.trim(), adminEmail },
             ipAddress: actor.ipAddress,
+          },
+          tx,
+        );
+        await notify(
+          {
+            tenantId: tenant.id,
+            recipientUserIds: [user.id],
+            actorUserId: actor.actorUserId,
+            type: "platform.tenant_created",
+            title: `You were added to ${name}`,
+            body: "You are its Organisation Administrator. Start by inviting your colleagues.",
+            link: "/app/people",
           },
           tx,
         );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser, hasPermissions } from "@/modules/platform/auth/current";
+import { countUnread } from "@/modules/platform/notifications/service";
 import { signOutAction } from "./actions";
 import { NavLinks, type NavItem } from "./nav-links";
 
@@ -37,6 +38,7 @@ async function HeaderContent() {
     items.push({ href: "/app/organisation", label: "Organisation" });
   if (hasPermissions(user, "audit:read")) items.push({ href: "/app/audit", label: "Audit log" });
   if (user.isPlatformAdmin) items.push({ href: "/app/platform/tenants", label: "Tenants" });
+  const unread = user.tenant ? await countUnread(user.tenant.id, user.userId) : null;
 
   return (
     <>
@@ -44,6 +46,7 @@ async function HeaderContent() {
         <NavLinks items={items} />
       </div>
       <div className="flex items-center gap-4 text-sm">
+        {unread !== null ? <NotificationBell unread={unread} /> : null}
         <Link
           href="/app/account/sessions"
           title="My sessions"
@@ -65,5 +68,37 @@ async function HeaderContent() {
         </form>
       </div>
     </>
+  );
+}
+
+function NotificationBell({ unread }: { unread: number }) {
+  const label = unread === 0 ? "Notifications" : `Notifications, ${unread} unread`;
+  return (
+    <Link
+      href="/app/notifications"
+      aria-label={label}
+      title={label}
+      className="relative rounded-md p-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        className="size-5"
+        aria-hidden
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
+        />
+      </svg>
+      {unread > 0 ? (
+        <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-4 font-semibold text-white">
+          {unread > 99 ? "99+" : unread}
+        </span>
+      ) : null}
+    </Link>
   );
 }

@@ -8,7 +8,7 @@ Source of truth: [`prisma/schema.prisma`](../../prisma/schema.prisma). Migration
 - Every tenant-owned table has `tenantId` (FK → `Tenant`, `onDelete: Cascade`) and an index leading with `tenantId`. See [ADR-0002](../decisions/0002-multi-tenancy-model.md).
 - `createdAt` / `updatedAt` on all mutable entities.
 - Uniqueness is scoped to the tenant or organisation (e.g. role key unique per tenant).
-- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
+- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
 - `AuditEvent` is append-only, enforced in the database by the trigger `audit_event_append_only` (CR-0009): UPDATE, DELETE and TRUNCATE are refused, except clearing `tenantId` / `actorUserId` when the tenant or user is deleted, and deletes inside a maintenance transaction (`nexora.audit_maintenance`).
 
 ## Current entities (migration `init_platform_foundation`)
@@ -31,19 +31,20 @@ erDiagram
   Permission ||--o{ RolePermission : in
 ```
 
-| Entity                                 | Tenant-scoped               | Purpose                                |
-| -------------------------------------- | --------------------------- | -------------------------------------- |
-| Tenant                                 | —                           | Customer account; isolation boundary   |
-| Organisation                           | yes                         | Legal entity within a tenant           |
-| Department                             | yes                         | Org unit, hierarchical via `parentId`  |
-| Location                               | yes                         | Office / site                          |
-| User                                   | no (global)                 | Login identity, credentials, MFA state |
-| Membership                             | yes                         | User ↔ tenant link; roles attach here  |
-| Session                                | via user                    | Server-side session (token hash only)  |
-| AuthToken                              | via user                    | Single-use email links (hash only)     |
-| Permission                             | no (global)                 | `<resource>:<action>` catalogue        |
-| Role / RolePermission / MembershipRole | yes                         | RBAC                                   |
-| AuditEvent                             | yes (nullable for platform) | Append-only audit trail                |
+| Entity                                 | Tenant-scoped               | Purpose                                                                 |
+| -------------------------------------- | --------------------------- | ----------------------------------------------------------------------- |
+| Tenant                                 | —                           | Customer account; isolation boundary                                    |
+| Organisation                           | yes                         | Legal entity within a tenant                                            |
+| Department                             | yes                         | Org unit, hierarchical via `parentId`                                   |
+| Location                               | yes                         | Office / site                                                           |
+| User                                   | no (global)                 | Login identity, credentials, MFA state                                  |
+| Membership                             | yes                         | User ↔ tenant link; roles attach here                                   |
+| Session                                | via user                    | Server-side session (token hash only)                                   |
+| AuthToken                              | via user                    | Single-use email links (hash only)                                      |
+| Permission                             | no (global)                 | `<resource>:<action>` catalogue                                         |
+| Role / RolePermission / MembershipRole | yes                         | RBAC                                                                    |
+| AuditEvent                             | yes (nullable for platform) | Append-only audit trail                                                 |
+| Notification                           | yes                         | In-app notification for one recipient (CR-0014); read state in `readAt` |
 
 ## Migrations
 

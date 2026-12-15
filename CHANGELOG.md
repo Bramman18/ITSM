@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0014 — In-app notifications (2026-12-15)
+
+- Added: notification bell with unread count and a Notifications page; opening one marks it read and goes to its page (US-116).
+- Added: notifications when you are added to an organisation, your roles change, your access is restored, or an administrator signs you out.
+- Added: `notify()` for other modules, table `Notification` with Row-Level Security (migration `notifications`).
+- Phase 5 (platform foundation) is complete for the MVP.
+
 ### CR-0013 — Code structure guide and folder grouping (2026-12-15)
 
 - Added: `docs/03-architecture/code-structure.md`, a guided tour of the code, plus short READMEs in `src/`, `src/modules/` and `tests/`.

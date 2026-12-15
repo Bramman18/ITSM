@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db, systemDb, withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { normaliseEmail } from "@/modules/platform/auth/service";
+import { notify as addNotification } from "@/modules/platform/notifications/service";
 import { sendAccessEmail } from "./access-email";
 
 /**
@@ -160,6 +161,19 @@ export async function inviteUser(input: InviteInput, actor: Actor): Promise<Invi
           entityId: membership.id,
           metadata: { email, roles: roleKeys.sort() },
           ipAddress: actor.ipAddress,
+        },
+        tx,
+      );
+      const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: input.tenantId } });
+      await addNotification(
+        {
+          tenantId: input.tenantId,
+          recipientUserIds: [user.id],
+          actorUserId: actor.actorUserId,
+          type: "user.invited",
+          title: `You were added to ${tenant.name}`,
+          body: `Your roles: ${roleNames(roles)}.`,
+          link: "/app",
         },
         tx,
       );
@@ -390,6 +404,20 @@ export async function changeMember(
       },
       tx,
     );
+    if (input.change === "reactivate") {
+      await addNotification(
+        {
+          tenantId: input.tenantId,
+          recipientUserIds: [m.userId],
+          actorUserId: actor.actorUserId,
+          type: "user.reactivated",
+          title: "Your access was restored",
+          body: `Your roles apply again: ${roleNames(m.roles.map((r) => r.role))}.`,
+          link: "/app",
+        },
+        tx,
+      );
+    }
     return { ok: true, user: m.user } as const;
   });
 
@@ -452,8 +480,27 @@ export async function setMemberRoles(
       },
       tx,
     );
+    await addNotification(
+      {
+        tenantId: input.tenantId,
+        recipientUserIds: [m.userId],
+        actorUserId: actor.actorUserId,
+        type: "role.assignment_changed",
+        title: "Your roles changed",
+        body: `Now: ${roleNames(roles)}. Before: ${roleNames(m.roles.map((r) => r.role))}.`,
+        link: "/app",
+      },
+      tx,
+    );
     return { ok: true, changed: true } as const;
   });
+}
+
+function roleNames(roles: { name: string }[]): string {
+  return roles
+    .map((r) => r.name)
+    .sort()
+    .join(", ");
 }
 
 /** Another active member who has set a password holds Organisation Administrator. */

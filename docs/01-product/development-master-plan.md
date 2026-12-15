@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-15 (CR-0013).
+Last updated: 2026-12-15 (CR-0014).
 
 ## Phases
 
@@ -26,7 +26,7 @@ Last updated: 2026-12-15 (CR-0013).
 | 2     | System architecture and technical design     | Partly done | Architecture overview, ADR-0001 to 0004, schema overview done; API standards and threat model to follow |
 | 3     | UI/UX design                                 | Not started | Screens are designed as each feature is built; a design system and wireframes are still to do          |
 | 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
-| 5     | Platform foundation                          | In progress | See the Phase 5 table below                                                                             |
+| 5     | Platform foundation                          | Done        | MVP scope complete and exit criterion met (CR-0003 to CR-0014); custom roles and two-step login deferred |
 | 6–16  | Employee/identity management through launch  | Not started |                                                                                                         |
 
 ## Phase 5 – Platform foundation
@@ -37,13 +37,13 @@ Last updated: 2026-12-15 (CR-0013).
 | 2   | Organisation management     | Done        | CR-0007              | Removal checks for employees and assets come with those modules      |
 | 3   | User management             | Done        | CR-0005, CR-0011     | Editing a person's name and email comes with employee records       |
 | 4   | Authentication              | Done        | CR-0003, CR-0006     | Two-step login deferred by product owner (US-109)                    |
-| 5   | Session management          | Done        | CR-0003, CR-0012     | Notifying people of sign-ins from new devices comes with US-116      |
+| 5   | Session management          | Done        | CR-0003, CR-0012     | New-device sign-in notices could use the notification framework      |
 | 6   | Role management             | Partly done | CR-0005              | Custom roles (US-112, later release)                                 |
 | 7   | Permission management       | Done        | CR-0005, CR-0009     | Custom permissions per role come with custom roles (US-112)          |
 | 8   | Tenant-level access control | Done        | CR-0009, CR-0010     | New tenant tables must get Row-Level Security (a test enforces it)   |
 | 9   | Audit logging               | Done        | CR-0003 to CR-0009   | Append-only in the database since CR-0009; export later              |
-| 10  | Notification framework      | Not started |                      | Email sending exists (CR-0003); in-app notifications (US-116) later  |
-| 11  | Basic administration        | Partly done | CR-0004, CR-0005     |                                                                      |
+| 10  | Notification framework      | Done        | CR-0003, CR-0014     | Live bell updates (without reload) and email digests later           |
+| 11  | Basic administration        | Done        | CR-0004 to CR-0012   | A tenant settings page when modules need configurable defaults       |
 
 Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 

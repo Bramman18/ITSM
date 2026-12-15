@@ -28,3 +28,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0011](CR-0011-suspend-remove-members.md)      | Suspend, reactivate and remove members                               | 2026-12-15 | US-121                                 | Done   |
 | [CR-0012](CR-0012-my-sessions.md)                 | See and end sessions                                                 | 2026-12-15 | US-110                                 | Done   |
 | [CR-0013](CR-0013-code-structure-guide.md)        | Code structure guide and folder grouping                             | 2026-12-15 | US-007                                 | Done   |
+| [CR-0014](CR-0014-in-app-notifications.md)        | In-app notifications                                                 | 2026-12-15 | US-116                                 | Done   |

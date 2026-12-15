@@ -37,6 +37,7 @@ model Tenant {
   roles         Role[]
   auditEvents   AuditEvent[]
   sessions      Session[]
+  notifications Notification[]
 }
 
 enum OrganisationStatus {
@@ -139,6 +140,9 @@ model User {
   sessions    Session[]
   authTokens  AuthToken[]
   auditEvents AuditEvent[] @relation("AuditActor")
+
+  notifications     Notification[] @relation("NotificationRecipient")
+  sentNotifications Notification[] @relation("NotificationActor")
 }
 
 enum AuthTokenPurpose {
@@ -278,4 +282,25 @@ model AuditEvent {
   @@index([tenantId, createdAt])
   @@index([actorUserId])
   @@index([entityType, entityId])
+}
+
+/// In-app notification for one person in one tenant (US-116). Row-Level Security
+/// limits rows to the tenant; the service limits them to the recipient.
+model Notification {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @db.Uuid
+  recipientUserId String    @db.Uuid
+  actorUserId     String?   @db.Uuid // who caused it; null for the system
+  type            String // e.g. "role.assignment_changed"
+  title           String
+  body            String?
+  link            String? // path inside the app, e.g. /app/people/<id>
+  readAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  recipient User   @relation("NotificationRecipient", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  actor     User?  @relation("NotificationActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, recipientUserId, createdAt])
 }

@@ -35,17 +35,18 @@ Browser ──► src/app (page or server action)
 
 Next.js turns folders into addresses: `src/app/app/people/page.tsx` is the page at `/app/people`. A folder in brackets is a part of the address that varies (`[userId]`). A folder in round brackets is only for grouping and does not appear in the address (`(auth)`).
 
-| Folder              | Address                                                            | Who can open it                              |
-| ------------------- | ------------------------------------------------------------------ | -------------------------------------------- |
-| `page.tsx`          | `/`                                                                | Anyone (landing page)                        |
-| `(auth)/`           | `/sign-in`, `/set-password`, `/forgot-password`, `/reset-password` | Anyone: getting into an account              |
-| `app/`              | `/app/...`                                                         | Signed-in people: the application itself     |
-| `app/people/`       | `/app/people`                                                      | People and roles in your organisation        |
-| `app/organisation/` | `/app/organisation`                                                | Organisation profile, departments, locations |
-| `app/audit/`        | `/app/audit`                                                       | Audit log                                    |
-| `app/account/`      | `/app/account/sessions`                                            | Your own account (sessions)                  |
-| `app/platform/`     | `/app/platform/tenants`                                            | Platform super administrators only           |
-| `api/`              | `/api/health`                                                      | Machine endpoints                            |
+| Folder               | Address                                                            | Who can open it                                |
+| -------------------- | ------------------------------------------------------------------ | ---------------------------------------------- |
+| `page.tsx`           | `/`                                                                | Anyone (landing page)                          |
+| `(auth)/`            | `/sign-in`, `/set-password`, `/forgot-password`, `/reset-password` | Anyone: getting into an account                |
+| `app/`               | `/app/...`                                                         | Signed-in people: the application itself       |
+| `app/people/`        | `/app/people`                                                      | People and roles in your organisation          |
+| `app/organisation/`  | `/app/organisation`                                                | Organisation profile, departments, locations   |
+| `app/audit/`         | `/app/audit`                                                       | Audit log                                      |
+| `app/account/`       | `/app/account/sessions`                                            | Your own account (sessions)                    |
+| `app/notifications/` | `/app/notifications`                                               | Your notifications in the current organisation |
+| `app/platform/`      | `/app/platform/tenants`                                            | Platform super administrators only             |
+| `api/`               | `/api/health`                                                      | Machine endpoints                              |
 
 (The application lives under the address `/app`, so its folder is `src/app/app`: the first `app` is Next.js's folder for all routes, the second is the address.)
 
@@ -64,14 +65,15 @@ Inside a screen folder you will find these files:
 
 Modules are grouped by area. Today there is one area, `platform`: the foundation every other module builds on. Later phases add areas such as `employees`, `assets` and `service` next to it.
 
-| Module                  | Responsibility                                                 | Main files                                             |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| `platform/auth`         | Passwords, sign-in, sessions, password links, the current user | `service.ts`, `sessions.ts`, `current.ts`, `policy.ts` |
-| `platform/rbac`         | Permissions, system roles, the access registry                 | `catalogue.ts`, `access.ts`, `provision.ts`            |
-| `platform/tenants`      | Customer organisations (tenants) for platform administrators   | `service.ts`                                           |
-| `platform/users`        | People in an organisation: invitations, roles, suspension      | `service.ts`, `access-email.ts`                        |
-| `platform/organisation` | Organisation profile, departments, locations                   | `service.ts`, `reference.ts`                           |
-| `platform/audit`        | Writing and searching the audit trail                          | `audit.ts`, `query.ts`                                 |
+| Module                   | Responsibility                                                             | Main files                                             |
+| ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `platform/auth`          | Passwords, sign-in, sessions, password links, the current user             | `service.ts`, `sessions.ts`, `current.ts`, `policy.ts` |
+| `platform/rbac`          | Permissions, system roles, the access registry                             | `catalogue.ts`, `access.ts`, `provision.ts`            |
+| `platform/tenants`       | Customer organisations (tenants) for platform administrators               | `service.ts`                                           |
+| `platform/users`         | People in an organisation: invitations, roles, suspension                  | `service.ts`, `access-email.ts`                        |
+| `platform/organisation`  | Organisation profile, departments, locations                               | `service.ts`, `reference.ts`                           |
+| `platform/audit`         | Writing and searching the audit trail                                      | `audit.ts`, `query.ts`                                 |
+| `platform/notifications` | In-app notifications: `notify` for other modules, reading and marking read | `service.ts`                                           |
 
 Conventions every module follows:
 

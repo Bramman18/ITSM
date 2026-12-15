@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db, withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
+import { notify } from "@/modules/platform/notifications/service";
 import { AUTH_POLICY } from "./policy";
 import { describeUserAgent } from "./user-agent";
 
@@ -157,6 +158,21 @@ export async function endMemberSessions(
       },
       tx,
     );
+    if (count > 0) {
+      const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: input.tenantId } });
+      await notify(
+        {
+          tenantId: input.tenantId,
+          recipientUserIds: [input.userId],
+          actorUserId: actor.actorUserId,
+          type: "user.sessions_ended",
+          title: `You were signed out of ${tenant.name}`,
+          body: `An administrator ended ${count === 1 ? "1 session" : `${count} sessions`}. If you did not expect this, check your sessions.`,
+          link: "/app/account/sessions",
+        },
+        tx,
+      );
+    }
     return { ok: true, ended: count } as const;
   });
 }
