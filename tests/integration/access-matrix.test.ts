@@ -160,6 +160,24 @@ describe("route access matrix (US-113)", () => {
     expect(denied[0].ipAddress).toBe("203.0.113.77");
   });
 
+  it("treats a suspended membership as no organisation, even in an open session (US-121)", async () => {
+    const admin = MATRIX_SUBJECTS.find((s) => s.roleKey === "org_admin")!;
+    const membership = await db.membership.findFirstOrThrow({
+      where: { tenantId, user: { displayName: admin.label } },
+    });
+    // Suspended directly, so the session still names the organisation.
+    await db.membership.update({ where: { id: membership.id }, data: { status: "SUSPENDED" } });
+    try {
+      expect(await attempt(admin.label, () => requirePageAccess("/app/people"))).toBe("choose_org");
+      expect(await attempt(admin.label, () => requireActionAccess("people.changeMember"))).toBe(
+        "choose_org",
+      );
+    } finally {
+      await db.membership.update({ where: { id: membership.id }, data: { status: "ACTIVE" } });
+    }
+    expect(await attempt(admin.label, () => requirePageAccess("/app/people"))).toBe("allow");
+  });
+
   it("covers every system role", () => {
     const roles = MATRIX_SUBJECTS.filter((s) => s.roleKey).length;
     expect(roles).toBe(7);

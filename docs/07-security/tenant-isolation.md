@@ -33,12 +33,12 @@ How Nexora keeps each customer organisation's (tenant's) data apart. Decision: [
 
 Each is cross-tenant by nature. `src/server/db.test.ts` fails if `systemDb` appears anywhere else; adding a use means adding it here.
 
-| File                                          | Why it must see across tenants                                                                                             |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `src/modules/platform/auth/service.ts`        | Listing the organisations a signed-in person belongs to, to choose or switch organisation. Only that person's memberships. |
-| `src/modules/platform/auth/password-reset.ts` | Rate limit for reset emails, counted from platform audit events (they have no tenant).                                     |
-| `src/modules/platform/users/service.ts`       | After cancelling an invitation: does the person still belong to any organisation? If not, their set-up links are voided.   |
-| `src/modules/platform/tenants/service.ts`     | Platform administration (create, list, suspend tenants). Only platform administrators reach it (route access matrix).      |
+| File                                          | Why it must see across tenants                                                                                                                                       |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/modules/platform/auth/service.ts`        | Listing the organisations a signed-in person belongs to, to choose or switch organisation. Only that person's memberships.                                           |
+| `src/modules/platform/auth/password-reset.ts` | Rate limit for reset emails, counted from platform audit events (they have no tenant).                                                                               |
+| `src/modules/platform/users/service.ts`       | After cancelling an invitation or removing a member: does the person still belong to any organisation? If not, their set-up links are voided and their sessions end. |
+| `src/modules/platform/tenants/service.ts`     | Platform administration (create, list, suspend tenants). Only platform administrators reach it (route access matrix).                                                |
 
 The development seed (`prisma/seed.ts`) also uses the bypass, as it sets up several tenants.
 

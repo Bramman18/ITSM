@@ -273,3 +273,18 @@ Acceptance criteria:
 4. At most 3 links are emailed per account per hour; extra requests are silently ignored.
 5. The new password follows the same rules as US-106. Setting it ends all my sessions, clears any lockout, and sends me a "your password was changed" email.
 6. Requests and resets are audited.
+
+## US-121 Suspend, reactivate or remove a member
+
+**As an** organisation administrator, **I want** to suspend, reactivate or remove a person in my organisation, **so that** access stops at once when someone leaves, changes job or is under investigation, without losing the record of what they did.
+
+- Priority: MVP · Status: **Done** (CR-0011)
+
+Acceptance criteria:
+
+1. With `user:manage`, I can suspend an active member, reactivate a suspended member, or remove an active or suspended member. A reason of 5 to 500 characters is required for each, and the action is audited with it (`user.suspended`, `user.reactivated`, `user.removed`). Pending invitations keep using "Cancel invitation" (US-105).
+2. Suspension takes effect on the person's next request: they can no longer open this organisation, and it is no longer offered when they choose an organisation. Their access to other organisations is unaffected. Their roles are kept and apply again after reactivation.
+3. Removal deletes the membership and its roles; the person's Nexora account and the audit history stay. If they belong to no other organisation (and are not a platform administrator), all their sessions end and unused set-up links stop working.
+4. I cannot suspend or remove myself, and nobody can suspend or remove the last active Organisation Administrator.
+5. The member page shows the controls only to people with `user:manage`, shows the current status, and lists suspensions, reactivations and their reasons in its history. The People list shows suspended members as "Suspended".
+6. Another organisation's members cannot be suspended or removed (they are "not found"), and the actions are covered by the route access matrix.

@@ -7,6 +7,7 @@ import { requireActionAccess } from "@/modules/platform/auth/current";
 import type { ActionKey } from "@/modules/platform/rbac/access";
 import {
   cancelInvitation,
+  changeMember,
   inviteUser,
   resendInvitation,
   setMemberRoles,
@@ -129,4 +130,47 @@ export async function cancelInvitationAction(formData: FormData): Promise<void> 
   const result = await cancelInvitation({ tenantId, userId }, who);
   if (!result.ok) redirect(`/app/people/${userId}?cancel=failed`);
   redirect("/app/people?cancelled=1");
+}
+
+// ─── Suspend, reactivate, remove (US-121) ─────────────────────
+
+export interface MemberChangeState {
+  error?: string;
+}
+
+const ChangeInput = z.object({
+  userId: z.uuid(),
+  change: z.enum(["suspend", "reactivate", "remove"]),
+  reason: z.string().trim().min(5, "Give a reason of at least 5 characters.").max(500),
+});
+
+export async function changeMemberAction(
+  _prev: MemberChangeState,
+  formData: FormData,
+): Promise<MemberChangeState> {
+  const { tenantId, actor: who } = await actor("people.changeMember");
+  const parsed = ChangeInput.safeParse({
+    userId: formData.get("userId"),
+    change: formData.get("change"),
+    reason: formData.get("reason"),
+  });
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues.find((i) => i.path[0] === "reason")?.message ?? "Invalid request.",
+    };
+  }
+
+  const result = await changeMember({ tenantId, ...parsed.data }, who);
+  if (!result.ok) {
+    const messages = {
+      not_found: "This person is no longer a member of your organisation.",
+      invalid_state: "This person's status has changed. Reload the page.",
+      self: "You cannot suspend or remove yourself. Ask another administrator.",
+      last_admin:
+        "This is the only active Organisation Administrator. Make someone else an administrator first.",
+    } as const;
+    return { error: messages[result.error] };
+  }
+  if (parsed.data.change === "remove") redirect("/app/people?removed=1");
+  redirect(`/app/people/${parsed.data.userId}?changed=${parsed.data.change}`);
 }

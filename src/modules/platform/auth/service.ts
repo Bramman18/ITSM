@@ -216,7 +216,10 @@ export async function switchTenant(input: {
   return true;
 }
 
-/** Role names and permission keys the user holds in a tenant. */
+/**
+ * Role names and permission keys the user holds in a tenant. `member` is false when
+ * they have no active membership there (none, or suspended).
+ */
 export async function getTenantAccess(userId: string, tenantId: string) {
   const membership = await withTenant(tenantId, (tx) =>
     tx.membership.findUnique({
@@ -228,12 +231,14 @@ export async function getTenantAccess(userId: string, tenantId: string) {
       },
     }),
   );
-  if (!membership || membership.status !== "ACTIVE") return { roles: [], permissions: [] };
+  if (!membership || membership.status !== "ACTIVE") {
+    return { member: false, roles: [], permissions: [] };
+  }
   const roles = membership.roles.map((r) => r.role.name).sort();
   const permissions = [
     ...new Set(membership.roles.flatMap((r) => r.role.permissions.map((p) => p.permission.key))),
   ].sort();
-  return { roles, permissions };
+  return { member: true, roles, permissions };
 }
 
 // ─────────────────────────────────────────────────────────────

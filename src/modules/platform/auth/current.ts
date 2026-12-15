@@ -67,7 +67,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   const access = session.tenant
     ? await getTenantAccess(session.userId, session.tenant.id)
-    : { roles: [], permissions: [] };
+    : { member: false, roles: [], permissions: [] };
+  // A membership suspended or removed after sign-in no longer counts: the person
+  // goes back to choosing an organisation (US-121).
+  const tenant = session.tenant && access.member ? session.tenant : null;
 
   return {
     sessionId: session.id,
@@ -75,9 +78,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: session.user.email,
     displayName: session.user.displayName,
     isPlatformAdmin: session.user.isPlatformAdmin,
-    tenant: session.tenant
-      ? { id: session.tenant.id, name: session.tenant.name, slug: session.tenant.slug }
-      : null,
+    tenant: tenant ? { id: tenant.id, name: tenant.name, slug: tenant.slug } : null,
     roles: access.roles,
     permissions: access.permissions,
   };

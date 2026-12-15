@@ -272,19 +272,129 @@ export async function cancelInvitation(
   });
   if (refused) return { ok: false };
 
-  // Memberships in other tenants are invisible inside this tenant's context, so this
-  // check needs the system view. If the person now belongs nowhere, void their links.
-  if (!m.user.isPlatformAdmin) {
-    await systemDb.$transaction(async (tx) => {
-      const remaining = await tx.membership.count({ where: { userId: m.userId } });
-      if (remaining === 0) {
-        await tx.authToken.updateMany({
-          where: { userId: m.userId, usedAt: null },
-          data: { usedAt: now },
-        });
-      }
+  await endAccessIfUnattached(m.user, now);
+  return { ok: true };
+}
+
+/**
+ * After someone leaves a tenant: if they now belong to no tenant (and are not a
+ * platform administrator), void their unused links and end their sessions.
+ * Memberships in other tenants are invisible inside one tenant's context, so this
+ * check needs the system view.
+ */
+async function endAccessIfUnattached(
+  user: { id: string; isPlatformAdmin: boolean },
+  now: Date,
+): Promise<void> {
+  if (user.isPlatformAdmin) return;
+  await systemDb.$transaction(async (tx) => {
+    const remaining = await tx.membership.count({ where: { userId: user.id } });
+    if (remaining > 0) return;
+    await tx.authToken.updateMany({
+      where: { userId: user.id, usedAt: null },
+      data: { usedAt: now },
     });
-  }
+    await tx.session.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: now },
+    });
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Suspend, reactivate, remove (US-121)
+// ─────────────────────────────────────────────────────────────
+
+export type MemberChange = "suspend" | "reactivate" | "remove";
+
+export type MemberChangeResult =
+  { ok: true } | { ok: false; error: "not_found" | "invalid_state" | "self" | "last_admin" };
+
+const CHANGE: Record<
+  MemberChange,
+  { from: MemberState[]; audit: "user.suspended" | "user.reactivated" | "user.removed" }
+> = {
+  suspend: { from: ["active"], audit: "user.suspended" },
+  reactivate: { from: ["suspended"], audit: "user.reactivated" },
+  remove: { from: ["active", "suspended"], audit: "user.removed" },
+};
+
+/**
+ * Suspend, reactivate or remove a member. Pending invitations are cancelled with
+ * `cancelInvitation` instead. Callers must have checked `user:manage`.
+ */
+export async function changeMember(
+  input: { tenantId: string; userId: string; change: MemberChange; reason: string },
+  actor: Actor,
+  now = new Date(),
+): Promise<MemberChangeResult> {
+  const reason = input.reason.trim();
+  if (input.userId === actor.actorUserId) return { ok: false, error: "self" };
+
+  const result = await withTenant(input.tenantId, async (tx) => {
+    // Serialise with role changes, so the last administrator cannot slip away.
+    await tx.$queryRaw`SELECT id FROM "Tenant" WHERE id = ${input.tenantId}::uuid FOR UPDATE`;
+
+    const m = await tx.membership.findUnique({
+      where: { tenantId_userId: { tenantId: input.tenantId, userId: input.userId } },
+      include: { user: true, roles: { include: { role: true } } },
+    });
+    if (!m) return { ok: false, error: "not_found" } as const;
+
+    const state = memberState(m.status, m.user.passwordHash);
+    if (!CHANGE[input.change].from.includes(state)) {
+      return { ok: false, error: "invalid_state" } as const;
+    }
+    const roleKeys = m.roles.map((r) => r.role.key).sort();
+    if (
+      input.change !== "reactivate" &&
+      m.status === "ACTIVE" &&
+      roleKeys.includes(ORG_ADMIN_ROLE) &&
+      !(await otherAdminExists(tx, input.tenantId, m.id))
+    ) {
+      return { ok: false, error: "last_admin" } as const;
+    }
+
+    if (input.change === "remove") {
+      await tx.membership.delete({ where: { id: m.id } });
+    } else {
+      await tx.membership.update({
+        where: { id: m.id },
+        data: { status: input.change === "suspend" ? "SUSPENDED" : "ACTIVE" },
+      });
+    }
+    // Sessions working in this tenant drop back to choosing an organisation; the
+    // person's access to their other organisations is untouched.
+    const moved =
+      input.change === "reactivate"
+        ? { count: 0 }
+        : await tx.session.updateMany({
+            where: { userId: m.userId, tenantId: input.tenantId, revokedAt: null },
+            data: { tenantId: null },
+          });
+
+    await writeAudit(
+      {
+        action: CHANGE[input.change].audit,
+        tenantId: input.tenantId,
+        actorUserId: actor.actorUserId,
+        entityType: "Membership",
+        entityId: m.id,
+        metadata: {
+          email: m.user.email,
+          reason,
+          ...(input.change === "remove" ? { roles: roleKeys } : {}),
+          ...(moved.count > 0 ? { sessionsMoved: moved.count } : {}),
+        },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+    return { ok: true, user: m.user } as const;
+  });
+
+  if (!result.ok) return result;
+  if (input.change === "remove") await endAccessIfUnattached(result.user, now);
   return { ok: true };
 }
 

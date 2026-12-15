@@ -9,6 +9,7 @@ import { getMember, listTenantRoles } from "@/modules/platform/users/service";
 import { cancelInvitationAction, resendInvitationAction } from "../actions";
 import { MemberStateBadge } from "../member-ui";
 import { RoleCheckboxes } from "../role-checkboxes";
+import { MemberStatusForm } from "./member-status-form";
 import { RolesForm } from "./roles-form";
 
 export const metadata: Metadata = { title: "Person" };
@@ -17,6 +18,8 @@ const ACTION_LABELS: Record<string, string> = {
   "user.invited": "Invited",
   "user.invitation_resent": "Invitation re-sent",
   "role.assignment_changed": "Roles changed",
+  "user.suspended": "Suspended",
+  "user.reactivated": "Reactivated",
 };
 
 export default function MemberPage(props: PageProps<"/app/people/[userId]">) {
@@ -93,6 +96,17 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
         </section>
       ) : null}
 
+      {member.state !== "pending" && canManageUsers && member.userId !== user.userId ? (
+        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+          <h2 className="text-sm font-semibold">Access</h2>
+          <MemberStatusForm
+            userId={member.userId}
+            name={member.displayName}
+            suspended={member.state === "suspended"}
+          />
+        </section>
+      ) : null}
+
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">Roles</h2>
         {canManageRoles ? (
@@ -119,6 +133,8 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
                   </span>
                 ) : h.action === "user.invited" ? (
                   <span>as {names(h.metadata.roles)}</span>
+                ) : typeof h.metadata.reason === "string" ? (
+                  <span>“{h.metadata.reason}”</span>
                 ) : null}
               </li>
             ))}
@@ -139,6 +155,14 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Notices({ query }: { query: Record<string, string | string[] | undefined> }) {
+  if (query.changed === "suspend")
+    return (
+      <Alert tone="info">
+        Suspended. They can no longer work in this organisation; their roles are kept.
+      </Alert>
+    );
+  if (query.changed === "reactivate")
+    return <Alert tone="info">Reactivated. Their roles apply again.</Alert>;
   if (query.invited === "sent") return <Alert tone="info">Invitation sent.</Alert>;
   if (query.invited === "not-sent")
     return (

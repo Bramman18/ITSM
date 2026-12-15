@@ -25,3 +25,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0008](CR-0008-audit-log-viewer.md)            | Audit log viewer                                                     | 2026-12-15 | US-115                                 | Done   |
 | [CR-0009](CR-0009-access-matrix-and-isolation.md) | Permission test matrix, tenant isolation tests and append-only audit | 2026-12-15 | US-113, US-114                         | Done   |
 | [CR-0010](CR-0010-row-level-security.md)          | PostgreSQL Row-Level Security                                        | 2026-12-15 | US-114                                 | Done   |
+| [CR-0011](CR-0011-suspend-remove-members.md)      | Suspend, reactivate and remove members                               | 2026-12-15 | US-121                                 | Done   |

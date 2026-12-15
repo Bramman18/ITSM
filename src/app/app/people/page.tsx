@@ -38,6 +38,11 @@ async function People({ searchParams }: PageProps<"/app/people">) {
       }
     >
       {query.cancelled ? <Alert tone="info">The invitation was cancelled.</Alert> : null}
+      {query.removed ? (
+        <Alert tone="info">
+          The person was removed from your organisation. Their history stays in the audit log.
+        </Alert>
+      ) : null}
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {members.length} {members.length === 1 ? "person" : "people"} in {user.tenant.name}.
       </p>

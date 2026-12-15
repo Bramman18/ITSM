@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0011 — Suspend, reactivate and remove members (2026-12-15)
+
+- Added: organisation administrators can suspend, reactivate or remove a member from the member page, with a required reason (US-121).
+- Added: audit events `user.suspended`, `user.reactivated`, `user.removed`, shown in the member history and the audit log.
+- Changed: a suspended or removed membership stops counting at once, even in an open session; the person goes back to choosing an organisation.
+- Changed: when someone no longer belongs to any organisation, their sessions end as well as their unused links.
+
 ### CR-0010 — PostgreSQL Row-Level Security (2026-12-15)
 
 - Added: Row-Level Security on every tenant-owned table; rows are visible only inside a transaction for their tenant (`withTenant`).

@@ -141,7 +141,11 @@ describe("people (US-114)", () => {
   });
 
   it("gives no permissions in a tenant the user does not belong to", async () => {
-    expect(await getTenantAccess(adminA.actorUserId, B)).toEqual({ roles: [], permissions: [] });
+    expect(await getTenantAccess(adminA.actorUserId, B)).toEqual({
+      member: false,
+      roles: [],
+      permissions: [],
+    });
   });
 
   it("cannot switch a session into another tenant", async () => {

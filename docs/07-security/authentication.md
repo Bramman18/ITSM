@@ -29,7 +29,7 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 - Idle timeout 30 minutes (last-seen refreshed at most once a minute); absolute timeout 12 hours.
 - Sign-out revokes the session in the database, not just the cookie.
 - Setting a new password revokes all of the user's sessions.
-- A session's active tenant is ignored if the tenant is later suspended.
+- A session's active tenant is ignored if the tenant is later suspended, or if the person's membership there is suspended or removed (CR-0011); they go back to choosing an organisation.
 
 ## Set-up and reset links (`AuthToken`)
 
@@ -70,6 +70,7 @@ The database refuses to change or delete audit events (CR-0009, migration `audit
 | `platform.tenant_suspended` / `platform.tenant_reactivated`             | Tenant status change, with reason; suspension ends sessions                                                                              |
 | `auth.permission_denied`                                                | Page or action refused; metadata lists the missing permissions (CR-0005)                                                                 |
 | `user.invited` / `user.invitation_resent` / `user.invitation_cancelled` | Invitation lifecycle (CR-0005)                                                                                                           |
+| `user.suspended` / `user.reactivated` / `user.removed`                  | Member access changed by an administrator, with reason (CR-0011); removal also lists the roles held                                      |
 | `role.assignment_changed`                                               | A member's roles changed; metadata has `before` and `after`                                                                              |
 | `organisation.updated`                                                  | Organisation profile changed; metadata has the changed fields as `before` and `after` (CR-0007)                                          |
 | `department.created` / `department.updated` / `department.deleted`      | Department changes, with `before` and/or `after` values (CR-0007)                                                                        |

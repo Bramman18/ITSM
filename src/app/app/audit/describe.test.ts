@@ -36,6 +36,7 @@ describe("describeMetadata", () => {
 describe("labels and links", () => {
   it("names known actions and falls back to the raw action", () => {
     expect(actionLabel("user.invited")).toBe("Person invited");
+    expect(actionLabel("user.removed")).toBe("Person removed");
     expect(actionLabel("something.new")).toBe("something.new");
   });
 

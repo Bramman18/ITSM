@@ -83,6 +83,11 @@ export const ACTION_ACCESS = {
     fn: "cancelInvitationAction",
     ...tenant("user:manage"),
   },
+  "people.changeMember": {
+    file: "app/people/actions.ts",
+    fn: "changeMemberAction",
+    ...tenant("user:manage"),
+  },
   "organisation.updateProfile": {
     file: "app/organisation/actions.ts",
     fn: "updateProfileAction",
