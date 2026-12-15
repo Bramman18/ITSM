@@ -1,0 +1,68 @@
+# Nexora
+
+Unified IT, identity and cybersecurity management platform — a multi-tenant enterprise SaaS that brings together organisation management, identity and access governance, IT asset management, ITSM, CMDB and cybersecurity intelligence.
+
+- Product description: [docs/01-product/product-description.md](docs/01-product/product-description.md)
+- Development master plan: [docs/01-product/development-master-plan.md](docs/01-product/development-master-plan.md)
+- Architecture decisions: [docs/decisions/](docs/decisions/)
+
+## Tech stack
+
+| Layer         | Technology                                             |
+| ------------- | ------------------------------------------------------ |
+| Web app & API | Next.js 16 (App Router), React 19, TypeScript (strict) |
+| Styling       | Tailwind CSS 4                                         |
+| Database      | PostgreSQL 17 via Prisma 7 (`@prisma/adapter-pg`)      |
+| Cache / jobs  | Redis 7 — added later, when background jobs are built  |
+| Validation    | Zod                                                    |
+| Tests         | Vitest (unit), Playwright (e2e — later)                |
+| Local infra   | Docker Compose                                         |
+
+## Quick start (Windows / PowerShell)
+
+Prerequisites: Node.js 24+, npm 11+, Docker Desktop running.
+
+```powershell
+Copy-Item .env.example .env      # first time only
+docker compose up -d             # Postgres on localhost:5434
+npm install                      # also generates the Prisma client
+npm run db:migrate               # apply migrations
+npm run db:seed                  # demo tenant "ABC Technologies"
+npm run dev                      # http://localhost:3000
+```
+
+Check it works: open <http://localhost:3000/api/health> — expect `{"status":"ok", ...}`.
+
+Full guide: [docs/09-devops-deployment/local-development.md](docs/09-devops-deployment/local-development.md).
+
+## Scripts
+
+| Script                            | Purpose                                             |
+| --------------------------------- | --------------------------------------------------- |
+| `npm run dev`                     | Start the dev server                                |
+| `npm run build` / `npm start`     | Production build / run                              |
+| `npm run lint`                    | ESLint                                              |
+| `npm run format` / `format:check` | Prettier                                            |
+| `npm run typecheck`               | TypeScript check                                    |
+| `npm test`                        | Unit tests (Vitest)                                 |
+| `npm run db:migrate`              | Create/apply migrations in development              |
+| `npm run db:deploy`               | Apply migrations (CI / production)                  |
+| `npm run db:seed`                 | Seed development data                               |
+| `npm run db:studio`               | Browse the database in Prisma Studio                |
+| `npm run db:reset`                | **Drop** and recreate the local database, then seed |
+
+## Project structure
+
+```
+prisma/                 schema, migrations, seed
+src/
+  app/                  Next.js routes (UI pages and /api route handlers)
+  modules/<module>/     business modules (modular monolith) — e.g. platform/rbac
+  server/               server-only infrastructure (db client, env validation)
+  generated/prisma/     generated Prisma client (not committed)
+docs/                   product, architecture, database, security, testing, deployment docs
+```
+
+## Current status
+
+Phase 4 (development foundation) complete; Phase 5 (platform foundation) started — the tenancy, identity, RBAC and audit tables exist. See [CHANGELOG.md](CHANGELOG.md).

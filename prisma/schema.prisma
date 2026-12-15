@@ -1,0 +1,260 @@
+// Nexora database schema.
+// Docs: docs/04-database/  •  Conventions: every tenant-owned record carries `tenantId`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Tenancy & organisation structure
+// ─────────────────────────────────────────────────────────────
+
+enum TenantStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+/// A customer account. The tenant is the hard isolation boundary for all data.
+model Tenant {
+  id        String       @id @default(uuid()) @db.Uuid
+  slug      String       @unique
+  name      String
+  status    TenantStatus @default(TRIAL)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  organisations Organisation[]
+  departments   Department[]
+  locations     Location[]
+  memberships   Membership[]
+  roles         Role[]
+  auditEvents   AuditEvent[]
+  sessions      Session[]
+}
+
+enum OrganisationStatus {
+  ACTIVE
+  INACTIVE
+}
+
+/// A legal entity / company within a tenant. One tenant may hold several
+/// organisations (subsidiaries, or MSP-managed customers in future).
+model Organisation {
+  id        String             @id @default(uuid()) @db.Uuid
+  tenantId  String             @db.Uuid
+  name      String
+  legalName String?
+  industry  String?
+  country   String?
+  timezone  String             @default("UTC")
+  status    OrganisationStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  departments Department[]
+  locations   Location[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Department {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  organisationId String   @db.Uuid
+  parentId       String?  @db.Uuid
+  name           String
+  code           String?
+  costCentre     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  parent       Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Department[] @relation("DepartmentHierarchy")
+
+  @@unique([organisationId, name])
+  @@index([tenantId])
+}
+
+model Location {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @db.Uuid
+  organisationId String   @db.Uuid
+  name           String
+  addressLine1   String?
+  addressLine2   String?
+  city           String?
+  region         String?
+  postalCode     String?
+  country        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+
+  @@unique([organisationId, name])
+  @@index([tenantId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Identity: users, memberships, sessions
+// ─────────────────────────────────────────────────────────────
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  LOCKED
+  DISABLED
+}
+
+/// A global login identity. A user reaches tenant data only through a Membership,
+/// which lets one person (e.g. an MSP administrator) belong to several tenants.
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String     @unique
+  displayName     String
+  passwordHash    String?
+  status          UserStatus @default(INVITED)
+  isPlatformAdmin Boolean    @default(false)
+  mfaEnabled      Boolean    @default(false)
+  mfaSecret       String? // encrypted at rest (application-level) once MFA is implemented
+  failedLogins    Int        @default(0)
+  lockedUntil     DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  memberships Membership[]
+  sessions    Session[]
+  auditEvents AuditEvent[] @relation("AuditActor")
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+}
+
+model Membership {
+  id        String           @id @default(uuid()) @db.Uuid
+  tenantId  String           @db.Uuid
+  userId    String           @db.Uuid
+  status    MembershipStatus @default(INVITED)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  tenant Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles  MembershipRole[]
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+}
+
+/// Server-side session. Only a hash of the session token is stored.
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tenantId   String?   @db.Uuid // active tenant for this session
+  tokenHash  String    @unique
+  ipAddress  String?
+  userAgent  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Authorisation: RBAC
+// ─────────────────────────────────────────────────────────────
+
+/// Global catalogue of permissions, e.g. "asset:read", "access_request:approve".
+model Permission {
+  id          String @id @default(uuid()) @db.Uuid
+  key         String @unique
+  module      String
+  action      String
+  description String
+
+  roles RolePermission[]
+}
+
+/// Roles are tenant-scoped. `isSystem` roles are seeded and cannot be deleted.
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  key         String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  members     MembershipRole[]
+
+  @@unique([tenantId, key])
+}
+
+model RolePermission {
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model MembershipRole {
+  membershipId String @db.Uuid
+  roleId       String @db.Uuid
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Audit
+// ─────────────────────────────────────────────────────────────
+
+/// Append-only record of important actions. Never updated or deleted by the app.
+model AuditEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String?  @db.Uuid // null for platform-level events
+  actorUserId String?  @db.Uuid // null for system actions
+  action      String // e.g. "user.login", "role.assign"
+  entityType  String?
+  entityId    String?
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  actor  User?   @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([actorUserId])
+  @@index([entityType, entityId])
+}

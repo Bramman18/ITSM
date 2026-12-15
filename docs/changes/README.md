@@ -1,0 +1,19 @@
+# Change records
+
+Every change to Nexora — feature, fix, configuration, infrastructure or documentation process — gets a **change record (CR)** in this folder, written in the same commit as the change.
+
+## Rules
+
+1. Copy [`_template.md`](_template.md) to `CR-NNNN-short-name.md` using the next number.
+2. Link every user story the change implements or affects (`US-NNN`). If no story exists yet, write it first in [`../02-requirements/user-stories/`](../02-requirements/user-stories/).
+3. Fill in every section. Write "None" rather than deleting a section.
+4. Add a line to [`CHANGELOG.md`](../../CHANGELOG.md) that names the CR.
+5. Add the CR to the index below.
+6. Commit with a message that starts with the CR number, e.g. `CR-0003 feat(auth): password sign-in`, and push to GitHub.
+
+## Index
+
+| CR                                               | Title                                                        | Date       | Stories                        | Status |
+| ------------------------------------------------ | ------------------------------------------------------------ | ---------- | ------------------------------ | ------ |
+| [CR-0001](CR-0001-project-foundation.md)         | Project foundation                                           | 2026-12-15 | US-001, US-002, US-003, US-004 | Done   |
+| [CR-0002](CR-0002-cleanup-and-change-process.md) | Remove unused services; change documentation process; GitHub | 2026-12-15 | US-005, US-006                 | Done   |

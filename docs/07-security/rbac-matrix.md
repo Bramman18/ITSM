@@ -1,0 +1,28 @@
+# RBAC matrix
+
+Source of truth: [`src/modules/platform/rbac/catalogue.ts`](../../src/modules/platform/rbac/catalogue.ts). Update this table when the catalogue changes.
+
+| Permission               | Org Admin | IT Admin | IAM Admin | Security Analyst | Manager | Auditor | Employee |
+| ------------------------ | :-------: | :------: | :-------: | :--------------: | :-----: | :-----: | :------: |
+| organisation:read        |     ✓     |    ✓     |     ✓     |        ✓         |    ✓    |    ✓    |          |
+| organisation:manage      |     ✓     |          |           |                  |         |         |          |
+| user:read                |     ✓     |    ✓     |     ✓     |                  |         |    ✓    |          |
+| user:manage              |     ✓     |          |           |                  |         |         |          |
+| role:read                |     ✓     |          |           |                  |         |    ✓    |          |
+| role:manage              |     ✓     |          |           |                  |         |         |          |
+| audit:read               |     ✓     |          |           |        ✓         |         |    ✓    |          |
+| employee:read            |     ✓     |    ✓     |     ✓     |        ✓         |    ✓    |    ✓    |          |
+| employee:manage          |     ✓     |          |           |                  |         |         |          |
+| application:read         |     ✓     |    ✓     |     ✓     |                  |    ✓    |    ✓    |    ✓     |
+| application:manage       |     ✓     |          |     ✓     |                  |         |         |          |
+| access_request:create    |     ✓     |    ✓     |     ✓     |                  |    ✓    |         |    ✓     |
+| access_request:approve   |     ✓     |          |     ✓     |                  |    ✓    |         |          |
+| access_request:provision |     ✓     |          |     ✓     |                  |         |         |          |
+| asset:read               |     ✓     |    ✓     |           |        ✓         |    ✓    |    ✓    |          |
+| asset:manage             |     ✓     |    ✓     |           |                  |         |         |          |
+| dashboard:read           |     ✓     |    ✓     |     ✓     |        ✓         |    ✓    |    ✓    |          |
+
+Notes:
+
+- Permissions are necessary but not sufficient. Record-level rules apply on top, e.g. a Manager may approve only requests from their own reports; an Employee sees only their own requests and assets.
+- Platform super administrators (`User.isPlatformAdmin`) act outside tenant RBAC and every such action is audited.
