@@ -1,0 +1,108 @@
+/** Turns stored audit events into readable text for the audit log page. */
+
+const ACTION_LABELS: Record<string, string> = {
+  "auth.sign_in": "Signed in",
+  "auth.sign_in_failed": "Sign-in failed",
+  "auth.account_locked": "Account locked",
+  "auth.sign_in_blocked_locked": "Sign-in blocked (locked)",
+  "auth.sign_out": "Signed out",
+  "auth.password_set": "Password set",
+  "auth.password_reset_requested": "Password reset requested",
+  "auth.password_reset": "Password reset",
+  "auth.tenant_switched": "Switched organisation",
+  "auth.tenant_switch_denied": "Organisation switch refused",
+  "auth.permission_denied": "Access refused",
+  "platform.admin_bootstrapped": "Platform administrator set up",
+  "platform.tenant_created": "Tenant created",
+  "platform.tenant_admin_invited": "Tenant administrator invited",
+  "platform.tenant_suspended": "Tenant suspended",
+  "platform.tenant_reactivated": "Tenant reactivated",
+  "user.invited": "Person invited",
+  "user.invitation_resent": "Invitation re-sent",
+  "user.invitation_cancelled": "Invitation cancelled",
+  "role.assignment_changed": "Roles changed",
+  "organisation.updated": "Organisation profile changed",
+  "department.created": "Department added",
+  "department.updated": "Department changed",
+  "department.deleted": "Department removed",
+  "location.created": "Location added",
+  "location.updated": "Location changed",
+  "location.deleted": "Location removed",
+};
+
+const AREA_LABELS: Record<string, string> = {
+  auth: "Sign-in and access",
+  platform: "Platform administration",
+  user: "People",
+  role: "Roles",
+  organisation: "Organisation",
+  department: "Departments",
+  location: "Locations",
+};
+
+export function actionLabel(action: string): string {
+  return ACTION_LABELS[action] ?? action;
+}
+
+export function areaLabel(area: string): string {
+  return AREA_LABELS[area] ?? area;
+}
+
+const MAX_TEXT = 160;
+
+function text(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const s = Array.isArray(value)
+    ? value.map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(", ")
+    : typeof value === "object"
+      ? JSON.stringify(value)
+      : String(value);
+  return s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}…` : s;
+}
+
+/**
+ * One line per detail. Before/after pairs become "field: old → new"; a record that
+ * was only created or removed lists its values; anything else is shown as stored.
+ */
+export function describeMetadata(metadata: Record<string, unknown>): string[] {
+  const lines: string[] = [];
+  const before = isRecord(metadata.before) ? metadata.before : null;
+  const after = isRecord(metadata.after) ? metadata.after : null;
+
+  if (before && after) {
+    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      lines.push(`${key}: ${text(before[key])} → ${text(after[key])}`);
+    }
+  } else if (after || before) {
+    for (const [key, value] of Object.entries((after ?? before)!)) {
+      if (value !== null && value !== "") lines.push(`${key}: ${text(value)}`);
+    }
+  } else if (Array.isArray(metadata.before) || Array.isArray(metadata.after)) {
+    lines.push(`${text(metadata.before)} → ${text(metadata.after)}`);
+  }
+
+  for (const [key, value] of Object.entries(metadata)) {
+    if (key === "before" || key === "after") continue;
+    lines.push(`${key}: ${text(value)}`);
+  }
+  return lines;
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/** Where a record can be opened, when there is a page for it. */
+export function recordHref(entityType: string | null, entityId: string | null): string | null {
+  if (!entityType || !entityId) return null;
+  switch (entityType) {
+    case "Department":
+      return `/app/organisation/departments/${entityId}`;
+    case "Location":
+      return `/app/organisation/locations/${entityId}`;
+    case "Organisation":
+      return "/app/organisation";
+    default:
+      return null;
+  }
+}

@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0008 — Audit log viewer (2026-12-15)
+
+- Added: "Audit log" page for people with `audit:read`, listing everything recorded for their organisation, newest first, 50 per page.
+- Added: filters by date range, person (or System), action or whole area, record type and single record; filters stay in the address.
+- Added: readable action names and change details ("field: before → after"), with links to a record's full history and its page.
+- Fixed: header navigation no longer wraps on narrow screens.
+
 ### CR-0007 — Organisation profile, departments and locations (2026-12-15)
 
 - Added: "Organisation" area with Profile, Departments and Locations tabs (view with `organisation:read`, edit with `organisation:manage`).

@@ -199,13 +199,14 @@ Acceptance criteria:
 
 **As an** auditor, **I want** to search the audit log by date, user, action and record, **so that** I can investigate who did what and when.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0008)
 
 Acceptance criteria:
 
-1. Only users with `audit:read` can view it, and only for their own tenant.
-2. Results are paginated and can be filtered by date range, user, action and record type.
+1. Only users with `audit:read` can view it, and only for their own tenant. Anyone else gets "not found" and the attempt is audited.
+2. Results are paginated (50 per page, newest first) and can be filtered by date range (whole UTC days, both ends included), person (including "System"), action (one action or a whole area such as "Sign-in and access") and record type. Filters are kept in the address, so a search can be bookmarked or shared.
 3. Audit events cannot be edited or deleted through the application.
+4. Each entry shows when, who (name, email, IP address), what (readable name and the technical action), the record (with links to all its entries and, where one exists, its page) and the details, with changes shown as "field: before → after".
 
 ## US-116 In-app notifications
 

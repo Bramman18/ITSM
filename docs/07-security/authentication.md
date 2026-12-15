@@ -49,6 +49,8 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 
 ## Audit events
 
+People with `audit:read` can read their organisation's events on the Audit log page (`/app/audit`, CR-0008). Events without a tenant (platform set-up, password-reset requests) are not shown there.
+
 | Action                                                                  | When                                                                                                                                     |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth.sign_in`                                                          | Successful sign-in (IP, user agent)                                                                                                      |
