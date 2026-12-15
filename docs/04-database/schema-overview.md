@@ -23,6 +23,7 @@ erDiagram
   Department ||--o{ Department : parent_of
   User ||--o{ Membership : has
   User ||--o{ Session : has
+  User ||--o{ AuthToken : has
   Membership ||--o{ MembershipRole : has
   Role ||--o{ MembershipRole : granted_by
   Role ||--o{ RolePermission : has
@@ -38,9 +39,17 @@ erDiagram
 | User                                   | no (global)                 | Login identity, credentials, MFA state |
 | Membership                             | yes                         | User ↔ tenant link; roles attach here  |
 | Session                                | via user                    | Server-side session (token hash only)  |
+| AuthToken                              | via user                    | Single-use email links (hash only)     |
 | Permission                             | no (global)                 | `<resource>:<action>` catalogue        |
 | Role / RolePermission / MembershipRole | yes                         | RBAC                                   |
 | AuditEvent                             | yes (nullable for platform) | Append-only audit trail                |
+
+## Migrations
+
+| Migration                  | Change record | Change                                                                 |
+| -------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `init_platform_foundation` | CR-0001       | All platform foundation tables                                         |
+| `add_auth_tokens`          | CR-0003       | `AuthToken` table and `AuthTokenPurpose` enum for set-up / reset links |
 
 ## Next additions (Phase 6–7)
 

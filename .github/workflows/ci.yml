@@ -45,9 +45,10 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
       - name: Apply migrations to a clean database
         run: npm run db:deploy
       - name: Seed (verifies seed stays valid)
         run: npm run db:seed
+      - name: Unit and integration tests
+        run: npm test
       - run: npm run build

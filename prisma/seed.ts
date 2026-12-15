@@ -3,9 +3,14 @@
  * Run with: npm run db:seed
  *
  * Creates the permission catalogue, a demo tenant ("ABC Technologies") with
- * departments, a location, the system roles, and an invited org admin user.
+ * departments, a location, the system roles, and a demo org admin user.
+ *
+ * Demo login (local development only):
+ *   email:    admin@abc-technologies.test
+ *   password: abc-demo-local-only-2026
  */
 import "dotenv/config";
+import { hash } from "@node-rs/argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import {
@@ -14,6 +19,13 @@ import {
   permissionParts,
   type PermissionKey,
 } from "../src/modules/platform/rbac/catalogue";
+
+const DEMO_ADMIN_EMAIL = "admin@abc-technologies.test";
+const DEMO_ADMIN_PASSWORD = "abc-demo-local-only-2026";
+
+if (process.env.NODE_ENV === "production") {
+  throw new Error("The development seed must not run in production.");
+}
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
@@ -94,10 +106,21 @@ async function main() {
 
   await syncSystemRoles(tenant.id);
 
+  // Local-only demo login so developers can sign in straight after seeding.
+  // Never used outside development: the seed refuses to run in production.
   const admin = await db.user.upsert({
-    where: { email: "admin@abc-technologies.test" },
+    where: { email: DEMO_ADMIN_EMAIL },
     update: {},
-    create: { email: "admin@abc-technologies.test", displayName: "ABC Admin", status: "INVITED" },
+    create: {
+      email: DEMO_ADMIN_EMAIL,
+      displayName: "ABC Admin",
+      status: "ACTIVE",
+      passwordHash: await hash(DEMO_ADMIN_PASSWORD, {
+        memoryCost: 19456,
+        timeCost: 2,
+        parallelism: 1,
+      }),
+    },
   });
 
   const membership = await db.membership.upsert({

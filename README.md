@@ -37,19 +37,20 @@ Full guide: [docs/09-devops-deployment/local-development.md](docs/09-devops-depl
 
 ## Scripts
 
-| Script                            | Purpose                                             |
-| --------------------------------- | --------------------------------------------------- |
-| `npm run dev`                     | Start the dev server                                |
-| `npm run build` / `npm start`     | Production build / run                              |
-| `npm run lint`                    | ESLint                                              |
-| `npm run format` / `format:check` | Prettier                                            |
-| `npm run typecheck`               | TypeScript check                                    |
-| `npm test`                        | Unit tests (Vitest)                                 |
-| `npm run db:migrate`              | Create/apply migrations in development              |
-| `npm run db:deploy`               | Apply migrations (CI / production)                  |
-| `npm run db:seed`                 | Seed development data                               |
-| `npm run db:studio`               | Browse the database in Prisma Studio                |
-| `npm run db:reset`                | **Drop** and recreate the local database, then seed |
+| Script                            | Purpose                                                     |
+| --------------------------------- | ----------------------------------------------------------- |
+| `npm run dev`                     | Start the dev server                                        |
+| `npm run build` / `npm start`     | Production build / run                                      |
+| `npm run lint`                    | ESLint                                                      |
+| `npm run format` / `format:check` | Prettier                                                    |
+| `npm run typecheck`               | TypeScript check                                            |
+| `npm test`                        | Unit tests (Vitest)                                         |
+| `npm run db:migrate`              | Create/apply migrations in development                      |
+| `npm run db:deploy`               | Apply migrations (CI / production)                          |
+| `npm run db:seed`                 | Seed development data                                       |
+| `npm run db:studio`               | Browse the database in Prisma Studio                        |
+| `npm run db:reset`                | **Drop** and recreate the local database, then seed         |
+| `npm run platform:bootstrap`      | Create a platform super administrator (sends a set-up link) |
 
 ## Project structure
 
@@ -65,4 +66,6 @@ docs/                   product, architecture, database, security, testing, depl
 
 ## Current status
 
-Phase 4 (development foundation) complete; Phase 5 (platform foundation) started — the tenancy, identity, RBAC and audit tables exist. See [CHANGELOG.md](CHANGELOG.md).
+Phase 4 (development foundation) complete. Phase 5 (platform foundation) in progress: tenancy, identity, RBAC and audit tables exist; sign-in, sessions, organisation choice and super-administrator set-up work. Next: tenant management. See [CHANGELOG.md](CHANGELOG.md) and [docs/changes/](docs/changes/).
+
+Local demo login: see [docs/09-devops-deployment/local-development.md](docs/09-devops-deployment/local-development.md#demo-data-and-sign-in).

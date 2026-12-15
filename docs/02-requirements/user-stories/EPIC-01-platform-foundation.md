@@ -1,6 +1,6 @@
 # EPIC-01: Platform foundation
 
-Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001); the features below are not built yet.
+Phase 5 of the [master plan](../../01-product/development-master-plan.md): the multi-tenant, authentication, authorisation and audit capabilities every module depends on. Database tables for this epic exist (CR-0001). Sign-in and super-admin set-up are built in CR-0003; the other stories are not built yet.
 
 Exit criterion for the epic: tenant isolation and role-based access tests pass.
 
@@ -71,21 +71,23 @@ Acceptance criteria:
 
 ## US-106 Accept an invitation and set a password
 
-**As an** invited user, **I want** to accept my invitation and choose a password, **so that** I can sign in.
+**As an** invited user, **I want** to open my set-up link and choose a password, **so that** I can sign in.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0003)
 
 Acceptance criteria:
 
-1. The password must be at least 12 characters and is checked against a list of common or breached passwords.
-2. The password is stored only as an Argon2id hash.
-3. An expired or used link shows a clear message and offers no account details.
+1. The set-up link is emailed to me, is single-use and expires after 7 days.
+2. The password must be 12–128 characters, must not contain my email name, and is checked against a list of common passwords. (Checking against known breached passwords is a follow-up.)
+3. The password is stored only as an Argon2id hash.
+4. An expired, used or unknown link shows the same clear message and reveals no account details.
+5. Setting the password activates my account and is audited.
 
 ## US-107 Sign in and sign out
 
 **As a** user, **I want** to sign in with my email and password and sign out, **so that** only I can use my account.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0003)
 
 Acceptance criteria:
 
@@ -100,7 +102,7 @@ Acceptance criteria:
 
 **As a** user who belongs to more than one tenant (e.g. an MSP administrator), **I want** to choose which tenant I am working in, **so that** I only see that tenant's data.
 
-- Priority: MVP · Status: Planned
+- Priority: MVP · Status: **Done** (CR-0003)
 
 Acceptance criteria:
 
@@ -112,7 +114,7 @@ Acceptance criteria:
 
 **As a** user, **I want** to protect my account with an authenticator app, **so that** a stolen password alone cannot be used to sign in.
 
-- Priority: MVP · Status: Planned
+- Priority: Later · Status: Planned — product owner decision 2026-12-15: two-step login is not required for now. The `mfaEnabled` / `mfaSecret` fields stay in the schema so it can be added without redesign.
 
 Acceptance criteria:
 
@@ -205,3 +207,28 @@ Acceptance criteria:
 
 1. Notifications show in the app with unread count.
 2. Notification records are tenant-scoped and visible only to their recipient.
+
+## US-117 Set up the platform super administrator
+
+**As the** Nexora owner, **I want** a secure way to create the first platform super administrator account, **so that** I can sign in and administer the platform without anyone else handling my password.
+
+- Priority: MVP · Status: **Done** (CR-0003)
+
+Acceptance criteria:
+
+1. A command (`npm run platform:bootstrap -- --email <email> --name "<name>"`) creates or updates the account and marks it as platform super administrator.
+2. The command never takes a password; it issues a single-use set-up link (US-106), emails it, and also prints it for local use.
+3. Running it again for the same email issues a fresh link and cancels any earlier unused link.
+4. The action is audited as a platform event.
+
+## US-118 Send system emails
+
+**As the** platform, **I want** to send transactional emails such as set-up links, **so that** users receive them without manual steps.
+
+- Priority: MVP · Status: **Done** (CR-0003)
+
+Acceptance criteria:
+
+1. Email is sent through Gmail SMTP using an app password held only in `.env` (production: AWS Secrets Manager).
+2. When SMTP is not configured (local development or tests), the email is written to the server log instead, and nothing fails.
+3. A failed send is logged without exposing credentials.

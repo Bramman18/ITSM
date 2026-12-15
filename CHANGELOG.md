@@ -4,6 +4,16 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0003 — Sign-in, sessions and platform super administrator set-up (2026-12-15)
+
+- Added: sign-in and sign-out with Argon2id passwords, 5-attempt lockout and server-side sessions (30-minute idle, 12-hour maximum).
+- Added: single-use password set-up links; `npm run platform:bootstrap` to create the platform super administrator without handling their password.
+- Added: organisation choice for users who belong to several tenants.
+- Added: Gmail SMTP email sending, with log fallback when not configured.
+- Added: audit events for every sign-in, failure, lockout, sign-out, password set and tenant switch.
+- Added: `AuthToken` table (migration `add_auth_tokens`); demo admin login for local development.
+- Changed: two-step login moved to a later release (product owner decision).
+
 ### CR-0002 — Remove unused services; change documentation process; GitHub (2026-12-15)
 
 - Removed: Redis service (returns when background jobs are built), unused starter images, optional Prisma AI-assistant guide folders.

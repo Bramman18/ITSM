@@ -44,7 +44,10 @@ export default function Home() {
       </section>
 
       <footer className="text-sm text-zinc-500">
-        Development build ·{" "}
+        <a className="font-medium text-blue-600 underline" href="/sign-in">
+          Sign in
+        </a>{" "}
+        · Development build ·{" "}
         <a className="underline" href="/api/health">
           System health
         </a>
