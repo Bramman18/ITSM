@@ -3,7 +3,6 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
 import {
   AUDIT_MAX_PAGE,
   AUDIT_PAGE_SIZE,
@@ -11,7 +10,7 @@ import {
   auditFilterOptions,
   searchAuditEvents,
 } from "@/modules/platform/audit/query";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -84,7 +83,7 @@ afterAll(async () => {
   await purgeAuditEvents({ tenantId: { in: [tenantId, otherTenantId] } });
   await db.tenant.deleteMany({ where: { id: { in: [tenantId, otherTenantId] } } });
   await db.user.deleteMany({ where: { id: { in: [aliceId, bobId] } } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 const actions = async (filters: Parameters<typeof searchAuditEvents>[1], page?: number) =>

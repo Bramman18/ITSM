@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma, type TenantStatus } from "@/generated/prisma/client";
-import { db } from "@/server/db";
+import { systemDb } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { normaliseEmail } from "@/modules/platform/auth/service";
 import { sendAccessEmail, type AccessInvite } from "@/modules/platform/users/access-email";
@@ -9,7 +9,8 @@ import { checkSlug, type SlugProblem } from "./slug";
 
 /**
  * Tenant management for platform super administrators (US-101, US-102).
- * Callers must have checked that the actor is a platform administrator.
+ * Callers must have checked that the actor is a platform administrator. Platform
+ * administration works across tenants by design, so it uses the system view (`systemDb`).
  */
 
 const ORG_ADMIN_ROLE = "org_admin";
@@ -44,7 +45,7 @@ export async function createTenant(
 
   let created: { tenantId: string; userId: string };
   try {
-    created = await db.$transaction(
+    created = await systemDb.$transaction(
       async (tx) => {
         const tenant = await tx.tenant.create({ data: { slug, name, status: "TRIAL" } });
         await tx.organisation.create({
@@ -130,7 +131,7 @@ export async function resendAdminSetupLink(
   input: { tenantId: string; userId: string },
   actor: Actor,
 ): Promise<{ ok: true; emailDelivered: boolean } | { ok: false }> {
-  const membership = await db.membership.findUnique({
+  const membership = await systemDb.membership.findUnique({
     where: { tenantId_userId: { tenantId: input.tenantId, userId: input.userId } },
     include: { user: true },
   });
@@ -144,7 +145,7 @@ export async function resendAdminSetupLink(
 // ─────────────────────────────────────────────────────────────
 
 export async function listTenants() {
-  const tenants = await db.tenant.findMany({
+  const tenants = await systemDb.tenant.findMany({
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { memberships: true } } },
   });
@@ -159,7 +160,7 @@ export async function listTenants() {
 }
 
 export async function getTenantDetail(tenantId: string) {
-  const tenant = await db.tenant.findUnique({
+  const tenant = await systemDb.tenant.findUnique({
     where: { id: tenantId },
     include: {
       organisations: { select: { id: true, name: true }, orderBy: { name: "asc" } },
@@ -168,7 +169,7 @@ export async function getTenantDetail(tenantId: string) {
   });
   if (!tenant) return null;
 
-  const admins = await db.membership.findMany({
+  const admins = await systemDb.membership.findMany({
     where: { tenantId, roles: { some: { role: { key: ORG_ADMIN_ROLE } } } },
     include: {
       user: {
@@ -178,7 +179,7 @@ export async function getTenantDetail(tenantId: string) {
     orderBy: { createdAt: "asc" },
   });
 
-  const history = await db.auditEvent.findMany({
+  const history = await systemDb.auditEvent.findMany({
     where: { tenantId, action: { startsWith: "platform." } },
     include: { actor: { select: { email: true } } },
     orderBy: { createdAt: "desc" },
@@ -224,7 +225,7 @@ export async function suspendTenant(
   actor: Actor,
   now = new Date(),
 ): Promise<StatusChangeResult> {
-  return db.$transaction(async (tx) => {
+  return systemDb.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUnique({ where: { id: input.tenantId } });
     if (!tenant) return { ok: false, error: "not_found" } as const;
     if (tenant.status !== "TRIAL" && tenant.status !== "ACTIVE") {
@@ -257,7 +258,7 @@ export async function reactivateTenant(
   input: { tenantId: string; reason: string },
   actor: Actor,
 ): Promise<StatusChangeResult> {
-  return db.$transaction(async (tx) => {
+  return systemDb.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUnique({ where: { id: input.tenantId } });
     if (!tenant) return { ok: false, error: "not_found" } as const;
     if (tenant.status !== "SUSPENDED") return { ok: false, error: "invalid_state" } as const;

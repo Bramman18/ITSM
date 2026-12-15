@@ -4,6 +4,14 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0010 — PostgreSQL Row-Level Security (2026-12-15)
+
+- Added: Row-Level Security on every tenant-owned table; rows are visible only inside a transaction for their tenant (`withTenant`).
+- Added: application database role `nexora_app` and login (`npm run db:app-user`); the app no longer connects as the schema owner.
+- Added: documented system view (`systemDb`) for cross-tenant work, with a test limiting where it is used.
+- Added: `docs/07-security/tenant-isolation.md` and database-level isolation tests.
+- Changed: `DATABASE_URL` is now the application login; new `DATABASE_ADMIN_URL` for migrations. Existing checkouts: see the local setup guide.
+
 ### CR-0009 — Permission test matrix, tenant isolation tests and append-only audit (2026-12-15)
 
 - Added: one access registry for every page, server action and API route; pages and actions call `requirePageAccess` / `requireActionAccess`.

@@ -17,6 +17,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:app-user": "tsx --env-file-if-exists=.env scripts/create-app-login.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
     "platform:bootstrap": "tsx --env-file-if-exists=.env --conditions=react-server --tsconfig tsconfig.json scripts/bootstrap-platform-admin.ts"

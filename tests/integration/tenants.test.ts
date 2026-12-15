@@ -3,7 +3,6 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
 import { SYSTEM_ROLES } from "@/modules/platform/rbac/catalogue";
 import {
   completePasswordSetup,
@@ -20,7 +19,7 @@ import {
   resendAdminSetupLink,
   suspendTenant,
 } from "@/modules/platform/tenants/service";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -79,7 +78,7 @@ afterAll(async () => {
   });
   await db.tenant.deleteMany({ where: { id: { in: tenantIds } } });
   await db.user.deleteMany({ where: { id: { in: userIds } } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 describe("create a tenant (US-101)", () => {

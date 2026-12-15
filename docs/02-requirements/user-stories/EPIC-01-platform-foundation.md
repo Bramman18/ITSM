@@ -187,14 +187,14 @@ Acceptance criteria:
 
 **As a** customer, **I want** a guarantee that other customers can never see or change my data, **so that** I can trust Nexora with sensitive information.
 
-- Priority: MVP · Status: **In progress** — criteria 1–3 and 5 done (CR-0009); criterion 4 (Row-Level Security) is the next change.
+- Priority: MVP · Status: **Done** (CR-0009, CR-0010)
 
 Acceptance criteria:
 
 1. Every tenant-owned query is filtered by the active tenant from the session, never from client input. A test checks that no tenant page or server action reads a tenant id from the form or the address.
 2. Requesting another tenant's record by ID returns 404, not 403, so its existence is not revealed.
 3. Automated tests attempt cross-tenant read, update and delete for every module and must fail to do so.
-4. PostgreSQL Row-Level Security is enabled as a second layer before the first commercial release (ADR-0002).
+4. PostgreSQL Row-Level Security is enabled as a second layer before the first commercial release (ADR-0002): the application connects with a login that is not a superuser, every table that carries a tenant is protected, and a query without a tenant context sees no tenant rows. Uses of the cross-tenant system view are limited to a documented list, checked by a test.
 5. Audit events cannot be changed or deleted, even directly in the database by the application's account (only a marked maintenance transaction may delete them).
 
 ## US-115 View the audit log

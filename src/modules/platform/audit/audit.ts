@@ -21,12 +21,16 @@ export interface AuditInput {
 /**
  * Append an audit event. Pass a transaction client to record the event
  * atomically with the change it describes.
+ *
+ * Uses a plain INSERT without reading the row back: events may be written for a
+ * tenant before a tenant context exists (sign-in, denied access), and Row-Level
+ * Security only lets a context read its own tenant's events.
  */
 export async function writeAudit(
   input: AuditInput,
   client: Pick<Prisma.TransactionClient, "auditEvent"> = db,
 ): Promise<void> {
-  await client.auditEvent.create({
+  await client.auditEvent.createMany({
     data: {
       action: input.action,
       tenantId: input.tenantId ?? null,

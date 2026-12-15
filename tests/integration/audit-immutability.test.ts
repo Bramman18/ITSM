@@ -3,8 +3,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 let userId: string;
@@ -29,7 +28,7 @@ afterAll(async () => {
   await purgeAuditEvents({ id: eventId });
   await db.tenant.deleteMany({ where: { id: tenantId } });
   await db.user.deleteMany({ where: { id: userId } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 describe("audit events are append-only", () => {
@@ -51,13 +50,14 @@ describe("audit events are append-only", () => {
     await expect(db.auditEvent.deleteMany({ where: { id: eventId } })).rejects.toThrow(
       /append-only/,
     );
-    // Rolled back whatever happens, so this can never empty the log.
+    // Rolled back whatever happens, so this can never empty the log. The application
+    // login has no TRUNCATE privilege at all (CR-0010); the trigger is a second guard.
     await expect(
       db.$transaction(async (tx) => {
         await tx.$executeRaw`TRUNCATE "AuditEvent"`;
         throw new Error("rollback");
       }),
-    ).rejects.toThrow(/append-only/);
+    ).rejects.toThrow(/permission denied|append-only/);
     expect(await db.auditEvent.count({ where: { id: eventId } })).toBe(1);
   });
 

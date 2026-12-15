@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@/server/db";
+import { db, systemDb, withTenant } from "@/server/db";
 import { env } from "@/server/env";
 import { sendEmail, type EmailResult } from "@/server/email";
 import { writeAudit } from "@/modules/platform/audit/audit";
@@ -168,9 +168,12 @@ export async function revokeSession(token: string, ipAddress: string | null): Pr
 // Tenant selection
 // ─────────────────────────────────────────────────────────────
 
-/** Tenants where both the membership and the tenant are active. */
+/**
+ * Tenants where both the membership and the tenant are active. Looks across
+ * tenants by design (system view): the user's own memberships only.
+ */
 export async function listAvailableTenants(userId: string) {
-  const memberships = await db.membership.findMany({
+  const memberships = await systemDb.membership.findMany({
     where: {
       userId,
       status: "ACTIVE",
@@ -215,14 +218,16 @@ export async function switchTenant(input: {
 
 /** Role names and permission keys the user holds in a tenant. */
 export async function getTenantAccess(userId: string, tenantId: string) {
-  const membership = await db.membership.findUnique({
-    where: { tenantId_userId: { tenantId, userId } },
-    include: {
-      roles: {
-        include: { role: { include: { permissions: { include: { permission: true } } } } },
+  const membership = await withTenant(tenantId, (tx) =>
+    tx.membership.findUnique({
+      where: { tenantId_userId: { tenantId, userId } },
+      include: {
+        roles: {
+          include: { role: { include: { permissions: { include: { permission: true } } } } },
+        },
       },
-    },
-  });
+    }),
+  );
   if (!membership || membership.status !== "ACTIVE") return { roles: [], permissions: [] };
   const roles = membership.roles.map((r) => r.role.name).sort();
   const permissions = [

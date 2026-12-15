@@ -3,7 +3,6 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
 import { hashPassword } from "@/modules/platform/auth/password";
 import {
   completePasswordReset,
@@ -16,7 +15,7 @@ import {
   issuePasswordLink,
   signIn,
 } from "@/modules/platform/auth/service";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -50,7 +49,7 @@ afterAll(async () => {
     metadata: { path: ["email"], string_ends_with: `-${RUN}@${DOMAIN}` },
   });
   await db.user.deleteMany({ where: { id: { in: ids } } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 describe("request a reset link", () => {

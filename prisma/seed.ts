@@ -26,8 +26,12 @@ if (process.env.NODE_ENV === "production") {
   throw new Error("The development seed must not run in production.");
 }
 
+// The seed sets up several tenants at once, so it uses the system view (bypass).
 const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+  adapter: new PrismaPg({
+    connectionString: process.env.DATABASE_URL!,
+    options: "-c app.bypass_rls=on",
+  }),
 });
 
 async function main() {

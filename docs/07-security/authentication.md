@@ -81,6 +81,7 @@ All checks run on the server in `auth/current.ts`; the navigation only hides lin
 
 - **Registry (CR-0009):** every page, server action and API route is listed in `rbac/access.ts` with the access it needs. Pages call `requirePageAccess("<route>")` and actions call `requireActionAccess("<action>")` first; both read the registry. The full result for every caller is in the [route access matrix](route-access.md).
 - No session → sign-in page; no active tenant → home page to choose one; missing permission or not a platform administrator → 404 and an `auth.permission_denied` audit event naming the missing permissions and the page or action (`target`).
+- The database enforces the tenant boundary too (Row-Level Security, CR-0010): see [tenant isolation](tenant-isolation.md).
 - Server actions check again on every call; they never trust that the request came from the page. The tenant always comes from the session, never from form data or the address (a test checks every tenant page and action).
 - Tests: `src/modules/platform/rbac/access.test.ts` fails if a page, action or API route is unregistered or skips its guard; `tests/integration/access-matrix.test.ts` signs in as every system role, a platform administrator and a user without an organisation, and checks every page and action gives the documented result.
 - Role changes apply on the next request, because permissions are loaded per request from the database.

@@ -5,7 +5,6 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
 import { getTenantAccess, switchTenant } from "@/modules/platform/auth/service";
 import { auditFilterOptions, searchAuditEvents } from "@/modules/platform/audit/query";
 import {
@@ -31,7 +30,7 @@ import {
   resendInvitation,
   setMemberRoles,
 } from "@/modules/platform/users/service";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -113,7 +112,7 @@ afterAll(async () => {
   });
   await db.tenant.deleteMany({ where: { id: { in: tenants.map((t) => t.id) } } });
   await db.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 describe("people (US-114)", () => {

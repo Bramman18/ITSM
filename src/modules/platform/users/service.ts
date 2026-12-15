@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "@/server/db";
+import { db, systemDb, withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { normaliseEmail } from "@/modules/platform/auth/service";
 import { sendAccessEmail } from "./access-email";
@@ -18,25 +18,35 @@ const ORG_ADMIN_ROLE = "org_admin";
 // ─────────────────────────────────────────────────────────────
 
 export async function listTenantRoles(tenantId: string) {
-  return db.role.findMany({
-    where: { tenantId },
-    select: { id: true, key: true, name: true, description: true, isSystem: true },
-    orderBy: [{ isSystem: "desc" }, { name: "asc" }],
-  });
+  return withTenant(tenantId, (tx) =>
+    tx.role.findMany({
+      where: { tenantId },
+      select: { id: true, key: true, name: true, description: true, isSystem: true },
+      orderBy: [{ isSystem: "desc" }, { name: "asc" }],
+    }),
+  );
 }
 
 export type MemberState = "active" | "pending" | "suspended";
 
 export async function listMembers(tenantId: string) {
-  const memberships = await db.membership.findMany({
-    where: { tenantId },
-    include: {
-      user: {
-        select: { id: true, email: true, displayName: true, passwordHash: true, lastLoginAt: true },
+  const memberships = await withTenant(tenantId, (tx) =>
+    tx.membership.findMany({
+      where: { tenantId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+            passwordHash: true,
+            lastLoginAt: true,
+          },
+        },
+        roles: { include: { role: { select: { key: true, name: true } } } },
       },
-      roles: { include: { role: { select: { key: true, name: true } } } },
-    },
-  });
+    }),
+  );
   return memberships
     .map((m) => ({
       userId: m.user.id,
@@ -51,39 +61,47 @@ export async function listMembers(tenantId: string) {
 }
 
 export async function getMember(tenantId: string, userId: string) {
-  const m = await db.membership.findUnique({
-    where: { tenantId_userId: { tenantId, userId } },
-    include: {
-      user: {
-        select: { id: true, email: true, displayName: true, passwordHash: true, lastLoginAt: true },
+  return withTenant(tenantId, async (tx) => {
+    const m = await tx.membership.findUnique({
+      where: { tenantId_userId: { tenantId, userId } },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+            passwordHash: true,
+            lastLoginAt: true,
+          },
+        },
+        roles: { include: { role: { select: { key: true, name: true } } } },
       },
-      roles: { include: { role: { select: { key: true, name: true } } } },
-    },
+    });
+    if (!m) return null;
+    const history = await tx.auditEvent.findMany({
+      where: { tenantId, entityType: "Membership", entityId: m.id },
+      include: { actor: { select: { email: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+    return {
+      userId: m.user.id,
+      email: m.user.email,
+      displayName: m.user.displayName,
+      state: memberState(m.status, m.user.passwordHash),
+      roleKeys: m.roles.map((r) => r.role.key),
+      roles: m.roles.map((r) => r.role).sort((a, b) => a.name.localeCompare(b.name)),
+      lastLoginAt: m.user.lastLoginAt,
+      joinedAt: m.createdAt,
+      history: history.map((h) => ({
+        id: h.id,
+        action: h.action,
+        at: h.createdAt,
+        actorEmail: h.actor?.email ?? "system",
+        metadata: (h.metadata ?? {}) as Record<string, unknown>,
+      })),
+    };
   });
-  if (!m) return null;
-  const history = await db.auditEvent.findMany({
-    where: { tenantId, entityType: "Membership", entityId: m.id },
-    include: { actor: { select: { email: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-  });
-  return {
-    userId: m.user.id,
-    email: m.user.email,
-    displayName: m.user.displayName,
-    state: memberState(m.status, m.user.passwordHash),
-    roleKeys: m.roles.map((r) => r.role.key),
-    roles: m.roles.map((r) => r.role).sort((a, b) => a.name.localeCompare(b.name)),
-    lastLoginAt: m.user.lastLoginAt,
-    joinedAt: m.createdAt,
-    history: history.map((h) => ({
-      id: h.id,
-      action: h.action,
-      at: h.createdAt,
-      actorEmail: h.actor?.email ?? "system",
-      metadata: (h.metadata ?? {}) as Record<string, unknown>,
-    })),
-  };
 }
 
 function memberState(status: string, passwordHash: string | null): MemberState {
@@ -113,7 +131,7 @@ export async function inviteUser(input: InviteInput, actor: Actor): Promise<Invi
 
   let created: { userId: string; membershipId: string };
   try {
-    created = await db.$transaction(async (tx) => {
+    created = await withTenant(input.tenantId, async (tx) => {
       const roles = await tx.role.findMany({
         where: { tenantId: input.tenantId, key: { in: roleKeys } },
       });
@@ -185,10 +203,12 @@ async function notify(tenantId: string, userId: string, actor: Actor, asAdminist
 
 /** Pending = member of this tenant who has not set a password yet. */
 async function findPending(tenantId: string, userId: string) {
-  const m = await db.membership.findUnique({
-    where: { tenantId_userId: { tenantId, userId } },
-    include: { user: true, roles: { include: { role: true } } },
-  });
+  const m = await withTenant(tenantId, (tx) =>
+    tx.membership.findUnique({
+      where: { tenantId_userId: { tenantId, userId } },
+      include: { user: true, roles: { include: { role: true } } },
+    }),
+  );
   if (!m || m.user.passwordHash !== null) return null;
   return m;
 }
@@ -228,22 +248,14 @@ export async function cancelInvitation(
 ): Promise<{ ok: boolean }> {
   const m = await findPending(input.tenantId, input.userId);
   if (!m) return { ok: false };
-  if (
-    m.roles.some((r) => r.role.key === ORG_ADMIN_ROLE) &&
-    !(await otherAdminExists(db, input.tenantId, m.id))
-  ) {
-    return { ok: false };
-  }
-
-  await db.$transaction(async (tx) => {
-    await tx.membership.delete({ where: { id: m.id } });
-    const remaining = await tx.membership.count({ where: { userId: m.userId } });
-    if (remaining === 0 && !m.user.isPlatformAdmin) {
-      await tx.authToken.updateMany({
-        where: { userId: m.userId, usedAt: null },
-        data: { usedAt: now },
-      });
+  const refused = await withTenant(input.tenantId, async (tx) => {
+    if (
+      m.roles.some((r) => r.role.key === ORG_ADMIN_ROLE) &&
+      !(await otherAdminExists(tx, input.tenantId, m.id))
+    ) {
+      return true;
     }
+    await tx.membership.delete({ where: { id: m.id } });
     await writeAudit(
       {
         action: "user.invitation_cancelled",
@@ -256,7 +268,23 @@ export async function cancelInvitation(
       },
       tx,
     );
+    return false;
   });
+  if (refused) return { ok: false };
+
+  // Memberships in other tenants are invisible inside this tenant's context, so this
+  // check needs the system view. If the person now belongs nowhere, void their links.
+  if (!m.user.isPlatformAdmin) {
+    await systemDb.$transaction(async (tx) => {
+      const remaining = await tx.membership.count({ where: { userId: m.userId } });
+      if (remaining === 0) {
+        await tx.authToken.updateMany({
+          where: { userId: m.userId, usedAt: null },
+          data: { usedAt: now },
+        });
+      }
+    });
+  }
   return { ok: true };
 }
 
@@ -275,7 +303,7 @@ export async function setMemberRoles(
   const roleKeys = [...new Set(input.roleKeys)].sort();
   if (roleKeys.length === 0) return { ok: false, error: "no_roles" };
 
-  return db.$transaction(async (tx) => {
+  return withTenant(input.tenantId, async (tx) => {
     // Serialise role changes per tenant so two admins cannot remove each other at once.
     await tx.$queryRaw`SELECT id FROM "Tenant" WHERE id = ${input.tenantId}::uuid FOR UPDATE`;
 

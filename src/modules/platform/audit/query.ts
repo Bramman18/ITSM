@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { db } from "@/server/db";
+import { withTenant } from "@/server/db";
 
 /**
  * Read side of the audit log (US-115). Every query is limited to one tenant; the
@@ -57,14 +57,16 @@ function where(tenantId: string, f: AuditFilters): Prisma.AuditEventWhereInput {
 
 export async function searchAuditEvents(tenantId: string, filters: AuditFilters, page = 1) {
   const current = Math.min(Math.max(1, Math.trunc(page)), AUDIT_MAX_PAGE);
-  const rows = await db.auditEvent.findMany({
-    where: where(tenantId, filters),
-    include: { actor: { select: { email: true, displayName: true } } },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    skip: (current - 1) * AUDIT_PAGE_SIZE,
-    // One extra row tells us whether there is an older page.
-    take: AUDIT_PAGE_SIZE + 1,
-  });
+  const rows = await withTenant(tenantId, (tx) =>
+    tx.auditEvent.findMany({
+      where: where(tenantId, filters),
+      include: { actor: { select: { email: true, displayName: true } } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (current - 1) * AUDIT_PAGE_SIZE,
+      // One extra row tells us whether there is an older page.
+      take: AUDIT_PAGE_SIZE + 1,
+    }),
+  );
   return {
     page: current,
     hasOlder: rows.length > AUDIT_PAGE_SIZE && current < AUDIT_MAX_PAGE,
@@ -85,20 +87,26 @@ export type AuditEventView = Awaited<ReturnType<typeof searchAuditEvents>>["even
 
 /** Values for the filter lists, taken from what this tenant's log actually contains. */
 export async function auditFilterOptions(tenantId: string) {
-  const [actions, entityTypes, actors] = await Promise.all([
-    db.auditEvent.groupBy({ by: ["action"], where: { tenantId }, orderBy: { action: "asc" } }),
-    db.auditEvent.groupBy({
+  const { actions, entityTypes, actors, users } = await withTenant(tenantId, async (tx) => {
+    // One transaction runs one query at a time, so these run in sequence.
+    const actions = await tx.auditEvent.groupBy({
+      by: ["action"],
+      where: { tenantId },
+      orderBy: { action: "asc" },
+    });
+    const entityTypes = await tx.auditEvent.groupBy({
       by: ["entityType"],
       where: { tenantId, entityType: { not: null } },
       orderBy: { entityType: "asc" },
-    }),
-    db.auditEvent.groupBy({ by: ["actorUserId"], where: { tenantId } }),
-  ]);
-  const actorIds = actors.map((a) => a.actorUserId).filter((id): id is string => id !== null);
-  const users = await db.user.findMany({
-    where: { id: { in: actorIds } },
-    select: { id: true, email: true, displayName: true },
-    orderBy: { displayName: "asc" },
+    });
+    const actors = await tx.auditEvent.groupBy({ by: ["actorUserId"], where: { tenantId } });
+    const actorIds = actors.map((a) => a.actorUserId).filter((id): id is string => id !== null);
+    const users = await tx.user.findMany({
+      where: { id: { in: actorIds } },
+      select: { id: true, email: true, displayName: true },
+      orderBy: { displayName: "asc" },
+    });
+    return { actions, entityTypes, actors, users };
   });
   return {
     actions: actions.map((a) => a.action),

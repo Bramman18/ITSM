@@ -26,14 +26,13 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/cache", () => ({ io: async () => {} }));
 
-import { db } from "@/server/db";
 import { hashPassword } from "@/modules/platform/auth/password";
 import { signIn } from "@/modules/platform/auth/service";
 import { requireActionAccess, requirePageAccess } from "@/modules/platform/auth/current";
 import { outcome, type Outcome } from "@/modules/platform/rbac/access";
 import { MATRIX_SUBJECTS, MATRIX_TARGETS } from "@/modules/platform/rbac/access-matrix";
 import { provisionSystemRoles, syncPermissionCatalogue } from "@/modules/platform/rbac/provision";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -103,7 +102,7 @@ afterAll(async () => {
   });
   await db.tenant.delete({ where: { id: tenantId } });
   await db.user.deleteMany({ where: { id: { in: userIds } } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 /** Run a guard as the given caller and classify what happened. */

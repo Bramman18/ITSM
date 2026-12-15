@@ -19,6 +19,7 @@ Copy-Item .env.example .env
 docker compose up -d
 npm install
 npm run db:migrate
+npm run db:app-user
 npm run db:seed
 npm run dev
 ```
@@ -31,7 +32,9 @@ Open <http://localhost:3000>. Health check: <http://localhost:3000/api/health>.
 | ------------- | ---------------- | --------------------------------------------------- |
 | PostgreSQL 17 | `localhost:5434` | `nexora` / `nexora_dev_password`, database `nexora` |
 
-Postgres uses host port **5434** so it does not clash with other projects' Postgres on 5432. Change `POSTGRES_PORT` and `DATABASE_URL` in `.env` together if needed.
+Postgres uses host port **5434** so it does not clash with other projects' Postgres on 5432. Change `POSTGRES_PORT`, `DATABASE_URL` and `DATABASE_ADMIN_URL` in `.env` together if needed.
+
+**Two database logins (CR-0010).** `DATABASE_ADMIN_URL` (`nexora`) owns the schema and runs migrations. The app, the tests and the seed use `DATABASE_URL` (`nexora_web`), which PostgreSQL Row-Level Security applies to. `npm run db:app-user` creates or updates that login from the name and password in `DATABASE_URL`; run it after the first migration and whenever you change that password. Existing checkouts from before CR-0010: add `DATABASE_ADMIN_URL` (your old `DATABASE_URL`), point `DATABASE_URL` at `nexora_web` as in `.env.example`, then run `npm run db:migrate` and `npm run db:app-user`. See [tenant isolation](../07-security/tenant-isolation.md).
 
 ## Everyday commands
 

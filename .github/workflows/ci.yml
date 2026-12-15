@@ -30,7 +30,10 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
 
     env:
-      DATABASE_URL: postgresql://nexora:nexora_ci_password@localhost:5432/nexora?schema=public
+      # The app and tests use their own login (Row-Level Security applies to it);
+      # migrations use the owner account.
+      DATABASE_URL: postgresql://nexora_web:nexora_web_ci_password@localhost:5432/nexora?schema=public
+      DATABASE_ADMIN_URL: postgresql://nexora:nexora_ci_password@localhost:5432/nexora?schema=public
       NODE_ENV: test
 
     steps:
@@ -47,6 +50,8 @@ jobs:
       - run: npm run typecheck
       - name: Apply migrations to a clean database
         run: npm run db:deploy
+      - name: Create the application database login
+        run: npm run db:app-user
       - name: Seed (verifies seed stays valid)
         run: npm run db:seed
       - name: Unit and integration tests

@@ -4,7 +4,6 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
 import { AUTH_POLICY } from "@/modules/platform/auth/policy";
 import { hashToken } from "@/modules/platform/auth/tokens";
 import {
@@ -18,7 +17,7 @@ import {
   signIn,
   switchTenant,
 } from "@/modules/platform/auth/service";
-import { purgeAuditEvents } from "./helpers";
+import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
 const DOMAIN = "test.nexora.invalid";
@@ -61,7 +60,7 @@ afterAll(async () => {
   });
   await db.user.deleteMany({ where: { id: { in: ids } } });
   await db.tenant.deleteMany({ where: { slug: { endsWith: `-${RUN}` } } });
-  await db.$disconnect();
+  await disconnect();
 });
 
 describe("platform super administrator bootstrap (US-117)", () => {

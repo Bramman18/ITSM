@@ -8,6 +8,7 @@ Source of truth: [`prisma/schema.prisma`](../../prisma/schema.prisma). Migration
 - Every tenant-owned table has `tenantId` (FK → `Tenant`, `onDelete: Cascade`) and an index leading with `tenantId`. See [ADR-0002](../decisions/0002-multi-tenancy-model.md).
 - `createdAt` / `updatedAt` on all mutable entities.
 - Uniqueness is scoped to the tenant or organisation (e.g. role key unique per tenant).
+- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
 - `AuditEvent` is append-only, enforced in the database by the trigger `audit_event_append_only` (CR-0009): UPDATE, DELETE and TRUNCATE are refused, except clearing `tenantId` / `actorUserId` when the tenant or user is deleted, and deletes inside a maintenance transaction (`nexora.audit_maintenance`).
 
 ## Current entities (migration `init_platform_foundation`)

@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-15 (CR-0009).
+Last updated: 2026-12-15 (CR-0010).
 
 ## Phases
 
@@ -40,7 +40,7 @@ Last updated: 2026-12-15 (CR-0009).
 | 5   | Session management          | Partly done | CR-0003              | Users viewing and ending their own sessions (US-110)                 |
 | 6   | Role management             | Partly done | CR-0005              | Custom roles (US-112, later release)                                 |
 | 7   | Permission management       | Done        | CR-0005, CR-0009     | Custom permissions per role come with custom roles (US-112)          |
-| 8   | Tenant-level access control | In progress | CR-0009              | Database Row-Level Security (US-114 criterion 4) is next             |
+| 8   | Tenant-level access control | Done        | CR-0009, CR-0010     | New tenant tables must get Row-Level Security (a test enforces it)   |
 | 9   | Audit logging               | Done        | CR-0003 to CR-0009   | Append-only in the database since CR-0009; export later              |
 | 10  | Notification framework      | Not started |                      | Email sending exists (CR-0003); in-app notifications (US-116) later  |
 | 11  | Basic administration        | Partly done | CR-0004, CR-0005     |                                                                      |

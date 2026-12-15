@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@/server/db";
+import { db, systemDb } from "@/server/db";
 import { env } from "@/server/env";
 import { sendEmail } from "@/server/email";
 import { writeAudit } from "@/modules/platform/audit/audit";
@@ -87,7 +87,8 @@ export async function requestPasswordReset(
 
 /** Reset emails actually sent to this account in the last hour. */
 async function recentEmailsSent(userId: string, now: Date): Promise<number> {
-  return db.auditEvent.count({
+  // Reset requests are platform events (no tenant), so they need the system view.
+  return systemDb.auditEvent.count({
     where: {
       action: "auth.password_reset_requested",
       entityType: "User",

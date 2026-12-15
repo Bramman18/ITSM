@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
-import { db } from "@/server/db";
+import { withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { isCountryCode, isTimeZone } from "./reference";
 
@@ -54,12 +54,14 @@ class Refused<E extends string> extends Error {
 }
 
 async function history(tenantId: string, entityType: string, entityId: string) {
-  const rows = await db.auditEvent.findMany({
-    where: { tenantId, entityType, entityId },
-    include: { actor: { select: { email: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-  });
+  const rows = await withTenant(tenantId, (tx) =>
+    tx.auditEvent.findMany({
+      where: { tenantId, entityType, entityId },
+      include: { actor: { select: { email: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  );
   return rows.map((h) => ({
     id: h.id,
     action: h.action,
@@ -86,7 +88,7 @@ export interface ProfileInput extends Fields {
 }
 
 export async function getOrganisationProfile(tenantId: string) {
-  const org = await primaryOrganisation(db, tenantId);
+  const org = await withTenant(tenantId, (tx) => primaryOrganisation(tx, tenantId));
   if (!org) return null;
   return {
     id: org.id,
@@ -110,7 +112,7 @@ export async function updateOrganisationProfile(
   if (!isTimeZone(input.timezone)) return { ok: false, error: "invalid_timezone" };
 
   try {
-    return await db.$transaction(async (tx) => {
+    return await withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const org = await primaryOrganisation(tx, tenantId);
       if (!org) throw new Refused("not_found");
@@ -165,11 +167,13 @@ export interface DepartmentRow {
 
 /** All departments in tree order (each parent followed by its children, A–Z). */
 export async function listDepartments(tenantId: string): Promise<DepartmentRow[]> {
-  const all = await db.department.findMany({
-    where: { tenantId },
-    select: { id: true, name: true, code: true, costCentre: true, parentId: true },
-    orderBy: { name: "asc" },
-  });
+  const all = await withTenant(tenantId, (tx) =>
+    tx.department.findMany({
+      where: { tenantId },
+      select: { id: true, name: true, code: true, costCentre: true, parentId: true },
+      orderBy: { name: "asc" },
+    }),
+  );
   const ids = new Set(all.map((d) => d.id));
   const children = new Map<string | null, typeof all>();
   for (const d of all) {
@@ -188,13 +192,15 @@ export async function listDepartments(tenantId: string): Promise<DepartmentRow[]
 }
 
 export async function getDepartment(tenantId: string, id: string) {
-  const d = await db.department.findFirst({
-    where: { tenantId, id },
-    include: {
-      parent: { select: { id: true, name: true } },
-      children: { select: { id: true, name: true }, orderBy: { name: "asc" } },
-    },
-  });
+  const d = await withTenant(tenantId, (tx) =>
+    tx.department.findFirst({
+      where: { tenantId, id },
+      include: {
+        parent: { select: { id: true, name: true } },
+        children: { select: { id: true, name: true }, orderBy: { name: "asc" } },
+      },
+    }),
+  );
   if (!d) return null;
   return {
     id: d.id,
@@ -273,7 +279,7 @@ export async function createDepartment(
   // Only the known fields are written and audited, whatever else the caller passed.
   input = pick<DepartmentInput>(input, DEPARTMENT_FIELDS);
   return departmentGuard(() =>
-    db.$transaction(async (tx) => {
+    withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const org = await primaryOrganisation(tx, tenantId);
       if (!org) throw new Refused("no_organisation");
@@ -309,7 +315,7 @@ export async function updateDepartment(
   // Only the known fields are written and audited, whatever else the caller passed.
   input = pick<DepartmentInput>(input, DEPARTMENT_FIELDS);
   return departmentGuard<{ changed: boolean }>(() =>
-    db.$transaction(async (tx) => {
+    withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const d = await tx.department.findFirst({ where: { tenantId, id } });
       if (!d) throw new Refused("not_found");
@@ -347,7 +353,7 @@ export async function deleteDepartment(
   actor: Actor,
 ): Promise<DeptResult<object>> {
   return departmentGuard(() =>
-    db.$transaction(async (tx) => {
+    withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const d = await tx.department.findFirst({ where: { tenantId, id } });
       if (!d) throw new Refused("not_found");
@@ -397,15 +403,17 @@ export interface LocationInput extends Fields {
 }
 
 export async function listLocations(tenantId: string) {
-  return db.location.findMany({
-    where: { tenantId },
-    select: { id: true, name: true, city: true, region: true, country: true },
-    orderBy: { name: "asc" },
-  });
+  return withTenant(tenantId, (tx) =>
+    tx.location.findMany({
+      where: { tenantId },
+      select: { id: true, name: true, city: true, region: true, country: true },
+      orderBy: { name: "asc" },
+    }),
+  );
 }
 
 export async function getLocation(tenantId: string, id: string) {
-  const l = await db.location.findFirst({ where: { tenantId, id } });
+  const l = await withTenant(tenantId, (tx) => tx.location.findFirst({ where: { tenantId, id } }));
   if (!l) return null;
   return {
     id: l.id,
@@ -455,7 +463,7 @@ export async function createLocation(
   if (input.country && !isCountryCode(input.country))
     return { ok: false, error: "invalid_country" };
   return locationGuard(() =>
-    db.$transaction(async (tx) => {
+    withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const org = await primaryOrganisation(tx, tenantId);
       if (!org) throw new Refused("no_organisation");
@@ -490,7 +498,7 @@ export async function updateLocation(
   if (input.country && !isCountryCode(input.country))
     return { ok: false, error: "invalid_country" };
   return locationGuard<{ changed: boolean }>(() =>
-    db.$transaction(async (tx) => {
+    withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const l = await tx.location.findFirst({ where: { tenantId, id } });
       if (!l) throw new Refused("not_found");
@@ -524,7 +532,7 @@ export async function deleteLocation(
   actor: Actor,
 ): Promise<LocResult<object>> {
   return locationGuard(() =>
-    db.$transaction(async (tx) => {
+    withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const l = await tx.location.findFirst({ where: { tenantId, id } });
       if (!l) throw new Refused("not_found");
