@@ -40,6 +40,11 @@ const ACTION_LABELS: Record<string, string> = {
   "access_request.cancelled": "Access request cancelled",
   "access_request.provided": "Access given",
   "access_request.removed": "Access removed",
+  "access_review.started": "Access review started",
+  "access_review.kept": "Access confirmed in review",
+  "access_review.marked_for_removal": "Access to be removed after review",
+  "access_review.closed": "Access review closed",
+  "access_review.cancelled": "Access review cancelled",
   "department.created": "Department added",
   "department.updated": "Department changed",
   "department.deleted": "Department removed",
@@ -59,6 +64,7 @@ const AREA_LABELS: Record<string, string> = {
   employee: "Employees",
   application: "Applications",
   access_request: "Access requests",
+  access_review: "Access reviews",
 };
 
 export function actionLabel(action: string): string {

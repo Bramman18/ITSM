@@ -132,7 +132,7 @@ describe("features per tenant (US-122)", () => {
     expect(here?.history[0]).toMatchObject({
       action: "platform.tenant_features_changed",
       detail:
-        "off: Managers and reporting lines, Application catalogue, Application owners, Access requests, Manager approval, Application owner approval",
+        "off: Managers and reporting lines, Application catalogue, Application owners, Access requests, Manager approval, Application owner approval, Access reviews",
     });
     expect((await getTenantDetail(otherTenantId))?.features).toEqual([...ALL_SWITCHES]);
   });

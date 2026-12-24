@@ -65,7 +65,7 @@ Inside a screen folder you will find these files:
 
 ## `src/modules`: business rules
 
-Modules are grouped by area. `platform` is the foundation every other module builds on; `employees`, `applications` and `access-requests` (Phase 6) are the first business areas. Later phases add areas such as `assets` and `service` next to them.
+Modules are grouped by area. `platform` is the foundation every other module builds on; `employees`, `applications`, `access-requests` and `access-reviews` (Phase 6) are the first business areas. Later phases add areas such as `assets` and `service` next to them.
 
 | Module                   | Responsibility                                                             | Main files                                             |
 | ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -80,6 +80,7 @@ Modules are grouped by area. `platform` is the foundation every other module bui
 | `employees`              | Employee records, reporting lines, status and exit                         | `service.ts`                                           |
 | `applications`           | Application catalogue and owners                                           | `service.ts`                                           |
 | `access-requests`        | Access policies, requests, approvals, access given and removed             | `rules.ts`, `people.ts`, `service.ts`, `queries.ts`    |
+| `access-reviews`         | Periodic reviews: who still needs their access                             | `rules.ts`, `people.ts`, `service.ts`, `queries.ts`    |
 
 Conventions every module follows:
 

@@ -3,7 +3,7 @@ import { Badge, type Tone } from "@/components/badge";
 import { formatDateTime } from "@/components/page-shell";
 import type { RequestRow } from "@/modules/access-requests/queries";
 import type { ApprovalKind, Provisioning, RequestStatus } from "@/modules/access-requests/rules";
-import { hasPermissions, type CurrentUser } from "@/modules/platform/auth/current";
+import { hasFeature, hasPermissions, type CurrentUser } from "@/modules/platform/auth/current";
 
 /** Pieces shared by the access request pages: labels, badges, tabs and the table. */
 
@@ -40,8 +40,15 @@ export function ApprovalBadge({
   );
 }
 
-export function AccessBadge({ provisioning }: { provisioning: Provisioning }) {
+export function AccessBadge({
+  provisioning,
+  toRemove = false,
+}: {
+  provisioning: Provisioning;
+  toRemove?: boolean;
+}) {
   if (provisioning === "NONE") return <span className="text-zinc-500">—</span>;
+  if (provisioning === "PROVIDED" && toRemove) return <Badge tone="red">To be removed</Badge>;
   const [tone, label] = PROVISIONING[provisioning];
   return <Badge tone={tone}>{label}</Badge>;
 }
@@ -54,6 +61,13 @@ export function RequestTabs({ user, active }: { user: CurrentUser; active: strin
       href: "/app/requests/approvals",
       label: "To approve",
       show: hasPermissions(user, "access_request:approve"),
+    },
+    {
+      href: "/app/requests/reviews",
+      label: "Access reviews",
+      show:
+        hasPermissions(user, "access_request:approve") &&
+        hasFeature(user, "access_requests.reviews"),
     },
     {
       href: "/app/requests/access",
@@ -149,7 +163,10 @@ export function RequestTable({
                 <ApprovalBadge status={r.status} currentKind={r.currentKind} />
               </td>
               <td className="px-4 py-3">
-                <AccessBadge provisioning={r.provisioning} />
+                <AccessBadge
+                  provisioning={r.provisioning}
+                  toRemove={r.removalRequestedAt !== null}
+                />
               </td>
             </tr>
           ))}

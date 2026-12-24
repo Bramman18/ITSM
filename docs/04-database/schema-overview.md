@@ -8,7 +8,7 @@ Source of truth: [`prisma/schema.prisma`](../../prisma/schema.prisma). Migration
 - Every tenant-owned table has `tenantId` (FK → `Tenant`, `onDelete: Cascade`) and an index leading with `tenantId`. See [ADR-0002](../decisions/0002-multi-tenancy-model.md).
 - `createdAt` / `updatedAt` on all mutable entities.
 - Uniqueness is scoped to the tenant or organisation (e.g. role key unique per tenant).
-- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification, Employee, Application, TenantFeature, AccessRequest, AccessApproval) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
+- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification, Employee, Application, TenantFeature, AccessRequest, AccessApproval, AccessReview, AccessReviewItem) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
 - `AuditEvent` is append-only, enforced in the database by the trigger `audit_event_append_only` (CR-0009): UPDATE, DELETE and TRUNCATE are refused, except clearing `tenantId` / `actorUserId` when the tenant or user is deleted, and deletes inside a maintenance transaction (`nexora.audit_maintenance`).
 
 ## Current entities (migration `init_platform_foundation`)
@@ -50,6 +50,8 @@ erDiagram
 | Application                            | yes                                | Application catalogue entry (CR-0016) with owner and backup owner (`Employee`); retired, never deleted                                                                                                                                                                                           |
 | AccessRequest                          | yes                                | One employee asking for one application (CR-0018). `status` is the approval, `provisioning` what really happened; at most one open per pair (partial unique index)                                                                                                                               |
 | AccessApproval                         | yes                                | One approval step of a request: kind, decision, who, when, comment                                                                                                                                                                                                                               |
+| AccessReview                           | yes                                | A round of confirming access (CR-0019): scope, who confirms, due date, repeat                                                                                                                                                                                                                    |
+| AccessReviewItem                       | yes                                | One access in a review and its decision; "remove" sets `AccessRequest.removalRequestedAt`                                                                                                                                                                                                        |
 
 ## Migrations
 

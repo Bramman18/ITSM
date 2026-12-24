@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-24 (CR-0018).
+Last updated: 2026-12-24 (CR-0019).
 
 ## Phases
 
@@ -65,7 +65,7 @@ Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 | 10 | Provisioning task tracking | Done | CR-0018 | Automatic set-up comes with integrations |
 | 11 | Access revocation tracking | Done | CR-0018 |  |
 | 12 | Access history | Partly done | CR-0018 | Access people had before Nexora (manual entry or CSV import) |
-| 13  | Periodic access reviews           | Not started |                  |                                                                                 |
+| 13 | Periodic access reviews | Done | CR-0019 | Automatic start and reminders once background jobs exist |
 
 Phase 6 deliverable: "Employees can request application access and authorised managers or application owners can approve requests."
 

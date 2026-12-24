@@ -1,6 +1,6 @@
 # EPIC-02: Employee and identity management
 
-Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016, and access requests with approvals in CR-0018. Access reviews follow.
+Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016, and access requests with approvals in CR-0018, and access reviews in CR-0019.
 
 Employees are the organisation's staff records. They are separate from Nexora sign-in accounts (people in "People"): most employees will never sign in, and a sign-in account may belong to several organisations (ADR-0003). An employee who does sign in is linked to their account (US-209).
 
@@ -177,3 +177,46 @@ Acceptance criteria:
 3. An approved request that will not be carried out can be cancelled with a reason.
 4. When an employee is marked as left, their open requests are cancelled and access they still have appears under "To remove"; access administrators are notified.
 5. All requests can be searched by employee or application, and are never deleted.
+
+## US-214 Start a periodic access review
+
+**As an** IAM administrator, **I want** to ask managers or application owners who still needs their access, **so that** access that is no longer needed is found and we can show auditors that we check.
+
+- Priority: MVP · Status: **Done** (CR-0019)
+
+Acceptance criteria:
+
+1. Access administrators (`access_request:approve` and `access_request:provision`) start a review with a name, a due date, all applications or one, and who confirms: the employee's manager, the application's owner, or access administrators. Only what the organisation has is offered.
+2. The review covers all access recorded as given at that moment, except access already waiting to be removed or already in another open review. A review without any access is refused.
+3. Everyone who has something to confirm gets one notification. Access nobody can confirm goes to the access administrators.
+4. A review can repeat every 3, 6 or 12 months. After it is closed, the reviews page shows when the next one is due and starts it with the same settings.
+5. Reviews are an option of access requests that can be switched off per customer.
+
+## US-215 Confirm who still needs access
+
+**As a** manager or application owner, **I want** to go through the access I am responsible for and choose keep or remove, **so that** people have only what they need.
+
+- Priority: MVP · Status: **Done** (CR-0019)
+
+Acceptance criteria:
+
+1. I see only the access I am asked to confirm, with the employee, the application, why it was requested and since when they have it. I can decide on many at once and add comments.
+2. Nobody can confirm their own access, administrators included.
+3. Access administrators can step in for someone, with a comment; this is marked. They do not need a comment where nobody else can decide.
+4. "Remove" puts the access on the "To remove" list and notifies the people who remove access. I can change my mind until the access has been removed or the review has ended.
+5. If someone else decided in the meantime, my form does not overwrite their decision.
+6. Access of someone who has left, or to a retired application, cannot be kept.
+7. Every decision is audited with who, when and the comment, and shown on the access request.
+
+## US-216 Finish an access review
+
+**As an** IAM administrator, **I want** to follow a review and close it, **so that** nothing stays unconfirmed.
+
+- Priority: MVP · Status: **Done** (CR-0019)
+
+Acceptance criteria:
+
+1. I see how many are kept, to be removed and undecided, who still has to decide, and whether the review is overdue.
+2. Closing marks everything undecided as "not confirmed" and puts it on the "To remove" list. I must confirm this, seeing how many it concerns.
+3. A review started by mistake can be cancelled with a reason. Decisions already made stay; undecided access is left as it is.
+4. Closed and cancelled reviews cannot be changed and are never deleted.

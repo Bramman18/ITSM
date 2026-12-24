@@ -30,19 +30,21 @@ model Tenant {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  organisations   Organisation[]
-  departments     Department[]
-  locations       Location[]
-  memberships     Membership[]
-  roles           Role[]
-  auditEvents     AuditEvent[]
-  sessions        Session[]
-  notifications   Notification[]
-  employees       Employee[]
-  applications    Application[]
-  features        TenantFeature[]
-  accessRequests  AccessRequest[]
-  accessApprovals AccessApproval[]
+  organisations     Organisation[]
+  departments       Department[]
+  locations         Location[]
+  memberships       Membership[]
+  roles             Role[]
+  auditEvents       AuditEvent[]
+  sessions          Session[]
+  notifications     Notification[]
+  employees         Employee[]
+  applications      Application[]
+  features          TenantFeature[]
+  accessRequests    AccessRequest[]
+  accessReviews     AccessReview[]
+  accessReviewItems AccessReviewItem[]
+  accessApprovals   AccessApproval[]
 }
 
 /// A feature or option switched on for a tenant (US-122). No row means it is off.
@@ -237,6 +239,7 @@ model Application {
   owner          Employee?       @relation("ApplicationOwner", fields: [ownerId], references: [id], onDelete: NoAction)
   backupOwner    Employee?       @relation("ApplicationBackupOwner", fields: [backupOwnerId], references: [id], onDelete: NoAction)
   accessRequests AccessRequest[]
+  accessReviews  AccessReview[]
 
   @@unique([tenantId, name])
   @@index([ownerId])
@@ -277,32 +280,36 @@ enum ApprovalStatus {
 /// One employee asking for one application, and the access that came of it.
 /// The migration adds a partial unique index: one open request or access per pair.
 model AccessRequest {
-  id            String              @id @default(uuid()) @db.Uuid
-  tenantId      String              @db.Uuid
-  employeeId    String              @db.Uuid
-  applicationId String              @db.Uuid
-  requestedById String?             @db.Uuid
-  reason        String
-  status        AccessRequestStatus @default(PENDING)
-  currentKind   ApprovalKind? // whose turn it is; set only while PENDING
-  provisioning  AccessProvisioning  @default(NONE)
-  closedReason  String? // why it was cancelled
-  providedAt    DateTime?
-  providedById  String?             @db.Uuid
-  providedNote  String?
-  removedAt     DateTime?
-  removedById   String?             @db.Uuid
-  removedReason String?
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
+  id                 String              @id @default(uuid()) @db.Uuid
+  tenantId           String              @db.Uuid
+  employeeId         String              @db.Uuid
+  applicationId      String              @db.Uuid
+  requestedById      String?             @db.Uuid
+  reason             String
+  status             AccessRequestStatus @default(PENDING)
+  currentKind        ApprovalKind? // whose turn it is; set only while PENDING
+  provisioning       AccessProvisioning  @default(NONE)
+  closedReason       String? // why it was cancelled
+  providedAt         DateTime?
+  providedById       String?             @db.Uuid
+  providedNote       String?
+  removedAt          DateTime?
+  removedById        String?             @db.Uuid
+  removedReason      String?
+  /// Set when a review found the access is not needed (CR-0019); it is then to be removed.
+  removalRequestedAt DateTime?
+  removalReason      String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
-  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  employee    Employee         @relation(fields: [employeeId], references: [id], onDelete: NoAction)
-  application Application      @relation(fields: [applicationId], references: [id], onDelete: NoAction)
-  requestedBy User?            @relation("AccessRequester", fields: [requestedById], references: [id], onDelete: SetNull)
-  providedBy  User?            @relation("AccessProvider", fields: [providedById], references: [id], onDelete: SetNull)
-  removedBy   User?            @relation("AccessRemover", fields: [removedById], references: [id], onDelete: SetNull)
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee    Employee           @relation(fields: [employeeId], references: [id], onDelete: NoAction)
+  application Application        @relation(fields: [applicationId], references: [id], onDelete: NoAction)
+  requestedBy User?              @relation("AccessRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  providedBy  User?              @relation("AccessProvider", fields: [providedById], references: [id], onDelete: SetNull)
+  removedBy   User?              @relation("AccessRemover", fields: [removedById], references: [id], onDelete: SetNull)
   approvals   AccessApproval[]
+  reviewItems AccessReviewItem[]
 
   @@index([tenantId, status, provisioning, createdAt])
   @@index([employeeId])
@@ -328,6 +335,70 @@ model AccessApproval {
   decidedBy User?         @relation("AccessDecider", fields: [decidedById], references: [id], onDelete: SetNull)
 
   @@unique([requestId, kind])
+  @@index([tenantId])
+  @@index([decidedById])
+}
+
+enum AccessReviewStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum AccessReviewDecision {
+  PENDING
+  KEEP
+  REMOVE
+  NOT_CONFIRMED // undecided when the review was closed: to be removed
+  GONE // the access was removed before anybody decided
+}
+
+/// A round in which managers or owners confirm who still needs access (US-214).
+model AccessReview {
+  id            String             @id @default(uuid()) @db.Uuid
+  tenantId      String             @db.Uuid
+  name          String
+  reviewer      ApprovalKind // who confirms
+  applicationId String?            @db.Uuid // null: every application
+  dueDate       DateTime           @db.Date
+  repeatMonths  Int?
+  status        AccessReviewStatus @default(OPEN)
+  closedReason  String?
+  startedById   String?            @db.Uuid
+  closedById    String?            @db.Uuid
+  closedAt      DateTime?
+  createdAt     DateTime           @default(now())
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  application Application?       @relation(fields: [applicationId], references: [id], onDelete: NoAction)
+  startedBy   User?              @relation("ReviewStarter", fields: [startedById], references: [id], onDelete: SetNull)
+  closedBy    User?              @relation("ReviewCloser", fields: [closedById], references: [id], onDelete: SetNull)
+  items       AccessReviewItem[]
+
+  @@index([tenantId, status, createdAt])
+  @@index([applicationId])
+}
+
+/// One employee's access to one application in a review. Who may decide is worked out
+/// from the current manager and owners, as for approvals.
+model AccessReviewItem {
+  id              String               @id @default(uuid()) @db.Uuid
+  tenantId        String               @db.Uuid
+  reviewId        String               @db.Uuid
+  requestId       String               @db.Uuid
+  decision        AccessReviewDecision @default(PENDING)
+  decidedById     String?              @db.Uuid
+  decidedAt       DateTime?
+  comment         String?
+  byAdministrator Boolean              @default(false)
+
+  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  review    AccessReview  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  request   AccessRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  decidedBy User?         @relation("ReviewDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@unique([reviewId, requestId])
+  @@index([requestId])
   @@index([tenantId])
   @@index([decidedById])
 }
@@ -368,10 +439,13 @@ model User {
   notifications     Notification[] @relation("NotificationRecipient")
   sentNotifications Notification[] @relation("NotificationActor")
 
-  accessRequests  AccessRequest[]  @relation("AccessRequester")
-  accessProvided  AccessRequest[]  @relation("AccessProvider")
-  accessRemoved   AccessRequest[]  @relation("AccessRemover")
-  accessDecisions AccessApproval[] @relation("AccessDecider")
+  accessRequests  AccessRequest[]    @relation("AccessRequester")
+  accessProvided  AccessRequest[]    @relation("AccessProvider")
+  accessRemoved   AccessRequest[]    @relation("AccessRemover")
+  accessDecisions AccessApproval[]   @relation("AccessDecider")
+  reviewsStarted  AccessReview[]     @relation("ReviewStarter")
+  reviewsClosed   AccessReview[]     @relation("ReviewCloser")
+  reviewDecisions AccessReviewItem[] @relation("ReviewDecider")
 }
 
 enum AuthTokenPurpose {

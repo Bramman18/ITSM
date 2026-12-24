@@ -41,5 +41,10 @@ export function formatDateTime(d: Date): string {
   return `${dateTime.format(d)} UTC`;
 }
 
+const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+/** A calendar date, stored as midnight UTC. */
+export const formatDay = (d: Date): string => day.format(d);
+
 export const primaryLinkClass =
   "rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700";

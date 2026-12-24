@@ -66,11 +66,12 @@ async function Request({ params, searchParams }: PageProps<"/app/requests/[id]">
           <ApprovalBadge status={r.status} currentKind={r.currentKind} />
         </Detail>
         <Detail label="Access">
-          <AccessBadge provisioning={r.provisioning} />
+          <AccessBadge provisioning={r.provisioning} toRemove={r.removalReason !== null} />
         </Detail>
         <Detail label="Reason">
           <span className="whitespace-pre-line">{r.reason}</span>
         </Detail>
+        {r.removalReason ? <Detail label="To be removed because">{r.removalReason}</Detail> : null}
         {r.status === "CANCELLED" ? (
           <Detail label="Cancelled because">{r.closedReason}</Detail>
         ) : null}
@@ -110,7 +111,13 @@ async function Request({ params, searchParams }: PageProps<"/app/requests/[id]">
           title="Remove access"
           note={`Take the access away in ${r.application.name}, then record it here.`}
         >
-          <NoteForm requestId={r.id} step="remove" label="Reason" required />
+          <NoteForm
+            requestId={r.id}
+            step="remove"
+            label="Reason"
+            required
+            suggestion={r.removalReason ?? undefined}
+          />
         </Panel>
       ) : null}
       {r.can.cancel ? (
@@ -163,6 +170,17 @@ function Progress({ r }: { r: RequestDetail }) {
       text: `Access given by ${r.provided.by ?? "a former user"}, ${formatDateTime(r.provided.at)}`,
       note: r.provided.note,
     });
+  for (const v of r.reviews) {
+    const what =
+      v.decision === "NOT_CONFIRMED"
+        ? "not confirmed by anyone"
+        : `${v.decision === "KEEP" ? "still needed" : "not needed any more"}, says ${v.by ?? "a former user"}`;
+    entries.push({
+      key: v.id,
+      text: `Access review “${v.review}”: ${what}, ${formatDateTime(v.at)}`,
+      note: v.comment,
+    });
+  }
   if (r.removed)
     entries.push({
       key: "removed",

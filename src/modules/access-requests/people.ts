@@ -91,6 +91,22 @@ export async function approversFor(
   return rows.map((m) => m.userId).filter((id) => !own.includes(id));
 }
 
+/**
+ * Everyone who can approve now, by their employee record. For access reviews, which
+ * work out the people for many records at once.
+ */
+export async function approversByEmployee(tx: Tx, tenantId: string): Promise<Map<string, string>> {
+  const rows = await tx.membership.findMany({
+    where: {
+      tenantId,
+      ...ableMember("access_request:approve"),
+      employee: { is: { status: { not: "EXITED" } } },
+    },
+    select: { userId: true, employee: { select: { id: true } } },
+  });
+  return new Map(rows.map((m) => [m.employee!.id, m.userId]));
+}
+
 export const SWITCH = {
   MANAGER: "access_requests.manager_approval",
   OWNER: "access_requests.owner_approval",

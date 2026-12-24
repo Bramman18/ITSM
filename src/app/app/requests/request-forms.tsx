@@ -156,11 +156,14 @@ export function NoteForm({
   step,
   label,
   required = false,
+  suggestion,
 }: {
   requestId: string;
   step: keyof typeof STEPS;
   label: string;
   required?: boolean;
+  /** Text to start with, which the person can change. */
+  suggestion?: string;
 }) {
   const { action: run, button, style } = STEPS[step];
   const [state, action, pending] = useActionState<RequestFormState, FormData>(run, {});
@@ -172,7 +175,7 @@ export function NoteForm({
     >
       {state.error ? <Alert>{state.error}</Alert> : null}
       <input type="hidden" name="requestId" value={requestId} />
-      <TextArea label={label} required={required} defaultValue={state.values?.text} />
+      <TextArea label={label} required={required} defaultValue={state.values?.text ?? suggestion} />
       <div>
         <Button type="submit" disabled={pending} className={style}>
           {button}

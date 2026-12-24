@@ -16,7 +16,8 @@ export type OptionKey =
   | "employees.reporting_lines"
   | "applications.owners"
   | "access_requests.manager_approval"
-  | "access_requests.owner_approval";
+  | "access_requests.owner_approval"
+  | "access_requests.reviews";
 export type SwitchKey = FeatureKey | OptionKey;
 
 interface Switch<K extends SwitchKey> {
@@ -74,6 +75,11 @@ export const FEATURES: readonly Feature[] = [
         name: "Application owner approval",
         description: "The application's owner or backup owner approves.",
         requires: ["applications.owners"],
+      },
+      {
+        key: "access_requests.reviews",
+        name: "Access reviews",
+        description: "Managers or owners regularly confirm who still needs access.",
       },
     ],
   },

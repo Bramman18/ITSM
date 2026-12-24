@@ -440,6 +440,11 @@ export async function recordRemoved(
         removedReason: input.reason,
       },
     });
+    // An open review need not ask about this access any more (US-215).
+    await tx.accessReviewItem.updateMany({
+      where: { tenantId, requestId: r.id, decision: "PENDING", review: { status: "OPEN" } },
+      data: { decision: "GONE", decidedAt: new Date() },
+    });
     await audit(tx, r, "removed", actor, { reason: input.reason });
     await tell(tx, r, ownUserIds(r), actor, {
       type: "removed",

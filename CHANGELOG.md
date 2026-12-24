@@ -4,6 +4,12 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0019 — Periodic access reviews (2026-12-24)
+
+- Added: access reviews, in which managers or application owners confirm who still needs access; the rest goes to "To remove" (US-214 to US-216).
+- Added: option "Access reviews", switched on for tenants with access requests.
+- Added: tables `AccessReview` and `AccessReviewItem` (migration `access_reviews`).
+
 ### CR-0018 — Access requests and approvals (2026-12-24)
 
 - Added: employees request applications; the manager and the application owner approve; IT records access given and removed (US-210 to US-213). Access administrators decide when nobody else can.

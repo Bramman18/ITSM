@@ -14,6 +14,7 @@ const row = {
   status: true,
   currentKind: true,
   provisioning: true,
+  removalRequestedAt: true,
   reason: true,
   createdAt: true,
   employee: { select: { id: true, firstName: true, lastName: true, status: true } },
@@ -144,10 +145,15 @@ export type AccessView = (typeof ACCESS_VIEWS)[number];
 
 const VIEW_WHERE: Record<AccessView, Prisma.AccessRequestWhereInput> = {
   give: { provisioning: "TO_DO" },
-  // Access nobody should have any more: the person left, or the application was retired.
+  // Access nobody should have any more: the person left, the application was retired, or
+  // an access review found it is not needed (CR-0019).
   remove: {
     provisioning: "PROVIDED",
-    OR: [{ employee: { status: "EXITED" } }, { application: { status: "RETIRED" } }],
+    OR: [
+      { employee: { status: "EXITED" } },
+      { application: { status: "RETIRED" } },
+      { removalRequestedAt: { not: null } },
+    ],
   },
   current: { provisioning: "PROVIDED" },
   all: {},
@@ -222,6 +228,11 @@ export async function getRequest(
         approvals: { orderBy: { position: "asc" }, include: { decidedBy: userName } },
         providedBy: userName,
         removedBy: userName,
+        reviewItems: {
+          where: { decision: { in: ["KEEP", "REMOVE", "NOT_CONFIRMED"] } },
+          orderBy: { decidedAt: "asc" },
+          include: { decidedBy: userName, review: { select: { name: true } } },
+        },
       },
     });
     if (!r) return null;
@@ -260,6 +271,16 @@ export async function getRequest(
         byAdministrator: a.byAdministrator,
       })),
       closedReason: r.closedReason,
+      /** Why the access is to be removed, when a review found that. */
+      removalReason: r.provisioning === "PROVIDED" ? r.removalReason : null,
+      reviews: r.reviewItems.map((i) => ({
+        id: i.id,
+        review: i.review.name,
+        decision: i.decision,
+        by: i.decidedBy?.displayName ?? null,
+        at: i.decidedAt!,
+        comment: i.comment,
+      })),
       provided: r.providedAt
         ? { at: r.providedAt, by: r.providedBy?.displayName ?? null, note: r.providedNote }
         : null,

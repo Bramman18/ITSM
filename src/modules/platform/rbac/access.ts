@@ -43,6 +43,10 @@ export const PAGE_ACCESS = {
   "/app/requests/new": tenant("access_request:create"),
   "/app/requests/approvals": tenant("access_request:approve"),
   "/app/requests/access": tenant("access_request:provision"),
+  "/app/requests/reviews": tenant("access_request:approve"),
+  "/app/requests/reviews/new": tenant("access_request:approve", "access_request:provision"),
+  // What a person sees of a review is checked per employee (US-215 criterion 1).
+  "/app/requests/reviews/[id]": tenant("access_request:approve"),
   // Which requests a person may open is checked per request (US-211 criterion 5).
   "/app/requests/[id]": tenant("access_request:create"),
   "/app/organisation": tenant("organisation:read"),
@@ -176,6 +180,26 @@ export const ACTION_ACCESS = {
     file: "app/requests/actions.ts",
     fn: "removeAccessAction",
     ...tenant("access_request:provision"),
+  },
+  "requests.startReview": {
+    file: "app/requests/reviews/actions.ts",
+    fn: "startReviewAction",
+    ...tenant("access_request:approve", "access_request:provision"),
+  },
+  "requests.decideReview": {
+    file: "app/requests/reviews/actions.ts",
+    fn: "decideReviewAction",
+    ...tenant("access_request:approve"),
+  },
+  "requests.closeReview": {
+    file: "app/requests/reviews/actions.ts",
+    fn: "closeReviewAction",
+    ...tenant("access_request:approve", "access_request:provision"),
+  },
+  "requests.cancelReview": {
+    file: "app/requests/reviews/actions.ts",
+    fn: "cancelReviewAction",
+    ...tenant("access_request:approve", "access_request:provision"),
   },
   "applications.save": {
     file: "app/applications/actions.ts",
