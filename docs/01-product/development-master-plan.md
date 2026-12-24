@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-24 (CR-0017).
+Last updated: 2026-12-24 (CR-0018).
 
 ## Phases
 
@@ -53,18 +53,18 @@ Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 
 | #   | Item                              | Status      | Change records   | Remaining                                                                       |
 | --- | --------------------------------- | ----------- | ---------------- | ------------------------------------------------------------------------------- |
-| 1   | Employee management               | Partly done | CR-0015          | Onboarding, transfer and offboarding workflows; CSV import; link to sign-in account |
+| 1 | Employee management | Partly done | CR-0015, CR-0018 | Onboarding, transfer and offboarding workflows; CSV import |
 | 2   | Department management             | Done        | CR-0007, CR-0015 | Employees are assigned to departments; removal is blocked while assigned        |
 | 3   | Employee-manager relationships    | Done        | CR-0015          | Org chart view later                                                            |
 | 4 | Application catalogue | Done | CR-0016 | |
-| 5 | Application ownership | Done | CR-0016 | Owners approve once employees are linked to sign-in accounts |
-| 6   | Application access policies       | Not started |                  |                                                                                 |
-| 7   | Access request submission         | Not started |                  |                                                                                 |
-| 8   | Approval workflows                | Not started |                  |                                                                                 |
-| 9   | Access rejection                  | Not started |                  |                                                                                 |
-| 10  | Provisioning task tracking        | Not started |                  |                                                                                 |
-| 11  | Access revocation tracking        | Not started |                  |                                                                                 |
-| 12  | Access history                    | Not started |                  |                                                                                 |
+| 5 | Application ownership | Done | CR-0016, CR-0018 |  |
+| 6 | Application access policies | Done | CR-0018 |  |
+| 7 | Access request submission | Done | CR-0018 | Requesting for somebody else later |
+| 8 | Approval workflows | Done | CR-0018 | Reminders and email later |
+| 9 | Access rejection | Done | CR-0018 |  |
+| 10 | Provisioning task tracking | Done | CR-0018 | Automatic set-up comes with integrations |
+| 11 | Access revocation tracking | Done | CR-0018 |  |
+| 12 | Access history | Partly done | CR-0018 | Access people had before Nexora (manual entry or CSV import) |
 | 13  | Periodic access reviews           | Not started |                  |                                                                                 |
 
 Phase 6 deliverable: "Employees can request application access and authorised managers or application owners can approve requests."

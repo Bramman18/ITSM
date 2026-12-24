@@ -6,10 +6,13 @@ import { z } from "zod";
 import { PageShell } from "@/components/page-shell";
 import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { applicationsOwnedBy } from "@/modules/applications/service";
+import { accountChoices } from "@/modules/employees/accounts";
 import { employeeNames, employeeOptions, getEmployee } from "@/modules/employees/service";
+import { Alert } from "@/components/ui";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
 import { parentOptions } from "../../organisation/departments/tree";
+import { AccountForm } from "./account-form";
 import { EmployeeForm } from "../employee-form";
 import { EmployeeStatusBadge, STATUS_LABELS, TYPE_LABELS } from "../employee-ui";
 
@@ -28,6 +31,7 @@ const LABELS: Record<string, string> = {
   departmentId: "Department",
   locationId: "Location",
   managerId: "Manager",
+  account: "Sign-in account",
 };
 
 export default function EmployeePage(props: PageProps<"/app/employees/[id]">) {
@@ -52,6 +56,9 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
   ]);
   if (!employee) notFound();
   const canManage = hasPermissions(user, "employee:manage");
+  const accounts = hasPermissions(user, "employee:manage", "user:manage")
+    ? await accountChoices(tenantId, id)
+    : null;
   const showManagers = hasFeature(user, "employees.reporting_lines");
   const showOwned = hasFeature(user, "applications.owners");
   const applications =
@@ -78,7 +85,13 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
     return value;
   };
 
-  const notice = query.created ? "Employee added." : query.saved ? "Employee saved." : undefined;
+  const notice = query.created
+    ? "Employee added."
+    : query.saved
+      ? "Employee saved."
+      : query.account
+        ? "Sign-in account saved."
+        : undefined;
 
   return (
     <PageShell
@@ -127,6 +140,31 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
           <Detail label="Exit date">{employee.exitDate}</Detail>
         </DetailGrid>
       )}
+
+      {accounts ? (
+        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+          <h2 className="font-semibold">Sign-in account</h2>
+          {employee.status === "EXITED" && accounts.linked?.canSignIn ? (
+            <Alert>
+              This employee has left, but {accounts.linked.name} can still sign in.{" "}
+              <Link href={`/app/people/${accounts.linked.userId}`} className="underline">
+                Suspend or remove the account
+              </Link>
+            </Alert>
+          ) : null}
+          <AccountForm
+            key={accounts.linked?.userId ?? "none"}
+            employeeId={employee.id}
+            options={accounts.options}
+            linked={accounts.linked?.userId ?? null}
+            suggested={
+              accounts.options.find(
+                (a) => employee.workEmail && a.email.toLowerCase() === employee.workEmail,
+              )?.value ?? null
+            }
+          />
+        </section>
+      ) : null}
 
       {showManagers ? (
         <section className="flex flex-col gap-2 text-sm">

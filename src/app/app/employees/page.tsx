@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
+import { Alert } from "@/components/ui";
+import { countMatchingAccounts } from "@/modules/employees/accounts";
+import { linkMatchingAction } from "./actions";
 import { PageShell, primaryLinkClass } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { EMPLOYEE_STATUSES, listEmployees } from "@/modules/employees/service";
@@ -51,6 +54,9 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
     listDepartments(user.tenant.id),
   ]);
   const canManage = hasPermissions(user, "employee:manage");
+  const canLink = hasPermissions(user, "employee:manage", "user:manage");
+  const matching = canLink ? await countMatchingAccounts(user.tenant.id) : 0;
+  const linked = Number(first(raw.linked));
   const showManagers = hasFeature(user, "employees.reporting_lines");
   const filtered = Boolean(f.q || f.status || f.department);
 
@@ -74,6 +80,30 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
         ) : null
       }
     >
+      {linked > 0 ? (
+        <Alert tone="info">
+          {linked === 1 ? "1 employee was linked" : `${linked} employees were linked`} to their
+          sign-in account.
+        </Alert>
+      ) : null}
+      {matching > 0 ? (
+        <form
+          action={linkMatchingAction}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800"
+        >
+          <span>
+            {matching === 1
+              ? "1 employee has the same email as a sign-in account that is not linked yet."
+              : `${matching} employees have the same email as a sign-in account that is not linked yet.`}
+          </span>
+          <button
+            type="submit"
+            className="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:border-blue-600 dark:border-zinc-700"
+          >
+            Link accounts
+          </button>
+        </form>
+      ) : null}
       <form
         method="get"
         role="search"

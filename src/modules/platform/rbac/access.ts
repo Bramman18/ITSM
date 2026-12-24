@@ -39,6 +39,12 @@ export const PAGE_ACCESS = {
   "/app/applications": tenant("application:read"),
   "/app/applications/new": tenant("application:manage"),
   "/app/applications/[id]": tenant("application:read"),
+  "/app/requests": tenant("access_request:create"),
+  "/app/requests/new": tenant("access_request:create"),
+  "/app/requests/approvals": tenant("access_request:approve"),
+  "/app/requests/access": tenant("access_request:provision"),
+  // Which requests a person may open is checked per request (US-211 criterion 5).
+  "/app/requests/[id]": tenant("access_request:create"),
   "/app/organisation": tenant("organisation:read"),
   "/app/organisation/departments": tenant("organisation:read"),
   "/app/organisation/departments/new": tenant("organisation:manage"),
@@ -130,6 +136,46 @@ export const ACTION_ACCESS = {
     file: "app/employees/actions.ts",
     fn: "saveEmployeeAction",
     ...tenant("employee:manage"),
+  },
+  "employees.linkAccount": {
+    file: "app/employees/actions.ts",
+    fn: "linkAccountAction",
+    ...tenant("employee:manage", "user:manage"),
+  },
+  "employees.linkMatching": {
+    file: "app/employees/actions.ts",
+    fn: "linkMatchingAction",
+    ...tenant("employee:manage", "user:manage"),
+  },
+  "applications.saveAccessPolicy": {
+    file: "app/applications/actions.ts",
+    fn: "saveAccessPolicyAction",
+    ...tenant("application:manage"),
+  },
+  "requests.submit": {
+    file: "app/requests/actions.ts",
+    fn: "submitRequestAction",
+    ...tenant("access_request:create"),
+  },
+  "requests.cancel": {
+    file: "app/requests/actions.ts",
+    fn: "cancelRequestAction",
+    ...tenant("access_request:create"),
+  },
+  "requests.decide": {
+    file: "app/requests/actions.ts",
+    fn: "decideRequestAction",
+    ...tenant("access_request:approve"),
+  },
+  "requests.provide": {
+    file: "app/requests/actions.ts",
+    fn: "provideAccessAction",
+    ...tenant("access_request:provision"),
+  },
+  "requests.remove": {
+    file: "app/requests/actions.ts",
+    fn: "removeAccessAction",
+    ...tenant("access_request:provision"),
   },
   "applications.save": {
     file: "app/applications/actions.ts",

@@ -4,6 +4,7 @@ import { withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { entityHistory, withoutFields } from "@/modules/platform/audit/query";
 import { tenantSwitches } from "@/modules/platform/features/service";
+import { closeForLeaver } from "@/modules/access-requests/service";
 
 /**
  * Employee records (US-201 to US-205).
@@ -298,6 +299,7 @@ export async function updateEmployee(
             })
           : 0;
         if (owned > 0) throw new Refused("owns_applications", owned);
+        await closeForLeaver(tx, tenantId, id, actor);
       }
 
       await tx.employee.update({ where: { id }, data: toData(v) });

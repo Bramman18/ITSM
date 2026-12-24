@@ -4,6 +4,7 @@ import {
   FEATURES,
   effectiveSwitches,
   missingRequirement,
+  needs,
   permissionAvailable,
 } from "./catalogue";
 
@@ -21,6 +22,18 @@ describe("feature catalogue (US-122, US-123)", () => {
     ]);
     expect([...effectiveSwitches(ALL_SWITCHES)]).toEqual([...ALL_SWITCHES]);
     expect([...effectiveSwitches(["unknown"])]).toEqual([]);
+    // Needs are followed through: no owners means no owner approval.
+    const noEmployees = ALL_SWITCHES.filter((k) => k !== "employees");
+    expect([...effectiveSwitches(noEmployees)]).toEqual(["applications"]);
+    const noOwners = effectiveSwitches(ALL_SWITCHES.filter((k) => k !== "applications.owners"));
+    expect(noOwners.has("access_requests")).toBe(true);
+    expect(noOwners.has("access_requests.owner_approval")).toBe(false);
+  });
+
+  it("lists every switch after the ones it needs", () => {
+    ALL_SWITCHES.forEach((key, i) => {
+      for (const n of needs(key)) expect(ALL_SWITCHES.indexOf(n)).toBeLessThan(i);
+    });
   });
 
   it("says what is missing", () => {

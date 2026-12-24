@@ -4,6 +4,14 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0018 — Access requests and approvals (2026-12-24)
+
+- Added: employees request applications; the manager and the application owner approve; IT records access given and removed (US-210 to US-213). Access administrators decide when nobody else can.
+- Added: employees can be linked to their sign-in account, one by one or by matching email (US-209).
+- Added: feature "Access requests" with options for manager and owner approval, switched on for existing tenants.
+- Added: tables `AccessRequest` and `AccessApproval` (migration `access_requests`).
+- Changed: marking an employee as left cancels their open requests and lists access still to remove.
+
 ### CR-0017 — Features and options per customer (2026-12-24)
 
 - Added: the platform administrator chooses which features each tenant has, and which options inside them (US-122, US-123). Switched-off parts are hidden and blocked for every role; their data is kept.

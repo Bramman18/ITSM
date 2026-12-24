@@ -10,6 +10,7 @@ import {
   updateApplication,
   type ApplicationError,
 } from "@/modules/applications/service";
+import { setAccessPolicy } from "@/modules/access-requests/service";
 import { requireActionAccess } from "@/modules/platform/auth/current";
 import { getRequestInfo } from "@/server/request-info";
 
@@ -89,4 +90,28 @@ export async function saveApplicationAction(
   if (!result.ok) return { ...ERRORS[result.error], values };
   // A fresh URL drops any "added" notice and re-renders the details and history.
   redirect(`/app/applications/${id}?saved=1`);
+}
+
+/** Who may request the application and who approves (US-210). */
+export async function saveAccessPolicyAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireActionAccess("applications.saveAccessPolicy");
+  const { ipAddress } = await getRequestInfo();
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { error: "Invalid request." };
+  const checked = (name: string) => formData.get(name) === "on";
+  const result = await setAccessPolicy(
+    user.tenant.id,
+    id.data,
+    {
+      requestable: checked("requestable"),
+      managerApproval: checked("managerApproval"),
+      ownerApproval: checked("ownerApproval"),
+    },
+    { actorUserId: user.userId, ipAddress },
+  );
+  if (!result.ok) return { error: "The access policy could not be saved. Reload the page." };
+  redirect(`/app/applications/${id.data}?policy=saved`);
 }

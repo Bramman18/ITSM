@@ -8,6 +8,8 @@
  * Demo login (local development only):
  *   email:    admin@abc-technologies.test
  *   password: abc-demo-local-only-2026
+ * The same password works for three demo employees who request and approve access:
+ *   meera.iyer@ (Employee), daniel.okoro@ (Manager), lucas.ferreira@ (Manager)
  */
 import "dotenv/config";
 import { hash } from "@node-rs/argon2";
@@ -176,6 +178,39 @@ async function main() {
     update: {},
     create: { membershipId: membership.id, roleId: orgAdminRole.id },
   });
+
+  // Demo employees who can sign in, to try access requests: Meera reports to Daniel, who
+  // owns GitHub; Lucas owns Qualys VMDR. Accounts changed or removed later are left alone.
+  for (const [employeeNumber, roleKey] of [
+    ["ABC-003", "employee"],
+    ["ABC-002", "manager"],
+    ["ABC-004", "manager"],
+  ] as const) {
+    const employee = await db.employee.findUniqueOrThrow({
+      where: { tenantId_employeeNumber: { tenantId: tenant.id, employeeNumber } },
+    });
+    if (!employee.workEmail) continue;
+    if (await db.user.findUnique({ where: { email: employee.workEmail } })) continue;
+    const role = await db.role.findUniqueOrThrow({
+      where: { tenantId_key: { tenantId: tenant.id, key: roleKey } },
+    });
+    const { id } = await db.membership.create({
+      data: {
+        tenant: { connect: { id: tenant.id } },
+        status: "ACTIVE",
+        user: {
+          create: {
+            email: employee.workEmail,
+            displayName: `${employee.firstName} ${employee.lastName}`,
+            status: "ACTIVE",
+            passwordHash: admin.passwordHash,
+          },
+        },
+        roles: { create: { roleId: role.id } },
+      },
+    });
+    await db.employee.update({ where: { id: employee.id }, data: { membershipId: id } });
+  }
 
   console.log(`Seeded tenant "${tenant.name}" with ${SYSTEM_ROLES.length} system roles.`);
 }

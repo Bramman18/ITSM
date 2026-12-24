@@ -191,7 +191,7 @@ describe("route access matrix (US-113)", () => {
 describe("features a tenant does not have (US-122)", () => {
   it("are not found for every role, whatever its permissions, and core pages still work", async () => {
     const isFeature = (path: string) =>
-      /\/app\/(employees|applications)|^(employees|applications)\./.test(path);
+      /\/app\/(employees|applications|requests)|^(employees|applications|requests)\./.test(path);
     const pages = Object.keys(PAGE_ACCESS).filter(isFeature) as "/app/employees"[];
     const actions = Object.keys(ACTION_ACCESS).filter(isFeature) as "employees.save"[];
     expect(pages.length + actions.length).toBeGreaterThanOrEqual(8);

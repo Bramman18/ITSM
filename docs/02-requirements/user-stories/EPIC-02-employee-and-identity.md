@@ -1,8 +1,8 @@
 # EPIC-02: Employee and identity management
 
-Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016; the access request stories will be added as they are planned.
+Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016, and access requests with approvals in CR-0018. Access reviews follow.
 
-Employees are the organisation's staff records. They are separate from Nexora sign-in accounts (people in "People"): most employees will never sign in, and a sign-in account may belong to several organisations (ADR-0003). Linking an employee to their sign-in account comes with self-service.
+Employees are the organisation's staff records. They are separate from Nexora sign-in accounts (people in "People"): most employees will never sign in, and a sign-in account may belong to several organisations (ADR-0003). An employee who does sign in is linked to their account (US-209).
 
 ---
 
@@ -107,3 +107,73 @@ Acceptance criteria:
 2. An active application cannot have an owner or backup who has left. A retired application keeps the names it had.
 3. An employee who owns or backs up active applications cannot be marked as left until those are reassigned. The message says how many.
 4. Applications without an owner are marked and can be filtered. The employee page lists the applications a person is responsible for.
+
+## US-209 Link employees to sign-in accounts
+
+**As an** organisation administrator, **I want** to connect an employee record to the person's sign-in account, **so that** Nexora knows who is asking for access and who their manager is.
+
+- Priority: MVP · Status: **Done** (CR-0018)
+
+Acceptance criteria:
+
+1. With `employee:manage` and `user:manage` I can choose, change or remove the sign-in account on an employee's page. Only members of my organisation can be chosen.
+2. One account belongs to at most one employee, and one employee has at most one account.
+3. The Employees page tells me how many employees have the same work email as an unlinked account, and links them all with one button. Nothing is linked without me.
+4. Removing a member from the organisation removes the link. Linking and unlinking by an administrator is audited and shown in the employee's history.
+5. If an employee has left but their account can still sign in, their page warns me.
+
+## US-210 Access policy per application
+
+**As an** IAM administrator, **I want** to decide for each application whether it can be requested and who approves, **so that** sensitive applications get more control than simple ones.
+
+- Priority: MVP · Status: **Done** (CR-0018)
+
+Acceptance criteria:
+
+1. With `application:manage` I choose: can be requested; manager approves; application owner approves. New applications can be requested and need both.
+2. If neither approval applies, an access administrator approves. No request is ever approved without a person.
+3. A policy change applies to new requests; requests already sent keep their steps.
+4. Changes are audited and shown in the application's history.
+
+## US-211 Request access to an application
+
+**As an** employee, **I want** to request access to an application and follow the request, **so that** I get what I need without chasing people.
+
+- Priority: MVP · Status: **Done** (CR-0018)
+
+Acceptance criteria:
+
+1. With `access_request:create`, and an account linked to my employee record, I can request any active, requestable application, giving a reason.
+2. I cannot request an application I already have or have already asked for, even by sending twice at once.
+3. I see my requests with their approval status and, separately, whether access has been given.
+4. I can cancel my request until access is given.
+5. I cannot see other people's requests unless I approve or administer them.
+
+## US-212 Approve or reject requests
+
+**As a** manager or application owner, **I want** to approve or reject requests that concern me, **so that** only people who need access get it.
+
+- Priority: MVP · Status: **Done** (CR-0018)
+
+Acceptance criteria:
+
+1. The manager decides first, then the application's owner or backup owner. Each is notified when it is their turn. Someone who is both decides once.
+2. Deciding needs `access_request:approve` and being the current manager or owner. If managers or owners change, the new ones decide.
+3. Nobody can decide on their own request.
+4. Rejecting needs a comment, ends the request and tells the employee why.
+5. Access administrators (`access_request:approve` and `access_request:provision`) can decide when nobody else can, or step in for someone. Both need a comment and are marked as such.
+6. Every decision is audited with who, when and the comment.
+
+## US-213 Give and remove access
+
+**As an** IAM administrator, **I want** a list of access to give and to remove, **so that** approved requests are carried out and nothing is left behind when people leave.
+
+- Priority: MVP · Status: **Done** (CR-0018)
+
+Acceptance criteria:
+
+1. Approved requests appear under "To give" for people with `access_request:provision`. Giving access is recorded separately from the approval, with who, when and an optional note.
+2. Given access can be recorded as removed, with a reason. The employee is told both times and can request again afterwards.
+3. An approved request that will not be carried out can be cancelled with a reason.
+4. When an employee is marked as left, their open requests are cancelled and access they still have appears under "To remove"; access administrators are notified.
+5. All requests can be searched by employee or application, and are never deleted.

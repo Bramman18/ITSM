@@ -37,6 +37,8 @@ async function HeaderContent() {
     items.push({ href: "/app/employees", label: "Employees" });
   if (hasPermissions(user, "application:read"))
     items.push({ href: "/app/applications", label: "Applications" });
+  if (hasPermissions(user, "access_request:create"))
+    items.push({ href: "/app/requests", label: "Requests" });
   if (hasPermissions(user, "user:read")) items.push({ href: "/app/people", label: "People" });
   if (hasPermissions(user, "organisation:read"))
     items.push({ href: "/app/organisation", label: "Organisation" });

@@ -11,16 +11,20 @@ import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
  * it only once it is built, because platform administrators can sell what they see.
  */
 
-export type FeatureKey = "employees" | "applications";
-export type OptionKey = "employees.reporting_lines" | "applications.owners";
+export type FeatureKey = "employees" | "applications" | "access_requests";
+export type OptionKey =
+  | "employees.reporting_lines"
+  | "applications.owners"
+  | "access_requests.manager_approval"
+  | "access_requests.owner_approval";
 export type SwitchKey = FeatureKey | OptionKey;
 
 interface Switch<K extends SwitchKey> {
   key: K;
   name: string;
   description: string;
-  /** Another feature this one cannot work without. */
-  requires?: FeatureKey;
+  /** Other switches this one cannot work without; they must come earlier in FEATURES. */
+  requires?: readonly SwitchKey[];
 }
 
 export interface Feature extends Switch<FeatureKey> {
@@ -49,7 +53,27 @@ export const FEATURES: readonly Feature[] = [
         key: "applications.owners",
         name: "Application owners",
         description: "Make employees responsible for applications, with a backup.",
-        requires: "employees",
+        requires: ["employees"],
+      },
+    ],
+  },
+  {
+    key: "access_requests",
+    name: "Access requests",
+    description: "Employees ask for applications; approvals and given access are recorded.",
+    requires: ["employees", "applications"],
+    options: [
+      {
+        key: "access_requests.manager_approval",
+        name: "Manager approval",
+        description: "The employee's manager approves first.",
+        requires: ["employees.reporting_lines"],
+      },
+      {
+        key: "access_requests.owner_approval",
+        name: "Application owner approval",
+        description: "The application's owner or backup owner approves.",
+        requires: ["applications.owners"],
       },
     ],
   },
@@ -71,9 +95,9 @@ export const PERMISSION_FEATURE: Record<PermissionKey, FeatureKey | "core" | "pl
   "employee:manage": "employees",
   "application:read": "applications",
   "application:manage": "applications",
-  "access_request:create": "planned",
-  "access_request:approve": "planned",
-  "access_request:provision": "planned",
+  "access_request:create": "access_requests",
+  "access_request:approve": "access_requests",
+  "access_request:provision": "access_requests",
   "asset:read": "planned",
   "asset:manage": "planned",
   "dashboard:read": "planned",
@@ -88,29 +112,35 @@ export const ALL_SWITCHES: readonly SwitchKey[] = ALL.map((s) => s.key);
 
 export const switchName = (key: string) => ALL.find((s) => s.key === key)?.name ?? key;
 
+/** Everything a switch depends on directly: its feature and what it requires. */
+export function needs(key: SwitchKey): SwitchKey[] {
+  const s = ALL.find((x) => x.key === key);
+  return [...(s?.parent ? [s.parent] : []), ...(s?.requires ?? [])];
+}
+
 export const isSwitchKey = (key: string): key is SwitchKey =>
   (ALL_SWITCHES as readonly string[]).includes(key);
 
 /**
- * The switches that really apply, from what is stored: unknown keys are ignored, and an
- * option counts only while its feature, and any feature it requires, is on.
+ * The switches that really apply, from what is stored: unknown keys are ignored, and a
+ * switch counts only while its feature and everything it requires really apply too.
  */
 export function effectiveSwitches(stored: Iterable<string>): Set<SwitchKey> {
-  const on = new Set(stored);
-  return new Set(
-    ALL.filter(
-      (s) =>
-        on.has(s.key) && (!s.parent || on.has(s.parent)) && (!s.requires || on.has(s.requires)),
-    ).map((s) => s.key),
-  );
+  const chosen = new Set(stored);
+  const on = new Set<SwitchKey>();
+  for (const s of ALL) if (chosen.has(s.key) && needs(s.key).every((k) => on.has(k))) on.add(s.key);
+  return on;
 }
 
-/** The first switch chosen without the feature it requires, or null when the choice works. */
+/** The first switch chosen without something it requires, or null when the choice works. */
 export function missingRequirement(
   chosen: ReadonlySet<string>,
-): { key: SwitchKey; requires: FeatureKey } | null {
-  const s = ALL.find((x) => chosen.has(x.key) && x.requires && !chosen.has(x.requires));
-  return s?.requires ? { key: s.key, requires: s.requires } : null;
+): { key: SwitchKey; requires: SwitchKey } | null {
+  for (const s of ALL) {
+    const requires = s.requires?.find((k) => !chosen.has(k));
+    if (chosen.has(s.key) && requires) return { key: s.key, requires };
+  }
+  return null;
 }
 
 /** Whether a permission counts for a tenant with these switches. */

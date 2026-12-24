@@ -5,6 +5,7 @@ import { Alert, Button } from "@/components/ui";
 import {
   FEATURES,
   effectiveSwitches,
+  needs,
   switchName,
   type SwitchKey,
 } from "@/modules/platform/features/catalogue";
@@ -28,6 +29,21 @@ export function FeaturesForm({ tenantId, enabled }: { tenantId: string; enabled:
   const kept = effectiveSwitches(on);
   const removed = enabled.filter((key) => !kept.has(key));
 
+  // Greyed out, and not sent, until everything it needs is on.
+  const row = (s: { key: SwitchKey; name: string; description: string }) => {
+    const missing = needs(s.key).find((k) => !kept.has(k));
+    return (
+      <SwitchRow
+        switchKey={s.key}
+        name={s.name}
+        description={s.description}
+        checked={kept.has(s.key)}
+        onChange={() => toggle(s.key)}
+        needs={missing ? switchName(missing) : undefined}
+      />
+    );
+  };
+
   return (
     <form
       action={action}
@@ -43,29 +59,11 @@ export function FeaturesForm({ tenantId, enabled }: { tenantId: string; enabled:
       <ul className="flex flex-col gap-4">
         {FEATURES.map((f) => (
           <li key={f.key} className="flex flex-col gap-2">
-            <SwitchRow
-              switchKey={f.key}
-              name={f.name}
-              description={f.description}
-              checked={on.has(f.key)}
-              onChange={() => toggle(f.key)}
-            />
+            {row(f)}
             <ul className="ml-7 flex flex-col gap-2 border-l border-zinc-200 pl-4 dark:border-zinc-800">
-              {f.options.map((o) => {
-                const needs = [f.key, o.requires].find((k) => k && !on.has(k));
-                return (
-                  <li key={o.key}>
-                    <SwitchRow
-                      switchKey={o.key}
-                      name={o.name}
-                      description={o.description}
-                      checked={!needs && on.has(o.key)}
-                      onChange={() => toggle(o.key)}
-                      needs={needs ? switchName(needs) : undefined}
-                    />
-                  </li>
-                );
-              })}
+              {f.options.map((o) => (
+                <li key={o.key}>{row(o)}</li>
+              ))}
             </ul>
           </li>
         ))}

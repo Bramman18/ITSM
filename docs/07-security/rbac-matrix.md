@@ -24,5 +24,6 @@ Source of truth: [`src/modules/platform/rbac/catalogue.ts`](../../src/modules/pl
 
 Notes:
 
-- Permissions are necessary but not sufficient. Record-level rules apply on top, e.g. a Manager may approve only requests from their own reports; an Employee sees only their own requests and assets.
+- Permissions are necessary but not sufficient. Record-level rules apply on top, e.g. a Manager may approve only requests from their own reports or for applications they own; an Employee sees only their own requests and assets.
+- **Access administrators** hold both `access_request:approve` and `access_request:provision`. They decide requests nobody else can and may step in, but never decide on their own (US-212).
 - Platform super administrators (`User.isPlatformAdmin`) act outside tenant RBAC and every such action is audited.

@@ -30,17 +30,19 @@ model Tenant {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  organisations Organisation[]
-  departments   Department[]
-  locations     Location[]
-  memberships   Membership[]
-  roles         Role[]
-  auditEvents   AuditEvent[]
-  sessions      Session[]
-  notifications Notification[]
-  employees     Employee[]
-  applications  Application[]
-  features      TenantFeature[]
+  organisations   Organisation[]
+  departments     Department[]
+  locations       Location[]
+  memberships     Membership[]
+  roles           Role[]
+  auditEvents     AuditEvent[]
+  sessions        Session[]
+  notifications   Notification[]
+  employees       Employee[]
+  applications    Application[]
+  features        TenantFeature[]
+  accessRequests  AccessRequest[]
+  accessApprovals AccessApproval[]
 }
 
 /// A feature or option switched on for a tenant (US-122). No row means it is off.
@@ -160,6 +162,7 @@ model Employee {
   departmentId   String?        @db.Uuid
   locationId     String?        @db.Uuid
   managerId      String?        @db.Uuid
+  membershipId   String?        @unique @db.Uuid // their sign-in account here (US-209)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -169,9 +172,11 @@ model Employee {
   location     Location?    @relation(fields: [locationId], references: [id], onDelete: NoAction)
   manager      Employee?    @relation("ReportingLine", fields: [managerId], references: [id], onDelete: NoAction)
   reports      Employee[]   @relation("ReportingLine")
+  membership   Membership?  @relation(fields: [membershipId], references: [id], onDelete: SetNull)
 
-  ownedApplications    Application[] @relation("ApplicationOwner")
-  backedUpApplications Application[] @relation("ApplicationBackupOwner")
+  ownedApplications    Application[]   @relation("ApplicationOwner")
+  backedUpApplications Application[]   @relation("ApplicationBackupOwner")
+  accessRequests       AccessRequest[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, workEmail])
@@ -208,29 +213,123 @@ enum ApplicationStatus {
 }
 
 model Application {
-  id             String                 @id @default(uuid()) @db.Uuid
-  tenantId       String                 @db.Uuid
-  organisationId String                 @db.Uuid
-  name           String
-  description    String?
-  category       ApplicationCategory    @default(OTHER)
-  vendor         String?
-  url            String? // http(s) only
-  criticality    ApplicationCriticality @default(MEDIUM)
-  status         ApplicationStatus      @default(ACTIVE)
-  ownerId        String?                @db.Uuid
-  backupOwnerId  String?                @db.Uuid
-  createdAt      DateTime               @default(now())
-  updatedAt      DateTime               @updatedAt
+  id              String                 @id @default(uuid()) @db.Uuid
+  tenantId        String                 @db.Uuid
+  organisationId  String                 @db.Uuid
+  name            String
+  description     String?
+  category        ApplicationCategory    @default(OTHER)
+  vendor          String?
+  url             String? // http(s) only
+  criticality     ApplicationCriticality @default(MEDIUM)
+  status          ApplicationStatus      @default(ACTIVE)
+  ownerId         String?                @db.Uuid
+  backupOwnerId   String?                @db.Uuid
+  // Access policy (US-210): applies to new requests.
+  requestable     Boolean                @default(true)
+  managerApproval Boolean                @default(true)
+  ownerApproval   Boolean                @default(true)
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
 
-  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-  owner        Employee?    @relation("ApplicationOwner", fields: [ownerId], references: [id], onDelete: NoAction)
-  backupOwner  Employee?    @relation("ApplicationBackupOwner", fields: [backupOwnerId], references: [id], onDelete: NoAction)
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organisation   Organisation    @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  owner          Employee?       @relation("ApplicationOwner", fields: [ownerId], references: [id], onDelete: NoAction)
+  backupOwner    Employee?       @relation("ApplicationBackupOwner", fields: [backupOwnerId], references: [id], onDelete: NoAction)
+  accessRequests AccessRequest[]
 
   @@unique([tenantId, name])
   @@index([ownerId])
   @@index([backupOwnerId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Access requests (Phase 6, CR-0018)
+// ─────────────────────────────────────────────────────────────
+
+/// The approval outcome. Whether access was really given is `provisioning`.
+enum AccessRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AccessProvisioning {
+  NONE // not approved
+  TO_DO
+  PROVIDED
+  REMOVED
+}
+
+enum ApprovalKind {
+  MANAGER
+  OWNER
+  ADMIN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// One employee asking for one application, and the access that came of it.
+/// The migration adds a partial unique index: one open request or access per pair.
+model AccessRequest {
+  id            String              @id @default(uuid()) @db.Uuid
+  tenantId      String              @db.Uuid
+  employeeId    String              @db.Uuid
+  applicationId String              @db.Uuid
+  requestedById String?             @db.Uuid
+  reason        String
+  status        AccessRequestStatus @default(PENDING)
+  currentKind   ApprovalKind? // whose turn it is; set only while PENDING
+  provisioning  AccessProvisioning  @default(NONE)
+  closedReason  String? // why it was cancelled
+  providedAt    DateTime?
+  providedById  String?             @db.Uuid
+  providedNote  String?
+  removedAt     DateTime?
+  removedById   String?             @db.Uuid
+  removedReason String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee    Employee         @relation(fields: [employeeId], references: [id], onDelete: NoAction)
+  application Application      @relation(fields: [applicationId], references: [id], onDelete: NoAction)
+  requestedBy User?            @relation("AccessRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  providedBy  User?            @relation("AccessProvider", fields: [providedById], references: [id], onDelete: SetNull)
+  removedBy   User?            @relation("AccessRemover", fields: [removedById], references: [id], onDelete: SetNull)
+  approvals   AccessApproval[]
+
+  @@index([tenantId, status, provisioning, createdAt])
+  @@index([employeeId])
+  @@index([applicationId])
+}
+
+/// One approval step. Who may decide is worked out from the current manager and owners,
+/// so only the person who decided is stored.
+model AccessApproval {
+  id              String         @id @default(uuid()) @db.Uuid
+  tenantId        String         @db.Uuid
+  requestId       String         @db.Uuid
+  kind            ApprovalKind
+  position        Int
+  status          ApprovalStatus @default(PENDING)
+  decidedById     String?        @db.Uuid
+  decidedAt       DateTime?
+  comment         String?
+  byAdministrator Boolean        @default(false) // an access administrator stepped in
+
+  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  request   AccessRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  decidedBy User?         @relation("AccessDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@unique([requestId, kind])
+  @@index([tenantId])
+  @@index([decidedById])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -268,6 +367,11 @@ model User {
 
   notifications     Notification[] @relation("NotificationRecipient")
   sentNotifications Notification[] @relation("NotificationActor")
+
+  accessRequests  AccessRequest[]  @relation("AccessRequester")
+  accessProvided  AccessRequest[]  @relation("AccessProvider")
+  accessRemoved   AccessRequest[]  @relation("AccessRemover")
+  accessDecisions AccessApproval[] @relation("AccessDecider")
 }
 
 enum AuthTokenPurpose {
@@ -304,9 +408,10 @@ model Membership {
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
 
-  tenant Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roles  MembershipRole[]
+  tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles    MembershipRole[]
+  employee Employee?
 
   @@unique([tenantId, userId])
   @@index([userId])

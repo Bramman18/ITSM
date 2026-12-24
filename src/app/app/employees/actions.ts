@@ -10,6 +10,7 @@ import {
   updateEmployee,
   type EmployeeError,
 } from "@/modules/employees/service";
+import { linkAccount, linkMatchingAccounts, type LinkError } from "@/modules/employees/accounts";
 import { getRequestInfo } from "@/server/request-info";
 
 export interface FormState {
@@ -146,4 +147,38 @@ export async function saveEmployeeAction(_prev: FormState, formData: FormData): 
   if (!result.ok) return { ...failure(result.error, result.count), values };
   // A fresh URL drops any "added" notice and re-renders the details and history.
   redirect(`/app/employees/${id}?saved=1`);
+}
+
+const LINK_ERRORS: Record<LinkError, string> = {
+  not_found: "This employee no longer exists.",
+  account_not_found: "That person is no longer a member of your organisation.",
+  account_taken: "That account is already linked to another employee.",
+};
+
+/** Link, change or remove the employee's sign-in account (US-209). */
+export async function linkAccountAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireActionAccess("employees.linkAccount");
+  const { ipAddress } = await getRequestInfo();
+  const input = z
+    .object({ id: z.uuid(), userId: optionalId })
+    .safeParse({ id: formData.get("id"), userId: formData.get("userId") });
+  if (!input.success) return { error: "Invalid request." };
+  const result = await linkAccount(
+    user.tenant.id,
+    { employeeId: input.data.id, userId: input.data.userId },
+    { actorUserId: user.userId, ipAddress },
+  );
+  if (!result.ok) return { error: LINK_ERRORS[result.error] };
+  redirect(`/app/employees/${input.data.id}?account=saved`);
+}
+
+/** Link every employee whose work email equals the email of an unlinked account. */
+export async function linkMatchingAction(): Promise<void> {
+  const user = await requireActionAccess("employees.linkMatching");
+  const { ipAddress } = await getRequestInfo();
+  const linked = await linkMatchingAccounts(user.tenant.id, {
+    actorUserId: user.userId,
+    ipAddress,
+  });
+  redirect(`/app/employees?linked=${linked}`);
 }

@@ -33,6 +33,13 @@ const ACTION_LABELS: Record<string, string> = {
   "employee.updated": "Employee changed",
   "application.created": "Application added",
   "application.updated": "Application changed",
+  "application.access_policy.updated": "Access policy changed",
+  "access_request.submitted": "Access requested",
+  "access_request.approved": "Access request approved",
+  "access_request.rejected": "Access request rejected",
+  "access_request.cancelled": "Access request cancelled",
+  "access_request.provided": "Access given",
+  "access_request.removed": "Access removed",
   "department.created": "Department added",
   "department.updated": "Department changed",
   "department.deleted": "Department removed",
@@ -49,6 +56,9 @@ const AREA_LABELS: Record<string, string> = {
   organisation: "Organisation",
   department: "Departments",
   location: "Locations",
+  employee: "Employees",
+  application: "Applications",
+  access_request: "Access requests",
 };
 
 export function actionLabel(action: string): string {

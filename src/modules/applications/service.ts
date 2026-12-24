@@ -320,11 +320,17 @@ export async function getApplication(tenantId: string, id: string) {
 
 /** Change history; show it only with `application:manage` or `audit:read` (US-206). */
 export async function applicationHistory(tenantId: string, id: string) {
-  const [history, owners] = await Promise.all([
+  const [history, on] = await Promise.all([
     entityHistory(tenantId, "Application", id),
-    withTenant(tenantId, (tx) => ownersOn(tx, tenantId)),
+    withTenant(tenantId, (tx) => tenantSwitches(tx, tenantId)),
   ]);
-  return owners ? history : withoutFields(history, ["ownerId", "backupOwnerId"]);
+  const hidden = [
+    ...(on.has("applications.owners") ? [] : ["ownerId", "backupOwnerId"]),
+    ...(on.has("access_requests") ? [] : ["requestable"]),
+    ...(on.has("access_requests.manager_approval") ? [] : ["managerApproval"]),
+    ...(on.has("access_requests.owner_approval") ? [] : ["ownerApproval"]),
+  ];
+  return hidden.length === 0 ? history : withoutFields(history, hidden);
 }
 
 /** Active applications an employee owns or backs up, for the employee page (US-208). */

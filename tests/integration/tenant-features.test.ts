@@ -19,7 +19,7 @@ import {
   type EmployeeInput,
 } from "@/modules/employees/service";
 import { getTenantAccess } from "@/modules/platform/auth/service";
-import { ALL_SWITCHES } from "@/modules/platform/features/catalogue";
+import { ALL_SWITCHES, effectiveSwitches } from "@/modules/platform/features/catalogue";
 import {
   createTenant,
   getTenantDetail,
@@ -54,7 +54,9 @@ async function makeTenant(name: string) {
 }
 
 const set = (...keys: string[]) => setTenantFeatures({ tenantId, keys }, platform);
-const without = (...off: string[]) => set(...ALL_SWITCHES.filter((k) => !off.includes(k)));
+/** Everything except these and what depends on them, as the features form sends it. */
+const without = (...off: string[]) =>
+  set(...effectiveSwitches(ALL_SWITCHES.filter((k) => !off.includes(k))));
 
 const staff = (over: Partial<EmployeeInput> = {}): EmployeeInput => ({
   employeeNumber: `E-${randomUUID().slice(0, 6)}`,
@@ -129,7 +131,8 @@ describe("features per tenant (US-122)", () => {
     expect(here?.features).toEqual(["employees"]);
     expect(here?.history[0]).toMatchObject({
       action: "platform.tenant_features_changed",
-      detail: "off: Managers and reporting lines, Application catalogue, Application owners",
+      detail:
+        "off: Managers and reporting lines, Application catalogue, Application owners, Access requests, Manager approval, Application owner approval",
     });
     expect((await getTenantDetail(otherTenantId))?.features).toEqual([...ALL_SWITCHES]);
   });

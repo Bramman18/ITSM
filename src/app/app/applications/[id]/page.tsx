@@ -3,11 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import { PageShell } from "@/components/page-shell";
+import { PageShell, primaryLinkClass } from "@/components/page-shell";
 import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { applicationHistory, getApplication } from "@/modules/applications/service";
 import { employeeNames, employeeOptions } from "@/modules/employees/service";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { Alert } from "@/components/ui";
+import { getAccessPolicy, myOpenRequest } from "@/modules/access-requests/queries";
+import { PolicyForm } from "./policy-form";
 import { ApplicationForm } from "../application-form";
 import {
   ApplicationStatusBadge,
@@ -29,13 +32,21 @@ const LABELS: Record<string, string> = {
   status: "Status",
   ownerId: "Owner",
   backupOwnerId: "Backup owner",
+  requestable: "Can be requested",
+  managerApproval: "Manager approves",
+  ownerApproval: "Owner approves",
 };
+
+const YES_NO = { true: "Yes", false: "No" };
 
 /** Stored codes shown as words in the history. */
 const CODES: Record<string, Record<string, string>> = {
   category: CATEGORY_LABELS,
   criticality: CRITICALITY_LABELS,
   status: STATUS_LABELS,
+  requestable: YES_NO,
+  managerApproval: YES_NO,
+  ownerApproval: YES_NO,
 };
 
 export default function ApplicationPage(props: PageProps<"/app/applications/[id]">) {
@@ -60,6 +71,11 @@ async function Application({ params, searchParams }: PageProps<"/app/application
   // Every signed-in employee can open this page; the history is for those who run it.
   const showHistory = canManage || hasPermissions(user, "audit:read");
   const showOwners = hasFeature(user, "applications.owners");
+  const canRequest = hasPermissions(user, "access_request:create");
+  const policy = hasFeature(user, "access_requests")
+    ? await getAccessPolicy(user.tenant.id, id)
+    : null;
+  const mine = canRequest ? await myOpenRequest(user.tenant.id, user.userId, id) : null;
   const linkPeople = hasPermissions(user, "employee:read");
   const { owner, backupOwner, id: applicationId, ...values } = application;
   const notice = query.created
@@ -81,7 +97,26 @@ async function Application({ params, searchParams }: PageProps<"/app/application
     <PageShell
       title={application.name}
       back={{ href: "/app/applications", label: "Applications" }}
-      actions={<ApplicationStatusBadge status={application.status} />}
+      actions={
+        <div className="flex items-center gap-4">
+          <ApplicationStatusBadge status={application.status} />
+          {mine ? (
+            <Link
+              href={`/app/requests/${mine.id}`}
+              className="text-sm text-blue-600 hover:underline"
+            >
+              {mine.provisioning === "PROVIDED" ? "You have access" : "You have requested this"}
+            </Link>
+          ) : canRequest && policy?.requestable && application.status === "ACTIVE" ? (
+            <Link
+              href={`/app/requests/new?application=${applicationId}`}
+              className={primaryLinkClass}
+            >
+              Request access
+            </Link>
+          ) : null}
+        </div>
+      }
     >
       {canManage ? (
         <ApplicationForm
@@ -105,7 +140,6 @@ async function Application({ params, searchParams }: PageProps<"/app/application
           <Detail label="Category">{CATEGORY_LABELS[application.category]}</Detail>
           {showOwners ? (
             <>
-              {" "}
               <Detail label="Owner">{personLink(owner)}</Detail>
               <Detail label="Backup owner">{personLink(backupOwner)}</Detail>
             </>
@@ -128,6 +162,20 @@ async function Application({ params, searchParams }: PageProps<"/app/application
           </Detail>
         </DetailGrid>
       )}
+
+      {policy && canManage ? (
+        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+          <h2 className="text-sm font-semibold">Access policy</h2>
+          {query.policy === "saved" ? <Alert tone="info">Access policy saved.</Alert> : null}
+          <PolicyForm
+            key={JSON.stringify(policy)}
+            id={applicationId}
+            policy={policy}
+            showManager={hasFeature(user, "access_requests.manager_approval")}
+            showOwner={hasFeature(user, "access_requests.owner_approval")}
+          />
+        </section>
+      ) : null}
 
       {showHistory ? <History tenantId={user.tenant.id} id={applicationId} /> : null}
     </PageShell>
