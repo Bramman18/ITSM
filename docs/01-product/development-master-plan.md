@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-16 (CR-0015).
+Last updated: 2026-12-24 (CR-0016).
 
 ## Phases
 
@@ -55,8 +55,8 @@ Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 | 1   | Employee management               | Partly done | CR-0015          | Onboarding, transfer and offboarding workflows; CSV import; link to sign-in account |
 | 2   | Department management             | Done        | CR-0007, CR-0015 | Employees are assigned to departments; removal is blocked while assigned        |
 | 3   | Employee-manager relationships    | Done        | CR-0015          | Org chart view later                                                            |
-| 4   | Application catalogue             | Not started |                  |                                                                                 |
-| 5   | Application ownership             | Not started |                  |                                                                                 |
+| 4 | Application catalogue | Done | CR-0016 | |
+| 5 | Application ownership | Done | CR-0016 | Owners approve once employees are linked to sign-in accounts |
 | 6   | Application access policies       | Not started |                  |                                                                                 |
 | 7   | Access request submission         | Not started |                  |                                                                                 |
 | 8   | Approval workflows                | Not started |                  |                                                                                 |

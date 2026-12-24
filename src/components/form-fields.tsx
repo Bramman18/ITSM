@@ -56,7 +56,7 @@ export function TextField({
   required?: boolean;
   maxLength?: number;
   disabled?: boolean;
-  type?: "text" | "email" | "date";
+  type?: "text" | "email" | "date" | "url";
 }) {
   const id = `field-${name}`;
   return (

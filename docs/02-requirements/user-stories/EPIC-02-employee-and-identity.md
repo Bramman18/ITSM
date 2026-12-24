@@ -1,6 +1,6 @@
 # EPIC-02: Employee and identity management
 
-Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015; the application and access stories will be added as they are planned.
+Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016; the access request stories will be added as they are planned.
 
 Employees are the organisation's staff records. They are separate from Nexora sign-in accounts (people in "People"): most employees will never sign in, and a sign-in account may belong to several organisations (ADR-0003). Linking an employee to their sign-in account comes with self-service.
 
@@ -68,3 +68,42 @@ Acceptance criteria:
 
 1. Removing a department or location with employees assigned (including exited ones, whose history refers to it) is refused, with the number of employees.
 2. This completes the employee part of US-104 criterion 3; the asset part follows with asset management.
+
+## US-206 Application catalogue
+
+**As an** IAM administrator, **I want** to record every application the organisation uses, **so that** access to each one can be requested, approved and reviewed.
+
+- Priority: MVP · Status: **Done** (CR-0016)
+
+Acceptance criteria:
+
+1. With `application:manage` I can add an application with: name (required, unique in the organisation whatever the capitals), description, category, vendor, web address, criticality (low, medium, high, critical), owner and backup owner.
+2. I can edit every field later. Unknown fields sent with the form are ignored. A web address must start with `https://` or `http://`.
+3. An application no longer in use is marked Retired, never deleted, and can be made active again.
+4. Every addition and change is audited (`application.created`, `application.updated`) and shown as history to people with `application:manage` or `audit:read`.
+5. Applications are tenant data: other organisations cannot see or change them (Row-Level Security).
+
+## US-207 Find applications
+
+**As anyone with** `application:read`, including every employee who signs in, **I want** to browse and search the catalogue, **so that** I can find the application I need and who is responsible for it.
+
+- Priority: MVP · Status: **Done** (CR-0016)
+
+Acceptance criteria:
+
+1. The Applications page lists applications by name, 50 per page, with category, owner, criticality and status. Retired ones are hidden unless I choose to see them.
+2. I can search by name, vendor or description, and filter by category, status and "no owner". Filters stay in the address.
+3. Owners' names are shown to everyone who can read the catalogue; links to employee records appear only with `employee:read`.
+
+## US-208 Application owners
+
+**As an** IAM administrator, **I want** to make an employee responsible for each application, with an optional backup, **so that** access decisions have a clear owner.
+
+- Priority: MVP · Status: **Done** (CR-0016)
+
+Acceptance criteria:
+
+1. Owner and backup owner are different employees of my organisation. A backup needs an owner.
+2. An active application cannot have an owner or backup who has left. A retired application keeps the names it had.
+3. An employee who owns or backs up active applications cannot be marked as left until those are reassigned. The message says how many.
+4. Applications without an owner are marked and can be filtered. The employee page lists the applications a person is responsible for.

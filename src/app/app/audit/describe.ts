@@ -30,6 +30,8 @@ const ACTION_LABELS: Record<string, string> = {
   "organisation.updated": "Organisation profile changed",
   "employee.created": "Employee added",
   "employee.updated": "Employee changed",
+  "application.created": "Application added",
+  "application.updated": "Application changed",
   "department.created": "Department added",
   "department.updated": "Department changed",
   "department.deleted": "Department removed",
@@ -108,6 +110,8 @@ export function recordHref(entityType: string | null, entityId: string | null): 
       return `/app/organisation/departments/${entityId}`;
     case "Location":
       return `/app/organisation/locations/${entityId}`;
+    case "Application":
+      return `/app/applications/${entityId}`;
     case "Employee":
       return `/app/employees/${entityId}`;
     case "Organisation":

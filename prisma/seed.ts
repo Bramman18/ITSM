@@ -3,7 +3,7 @@
  * Run with: npm run db:seed
  *
  * Creates the permission catalogue, a demo tenant ("ABC Technologies") with
- * departments, a location, six demo employees, the system roles, and a demo org admin user.
+ * departments, a location, six demo employees, five demo applications, the system roles, and a demo org admin user.
  *
  * Demo login (local development only):
  *   email:    admin@abc-technologies.test
@@ -108,6 +108,31 @@ async function main() {
       },
     });
     employeeIds.set(employeeNumber, e.id);
+  }
+
+  // A small demo application catalogue; one entry has no owner on purpose.
+  const applications = [
+    ["Microsoft 365", "Microsoft", "PRODUCTIVITY", "HIGH", "ABC-002", "ABC-003"],
+    ["Qualys VMDR", "Qualys", "SECURITY", "HIGH", "ABC-004", "ABC-002"],
+    ["GitHub", "GitHub", "DEVELOPMENT", "HIGH", "ABC-002", null],
+    ["Payroll", null, "FINANCE_HR", "CRITICAL", "ABC-006", "ABC-005"],
+    ["Meeting room booking", null, "OTHER", "LOW", null, null],
+  ] as const;
+  for (const [name, vendor, category, criticality, owner, backup] of applications) {
+    await db.application.upsert({
+      where: { tenantId_name: { tenantId: tenant.id, name } },
+      update: {},
+      create: {
+        tenantId: tenant.id,
+        organisationId: org.id,
+        name,
+        vendor,
+        category,
+        criticality,
+        ownerId: owner ? employeeIds.get(owner) : null,
+        backupOwnerId: backup ? employeeIds.get(backup) : null,
+      },
+    });
   }
 
   await provisionSystemRoles(db, tenant.id);

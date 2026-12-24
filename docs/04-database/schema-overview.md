@@ -8,7 +8,7 @@ Source of truth: [`prisma/schema.prisma`](../../prisma/schema.prisma). Migration
 - Every tenant-owned table has `tenantId` (FK → `Tenant`, `onDelete: Cascade`) and an index leading with `tenantId`. See [ADR-0002](../decisions/0002-multi-tenancy-model.md).
 - `createdAt` / `updatedAt` on all mutable entities.
 - Uniqueness is scoped to the tenant or organisation (e.g. role key unique per tenant).
-- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification, Employee) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
+- Tenant-owned tables (Organisation, Department, Location, Membership, Role, MembershipRole, RolePermission, AuditEvent, Notification, Employee, Application) have PostgreSQL Row-Level Security (CR-0010): rows are visible only inside a transaction that sets `app.tenant_id`. See [tenant isolation](../07-security/tenant-isolation.md).
 - `AuditEvent` is append-only, enforced in the database by the trigger `audit_event_append_only` (CR-0009): UPDATE, DELETE and TRUNCATE are refused, except clearing `tenantId` / `actorUserId` when the tenant or user is deleted, and deletes inside a maintenance transaction (`nexora.audit_maintenance`).
 
 ## Current entities (migration `init_platform_foundation`)
@@ -46,6 +46,7 @@ erDiagram
 | AuditEvent                             | yes (nullable for platform) | Append-only audit trail                                                                                                                                                                                                                      |
 | Notification                           | yes                         | In-app notification for one recipient (CR-0014); read state in `readAt`                                                                                                                                                                      |
 | Employee                               | yes                         | Staff record (CR-0015): employee ID, job, department, location, manager, status and dates. Separate from `User`. Database CHECKs keep status and exit date consistent; department, location and manager references block deletion while used |
+| Application                            | yes                         | Application catalogue entry (CR-0016) with owner and backup owner (`Employee`); retired, never deleted                                                                                                                                       |
 
 ## Migrations
 

@@ -66,12 +66,18 @@ export type EmployeeError =
   | "self_manager"
   | "cycle"
   | "has_reports"
+  | "owns_applications"
   | "exit_date_required"
   | "exit_date_not_allowed"
   | "exit_before_start";
 
 export type EmployeeResult<T> =
-  ({ ok: true } & T) | { ok: false; error: EmployeeError; /** for has_reports */ count?: number };
+  | ({ ok: true } & T)
+  | {
+      ok: false;
+      error: EmployeeError;
+      /** for has_reports and owns_applications */ count?: number;
+    };
 
 class Refused extends Error {
   constructor(
@@ -128,7 +134,13 @@ async function lockTenant(tx: Tx, tenantId: string) {
 }
 
 /** Checks everything the record points to belongs to this tenant (US-201 criterion 3). */
-async function checkReferences(tx: Tx, tenantId: string, v: EmployeeInput, selfId: string | null) {
+async function checkReferences(
+  tx: Tx,
+  tenantId: string,
+  v: EmployeeInput,
+  selfId: string | null,
+  before: EmployeeInput | null,
+) {
   if (v.departmentId) {
     const found = await tx.department.count({ where: { tenantId, id: v.departmentId } });
     if (!found) throw new Refused("department_not_found");
@@ -144,7 +156,9 @@ async function checkReferences(tx: Tx, tenantId: string, v: EmployeeInput, selfI
       select: { status: true },
     });
     if (!manager) throw new Refused("manager_not_found");
-    if (manager.status === "EXITED") throw new Refused("manager_exited");
+    // A record of someone who has left keeps the manager it had, even if they left too.
+    const keepsOldManager = v.status === "EXITED" && before?.managerId === v.managerId;
+    if (manager.status === "EXITED" && !keepsOldManager) throw new Refused("manager_exited");
     // Walk up from the new manager: reaching this employee would close a loop (US-204).
     if (selfId) {
       let next: string | null = v.managerId;
@@ -217,7 +231,7 @@ export async function createEmployee(
         select: { id: true },
       });
       if (!org) throw new Refused("no_organisation");
-      await checkReferences(tx, tenantId, v, null);
+      await checkReferences(tx, tenantId, v, null, null);
       await checkUnique(tx, tenantId, v, null);
       const created = await tx.employee.create({
         data: { tenantId, organisationId: org.id, ...toData(v) },
@@ -257,7 +271,7 @@ export async function updateEmployee(
       const changes = diff(before, v);
       if (!changes) return { ok: true, changed: false } as const;
 
-      await checkReferences(tx, tenantId, v, id);
+      await checkReferences(tx, tenantId, v, id, before);
       await checkUnique(tx, tenantId, v, id);
       if (v.status === "EXITED" && before.status !== "EXITED") {
         // Reports must move to another manager first (US-203 criterion 2).
@@ -265,6 +279,11 @@ export async function updateEmployee(
           where: { tenantId, managerId: id, status: { not: "EXITED" } },
         });
         if (reports > 0) throw new Refused("has_reports", reports);
+        // So must the applications they are responsible for (US-208 criterion 3).
+        const owned = await tx.application.count({
+          where: { tenantId, status: "ACTIVE", OR: [{ ownerId: id }, { backupOwnerId: id }] },
+        });
+        if (owned > 0) throw new Refused("owns_applications", owned);
       }
 
       await tx.employee.update({ where: { id }, data: toData(v) });
@@ -376,17 +395,24 @@ export async function getEmployee(tenantId: string, id: string) {
   };
 }
 
-/** Everyone who can be chosen as a manager: not exited. Small enough for a select list. */
-export async function managerOptions(tenantId: string) {
+/**
+ * Everyone who can be chosen as a manager or application owner: not exited. `keepIds` are
+ * always included, so a form can show a current value who has since left.
+ */
+export async function employeeOptions(tenantId: string, keepIds: (string | null)[] = []) {
+  const keep = keepIds.filter((id): id is string => id !== null);
   const rows = await withTenant(tenantId, (tx) =>
     tx.employee.findMany({
-      where: { tenantId, status: { not: "EXITED" } },
-      select: { id: true, firstName: true, lastName: true, employeeNumber: true },
+      where: { tenantId, OR: [{ status: { not: "EXITED" } }, { id: { in: keep } }] },
+      select: { id: true, firstName: true, lastName: true, employeeNumber: true, status: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       take: 2000,
     }),
   );
-  return rows.map((r) => ({ value: r.id, label: `${fullName(r)} (${r.employeeNumber})` }));
+  return rows.map((r) => ({
+    value: r.id,
+    label: `${fullName(r)} (${r.employeeNumber}${r.status === "EXITED" ? ", left" : ""})`,
+  }));
 }
 
 /** Names for ids that appear in the history (managers, departments, locations). */

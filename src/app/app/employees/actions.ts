@@ -87,6 +87,7 @@ const ERRORS: Record<EmployeeError, FormState> = {
       managerId: "This would create a loop: the chosen manager reports to this employee.",
     },
   },
+  owns_applications: { fieldErrors: { status: "This employee is responsible for applications." } },
   has_reports: { fieldErrors: { status: "This employee still manages people." } },
   exit_date_required: { fieldErrors: { exitDate: "Enter the exit date." } },
   exit_date_not_allowed: {
@@ -103,6 +104,14 @@ function failure(error: EmployeeError, count: number | undefined): FormState {
     return {
       fieldErrors: {
         status: `${people} to this employee. Give them a new manager before marking this employee as left.`,
+      },
+    };
+  }
+  if (error === "owns_applications" && count) {
+    const apps = count === 1 ? "1 active application" : `${count} active applications`;
+    return {
+      fieldErrors: {
+        status: `This employee is responsible for ${apps}. Choose new owners before marking them as left.`,
       },
     };
   }

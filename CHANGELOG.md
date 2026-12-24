@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0016 — Application catalogue and owners (2026-12-24)
+
+- Added: Applications area with search, filters, add and edit, and change history (US-206, US-207).
+- Added: owner and backup owner for each application; an owner of active applications cannot be marked as left (US-208).
+- Added: table `Application` with database rules and Row-Level Security (migration `applications`); five demo applications in the local seed.
+- Fixed: the record of someone who has left can be corrected when their manager has also left, and keeps the manager's name.
+
 ### CR-0015 — Employee records (2026-12-16)
 
 - Added: Employees area: list with search and filters, add and edit, direct reports and change history (US-201, US-202).

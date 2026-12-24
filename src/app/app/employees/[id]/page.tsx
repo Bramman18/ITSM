@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { PageShell } from "@/components/page-shell";
 import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
-import { employeeNames, getEmployee, managerOptions } from "@/modules/employees/service";
+import { applicationsOwnedBy } from "@/modules/applications/service";
+import { employeeNames, employeeOptions, getEmployee } from "@/modules/employees/service";
 import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
 import { parentOptions } from "../../organisation/departments/tree";
@@ -51,6 +52,9 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
   ]);
   if (!employee) notFound();
   const canManage = hasPermissions(user, "employee:manage");
+  const applications = hasPermissions(user, "application:read")
+    ? await applicationsOwnedBy(tenantId, id)
+    : null;
 
   // Names for ids in the history: managers, departments and locations.
   const managerIds = employee.history.flatMap((h) =>
@@ -88,7 +92,9 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
           employee={employee}
           departments={parentOptions(departments)}
           locations={locations.map((l) => ({ value: l.id, label: l.name }))}
-          managers={(await managerOptions(tenantId)).filter((m) => m.value !== employee.id)}
+          managers={(await employeeOptions(tenantId, [employee.managerId])).filter(
+            (m) => m.value !== employee.id,
+          )}
         />
       ) : (
         <DetailGrid>
@@ -132,6 +138,29 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
           </ul>
         )}
       </section>
+
+      {applications ? (
+        <section className="flex flex-col gap-2 text-sm">
+          <h2 className="font-semibold">Responsible for applications</h2>
+          {applications.length === 0 ? (
+            <p className="text-zinc-500">None.</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {applications.map((a) => (
+                <li key={a.id}>
+                  <Link
+                    href={`/app/applications/${a.id}`}
+                    className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                  >
+                    {a.name}
+                    {a.backup ? " (backup)" : ""}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       <HistoryList entries={employee.history} labels={LABELS} show={show} />
     </PageShell>

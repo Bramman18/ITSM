@@ -39,6 +39,7 @@ model Tenant {
   sessions      Session[]
   notifications Notification[]
   employees     Employee[]
+  applications  Application[]
 }
 
 enum OrganisationStatus {
@@ -60,10 +61,11 @@ model Organisation {
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 
-  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  departments Department[]
-  locations   Location[]
-  employees   Employee[]
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  departments  Department[]
+  locations    Location[]
+  employees    Employee[]
+  applications Application[]
 
   @@unique([tenantId, name])
   @@index([tenantId])
@@ -155,12 +157,67 @@ model Employee {
   manager      Employee?    @relation("ReportingLine", fields: [managerId], references: [id], onDelete: NoAction)
   reports      Employee[]   @relation("ReportingLine")
 
+  ownedApplications    Application[] @relation("ApplicationOwner")
+  backedUpApplications Application[] @relation("ApplicationBackupOwner")
+
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, workEmail])
   @@index([tenantId, lastName, firstName])
   @@index([departmentId])
   @@index([locationId])
   @@index([managerId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Application catalogue (Phase 6, CR-0016)
+// ─────────────────────────────────────────────────────────────
+
+enum ApplicationCategory {
+  PRODUCTIVITY
+  BUSINESS
+  FINANCE_HR
+  DEVELOPMENT
+  INFRASTRUCTURE
+  SECURITY
+  OTHER
+}
+
+enum ApplicationCriticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ApplicationStatus {
+  ACTIVE
+  RETIRED
+}
+
+model Application {
+  id             String                 @id @default(uuid()) @db.Uuid
+  tenantId       String                 @db.Uuid
+  organisationId String                 @db.Uuid
+  name           String
+  description    String?
+  category       ApplicationCategory    @default(OTHER)
+  vendor         String?
+  url            String? // http(s) only
+  criticality    ApplicationCriticality @default(MEDIUM)
+  status         ApplicationStatus      @default(ACTIVE)
+  ownerId        String?                @db.Uuid
+  backupOwnerId  String?                @db.Uuid
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  owner        Employee?    @relation("ApplicationOwner", fields: [ownerId], references: [id], onDelete: NoAction)
+  backupOwner  Employee?    @relation("ApplicationBackupOwner", fields: [backupOwnerId], references: [id], onDelete: NoAction)
+
+  @@unique([tenantId, name])
+  @@index([ownerId])
+  @@index([backupOwnerId])
 }
 
 // ─────────────────────────────────────────────────────────────

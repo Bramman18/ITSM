@@ -41,6 +41,7 @@ Next.js turns folders into addresses: `src/app/app/people/page.tsx` is the page 
 | `(auth)/`            | `/sign-in`, `/set-password`, `/forgot-password`, `/reset-password` | Anyone: getting into an account                |
 | `app/`               | `/app/...`                                                         | Signed-in people: the application itself       |
 | `app/employees/`     | `/app/employees`                                                   | Employee records: list, add, edit              |
+| `app/applications/`  | `/app/applications`                                                | Application catalogue and owners               |
 | `app/people/`        | `/app/people`                                                      | People who can sign in, and their roles        |
 | `app/organisation/`  | `/app/organisation`                                                | Organisation profile, departments, locations   |
 | `app/audit/`         | `/app/audit`                                                       | Audit log                                      |
@@ -64,7 +65,7 @@ Inside a screen folder you will find these files:
 
 ## `src/modules`: business rules
 
-Modules are grouped by area. `platform` is the foundation every other module builds on; `employees` (Phase 6) is the first business area. Later phases add areas such as `assets` and `service` next to them.
+Modules are grouped by area. `platform` is the foundation every other module builds on; `employees` and `applications` (Phase 6) are the first business areas. Later phases add areas such as `assets` and `service` next to them.
 
 | Module                   | Responsibility                                                             | Main files                                             |
 | ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -76,6 +77,7 @@ Modules are grouped by area. `platform` is the foundation every other module bui
 | `platform/audit`         | Writing and searching the audit trail                                      | `audit.ts`, `query.ts`                                 |
 | `platform/notifications` | In-app notifications: `notify` for other modules, reading and marking read | `service.ts`                                           |
 | `employees`              | Employee records, reporting lines, status and exit                         | `service.ts`                                           |
+| `applications`           | Application catalogue and owners                                           | `service.ts`                                           |
 
 Conventions every module follows:
 

@@ -36,6 +36,9 @@ export const PAGE_ACCESS = {
   "/app/employees": tenant("employee:read"),
   "/app/employees/new": tenant("employee:manage"),
   "/app/employees/[id]": tenant("employee:read"),
+  "/app/applications": tenant("application:read"),
+  "/app/applications/new": tenant("application:manage"),
+  "/app/applications/[id]": tenant("application:read"),
   "/app/organisation": tenant("organisation:read"),
   "/app/organisation/departments": tenant("organisation:read"),
   "/app/organisation/departments/new": tenant("organisation:manage"),
@@ -127,6 +130,11 @@ export const ACTION_ACCESS = {
     file: "app/employees/actions.ts",
     fn: "saveEmployeeAction",
     ...tenant("employee:manage"),
+  },
+  "applications.save": {
+    file: "app/applications/actions.ts",
+    fn: "saveApplicationAction",
+    ...tenant("application:manage"),
   },
   "organisation.updateProfile": {
     file: "app/organisation/actions.ts",

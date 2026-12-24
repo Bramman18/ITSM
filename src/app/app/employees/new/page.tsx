@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
-import { managerOptions } from "@/modules/employees/service";
+import { employeeOptions } from "@/modules/employees/service";
 import { requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
 import { parentOptions } from "../../organisation/departments/tree";
@@ -23,7 +23,7 @@ async function NewEmployee() {
   const [departments, locations, managers] = await Promise.all([
     listDepartments(user.tenant.id),
     listLocations(user.tenant.id),
-    managerOptions(user.tenant.id),
+    employeeOptions(user.tenant.id),
   ]);
   return (
     <PageShell title="Add employee" back={{ href: "/app/employees", label: "Employees" }}>
