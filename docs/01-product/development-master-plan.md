@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-24 (CR-0016).
+Last updated: 2026-12-24 (CR-0017).
 
 ## Phases
 
@@ -45,6 +45,7 @@ Last updated: 2026-12-24 (CR-0016).
 | 9   | Audit logging               | Done        | CR-0003 to CR-0009   | Append-only in the database since CR-0009; export later              |
 | 10  | Notification framework      | Done        | CR-0003, CR-0014     | Live bell updates (without reload) and email digests later           |
 | 11  | Basic administration        | Done        | CR-0004 to CR-0012   | A tenant settings page when modules need configurable defaults       |
+| 12 | Features and options per tenant | Done | CR-0017 | Brought forward from Phase 16; plans, prices and payment stay there |
 
 Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 
@@ -731,7 +732,7 @@ Activities:
 1. Customer onboarding.
 2. Tenant creation.
 3. Subscription management.
-4. Feature entitlements.
+4. Feature entitlements (switches per tenant done early in CR-0017; plans remain).
 5. Customer administration.
 6. Documentation.
 7. Customer support process.

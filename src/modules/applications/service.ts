@@ -2,14 +2,16 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
-import { entityHistory } from "@/modules/platform/audit/query";
+import { entityHistory, withoutFields } from "@/modules/platform/audit/query";
+import { tenantSwitches } from "@/modules/platform/features/service";
 
 /**
  * The application catalogue and its owners (US-206 to US-208).
  *
  * Callers must have checked `application:read` / `application:manage`. Changes lock the
  * tenant row, as employee changes do, so an employee cannot be marked as left while
- * someone else makes them an owner. The database backs the main rules up with CHECK
+ * someone else makes them an owner. With the option `applications.owners` off (US-123),
+ * owners are neither shown nor changed, and stored owners are kept. The database backs the main rules up with CHECK
  * constraints (migration `applications`).
  */
 
@@ -87,10 +89,12 @@ export function isWebAddress(url: string): boolean {
   return /^https?:\/\//i.test(url) && URL.canParse(url);
 }
 
-function checkFields(v: ApplicationInput) {
+function checkUrl(v: ApplicationInput) {
   if (v.url && !isWebAddress(v.url)) throw new Refused("invalid_url");
-  if (v.backupOwnerId && !v.ownerId) throw new Refused("backup_needs_owner");
-  if (v.backupOwnerId && v.backupOwnerId === v.ownerId) throw new Refused("same_owner");
+}
+
+async function ownersOn(tx: Tx, tenantId: string) {
+  return (await tenantSwitches(tx, tenantId)).has("applications.owners");
 }
 
 async function lockTenant(tx: Tx, tenantId: string) {
@@ -107,6 +111,8 @@ async function checkOwners(
   v: ApplicationInput,
   before: ApplicationInput | null,
 ) {
+  if (v.backupOwnerId && !v.ownerId) throw new Refused("backup_needs_owner");
+  if (v.backupOwnerId && v.backupOwnerId === v.ownerId) throw new Refused("same_owner");
   for (const [field, missing, exited] of [
     ["ownerId", "owner_not_found", "owner_exited"],
     ["backupOwnerId", "backup_not_found", "backup_exited"],
@@ -157,7 +163,7 @@ export async function createApplication(
 ): Promise<ApplicationResult<{ id: string }>> {
   const v = pick(input);
   return guard<{ id: string }>(async () => {
-    checkFields(v);
+    checkUrl(v);
     return withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const org = await tx.organisation.findFirst({
@@ -166,7 +172,8 @@ export async function createApplication(
         select: { id: true },
       });
       if (!org) throw new Refused("no_organisation");
-      await checkOwners(tx, tenantId, v, null);
+      if (await ownersOn(tx, tenantId)) await checkOwners(tx, tenantId, v, null);
+      else v.ownerId = v.backupOwnerId = null;
       await checkNameFree(tx, tenantId, v.name, null);
       const { id } = await tx.application.create({
         data: { tenantId, organisationId: org.id, ...v },
@@ -197,16 +204,19 @@ export async function updateApplication(
 ): Promise<ApplicationResult<{ changed: boolean }>> {
   const v = pick(input);
   return guard<{ changed: boolean }>(async () => {
-    checkFields(v);
+    checkUrl(v);
     return withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
       const row = await tx.application.findFirst({ where: { tenantId, id } });
       if (!row) throw new Refused("not_found");
       const before = pick(row);
+      const owners = await ownersOn(tx, tenantId);
+      if (!owners)
+        Object.assign(v, { ownerId: before.ownerId, backupOwnerId: before.backupOwnerId });
       const changed = FIELDS.filter((k) => before[k] !== v[k]);
       if (changed.length === 0) return { ok: true, changed: false } as const;
 
-      await checkOwners(tx, tenantId, v, before);
+      if (owners) await checkOwners(tx, tenantId, v, before);
       await checkNameFree(tx, tenantId, v.name, id);
       await tx.application.update({ where: { id }, data: v });
       await writeAudit(
@@ -250,32 +260,34 @@ const named = (e: { id: string; firstName: string; lastName: string } | null) =>
 
 export async function listApplications(tenantId: string, filters: ApplicationFilters = {}) {
   const words = (filters.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
-  const where: Prisma.ApplicationWhereInput = {
+  const where = (owners: boolean): Prisma.ApplicationWhereInput => ({
     tenantId,
     ...(filters.status === "all" ? {} : { status: filters.status ?? "ACTIVE" }),
     ...(filters.category ? { category: filters.category } : {}),
-    ...(filters.noOwner ? { ownerId: null } : {}),
+    ...(filters.noOwner && owners ? { ownerId: null } : {}),
     // Every word must match one of the fields.
     AND: words.map((w) => ({
       OR: (["name", "vendor", "description"] as const).map((field) => ({
         [field]: { contains: w, mode: "insensitive" },
       })),
     })),
-  };
+  });
   const page = Math.max(1, Math.min(filters.page ?? 1, 1000));
 
-  const [total, rows] = await withTenant(tenantId, (tx) =>
-    Promise.all([
-      tx.application.count({ where }),
+  const { total, rows, owners } = await withTenant(tenantId, async (tx) => {
+    const owners = await ownersOn(tx, tenantId);
+    const [total, rows] = await Promise.all([
+      tx.application.count({ where: where(owners) }),
       tx.application.findMany({
-        where,
+        where: where(owners),
         include: { owner: person },
         orderBy: { name: "asc" },
         skip: (page - 1) * APPLICATION_PAGE_SIZE,
         take: APPLICATION_PAGE_SIZE,
       }),
-    ]),
-  );
+    ]);
+    return { total, rows, owners };
+  });
   return {
     total,
     page,
@@ -287,25 +299,32 @@ export async function listApplications(tenantId: string, filters: ApplicationFil
       category: a.category,
       criticality: a.criticality,
       status: a.status,
-      owner: named(a.owner),
+      owner: owners ? named(a.owner) : null,
     })),
   };
 }
 
 export async function getApplication(tenantId: string, id: string) {
-  const a = await withTenant(tenantId, (tx) =>
-    tx.application.findFirst({
+  const { a, owners } = await withTenant(tenantId, async (tx) => ({
+    owners: await ownersOn(tx, tenantId),
+    a: await tx.application.findFirst({
       where: { tenantId, id },
       include: { owner: person, backupOwner: person },
     }),
-  );
+  }));
   if (!a) return null;
+  if (!owners)
+    Object.assign(a, { ownerId: null, backupOwnerId: null, owner: null, backupOwner: null });
   return { id: a.id, ...pick(a), owner: named(a.owner), backupOwner: named(a.backupOwner) };
 }
 
 /** Change history; show it only with `application:manage` or `audit:read` (US-206). */
-export function applicationHistory(tenantId: string, id: string) {
-  return entityHistory(tenantId, "Application", id);
+export async function applicationHistory(tenantId: string, id: string) {
+  const [history, owners] = await Promise.all([
+    entityHistory(tenantId, "Application", id),
+    withTenant(tenantId, (tx) => ownersOn(tx, tenantId)),
+  ]);
+  return owners ? history : withoutFields(history, ["ownerId", "backupOwnerId"]);
 }
 
 /** Active applications an employee owns or backs up, for the employee page (US-208). */

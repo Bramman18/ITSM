@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageShell } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { employeeOptions } from "@/modules/employees/service";
-import { requirePageAccess } from "@/modules/platform/auth/current";
+import { hasFeature, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
 import { parentOptions } from "../../organisation/departments/tree";
 import { EmployeeForm } from "../employee-form";
@@ -23,7 +23,7 @@ async function NewEmployee() {
   const [departments, locations, managers] = await Promise.all([
     listDepartments(user.tenant.id),
     listLocations(user.tenant.id),
-    employeeOptions(user.tenant.id),
+    hasFeature(user, "employees.reporting_lines") ? employeeOptions(user.tenant.id) : null,
   ]);
   return (
     <PageShell title="Add employee" back={{ href: "/app/employees", label: "Employees" }}>

@@ -7,7 +7,7 @@ import { PageShell } from "@/components/page-shell";
 import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { applicationsOwnedBy } from "@/modules/applications/service";
 import { employeeNames, employeeOptions, getEmployee } from "@/modules/employees/service";
-import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
 import { parentOptions } from "../../organisation/departments/tree";
 import { EmployeeForm } from "../employee-form";
@@ -52,9 +52,12 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
   ]);
   if (!employee) notFound();
   const canManage = hasPermissions(user, "employee:manage");
-  const applications = hasPermissions(user, "application:read")
-    ? await applicationsOwnedBy(tenantId, id)
-    : null;
+  const showManagers = hasFeature(user, "employees.reporting_lines");
+  const showOwned = hasFeature(user, "applications.owners");
+  const applications =
+    showOwned && hasPermissions(user, "application:read")
+      ? await applicationsOwnedBy(tenantId, id)
+      : null;
 
   // Names for ids in the history: managers, departments and locations.
   const managerIds = employee.history.flatMap((h) =>
@@ -92,9 +95,13 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
           employee={employee}
           departments={parentOptions(departments)}
           locations={locations.map((l) => ({ value: l.id, label: l.name }))}
-          managers={(await employeeOptions(tenantId, [employee.managerId])).filter(
-            (m) => m.value !== employee.id,
-          )}
+          managers={
+            showManagers
+              ? (await employeeOptions(tenantId, [employee.managerId])).filter(
+                  (m) => m.value !== employee.id,
+                )
+              : null
+          }
         />
       ) : (
         <DetailGrid>
@@ -104,40 +111,44 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
           <Detail label="Employment type">{TYPE_LABELS[employee.employmentType]}</Detail>
           <Detail label="Department">{employee.department?.name}</Detail>
           <Detail label="Location">{employee.location?.name}</Detail>
-          <Detail label="Manager">
-            {employee.manager ? (
-              <Link
-                href={`/app/employees/${employee.manager.id}`}
-                className="text-blue-600 hover:underline"
-              >
-                {employee.manager.name}
-              </Link>
-            ) : null}
-          </Detail>
+          {showManagers ? (
+            <Detail label="Manager">
+              {employee.manager ? (
+                <Link
+                  href={`/app/employees/${employee.manager.id}`}
+                  className="text-blue-600 hover:underline"
+                >
+                  {employee.manager.name}
+                </Link>
+              ) : null}
+            </Detail>
+          ) : null}
           <Detail label="Start date">{employee.startDate}</Detail>
           <Detail label="Exit date">{employee.exitDate}</Detail>
         </DetailGrid>
       )}
 
-      <section className="flex flex-col gap-2 text-sm">
-        <h2 className="font-semibold">Direct reports</h2>
-        {employee.reports.length === 0 ? (
-          <p className="text-zinc-500">None.</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {employee.reports.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/app/employees/${r.id}`}
-                  className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
-                >
-                  {r.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {showManagers ? (
+        <section className="flex flex-col gap-2 text-sm">
+          <h2 className="font-semibold">Direct reports</h2>
+          {employee.reports.length === 0 ? (
+            <p className="text-zinc-500">None.</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {employee.reports.map((r) => (
+                <li key={r.id}>
+                  <Link
+                    href={`/app/employees/${r.id}`}
+                    className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                  >
+                    {r.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       {applications ? (
         <section className="flex flex-col gap-2 text-sm">

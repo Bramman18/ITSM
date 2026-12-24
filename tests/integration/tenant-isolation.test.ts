@@ -145,6 +145,7 @@ describe("people (US-114)", () => {
       member: false,
       roles: [],
       permissions: [],
+      features: new Set(),
     });
   });
 

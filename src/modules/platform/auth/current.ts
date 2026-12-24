@@ -13,6 +13,7 @@ import {
   type ActionKey,
   type PageRoute,
 } from "@/modules/platform/rbac/access";
+import type { SwitchKey } from "@/modules/platform/features/catalogue";
 import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
 import { AUTH_POLICY } from "./policy";
 import { getSessionByToken, getTenantAccess } from "./service";
@@ -53,6 +54,8 @@ export interface CurrentUser {
   tenant: { id: string; name: string; slug: string } | null;
   roles: string[];
   permissions: string[];
+  /** Features and options the active organisation has (US-122). */
+  features: ReadonlySet<SwitchKey>;
 }
 
 /** The signed-in user for this request, or null. Cached per request. */
@@ -67,7 +70,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   const access = session.tenant
     ? await getTenantAccess(session.userId, session.tenant.id)
-    : { member: false, roles: [], permissions: [] };
+    : { member: false, roles: [], permissions: [], features: new Set<SwitchKey>() };
   // A membership suspended or removed after sign-in no longer counts: the person
   // goes back to choosing an organisation (US-121).
   const tenant = session.tenant && access.member ? session.tenant : null;
@@ -81,6 +84,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     tenant: tenant ? { id: tenant.id, name: tenant.name, slug: tenant.slug } : null,
     roles: access.roles,
     permissions: access.permissions,
+    features: access.features,
   };
 });
 
@@ -108,6 +112,11 @@ export type TenantUser = CurrentUser & { tenant: NonNullable<CurrentUser["tenant
 
 export function hasPermissions(user: CurrentUser, ...required: PermissionKey[]): boolean {
   return user.tenant !== null && required.every((p) => user.permissions.includes(p));
+}
+
+/** Whether an option inside a feature is on, to decide what a page shows (US-123). */
+export function hasFeature(user: CurrentUser, key: SwitchKey): boolean {
+  return user.tenant !== null && user.features.has(key);
 }
 
 /**

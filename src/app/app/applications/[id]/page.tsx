@@ -7,7 +7,7 @@ import { PageShell } from "@/components/page-shell";
 import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { applicationHistory, getApplication } from "@/modules/applications/service";
 import { employeeNames, employeeOptions } from "@/modules/employees/service";
-import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { ApplicationForm } from "../application-form";
 import {
   ApplicationStatusBadge,
@@ -59,6 +59,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
   const canManage = hasPermissions(user, "application:manage");
   // Every signed-in employee can open this page; the history is for those who run it.
   const showHistory = canManage || hasPermissions(user, "audit:read");
+  const showOwners = hasFeature(user, "applications.owners");
   const linkPeople = hasPermissions(user, "employee:read");
   const { owner, backupOwner, id: applicationId, ...values } = application;
   const notice = query.created
@@ -89,17 +90,26 @@ async function Application({ params, searchParams }: PageProps<"/app/application
           id={applicationId}
           notice={notice}
           application={values}
-          employees={await employeeOptions(user.tenant.id, [
-            application.ownerId,
-            application.backupOwnerId,
-          ])}
+          employees={
+            showOwners
+              ? await employeeOptions(user.tenant.id, [
+                  application.ownerId,
+                  application.backupOwnerId,
+                ])
+              : null
+          }
         />
       ) : (
         <DetailGrid>
           <Detail label="Description">{application.description}</Detail>
           <Detail label="Category">{CATEGORY_LABELS[application.category]}</Detail>
-          <Detail label="Owner">{personLink(owner)}</Detail>
-          <Detail label="Backup owner">{personLink(backupOwner)}</Detail>
+          {showOwners ? (
+            <>
+              {" "}
+              <Detail label="Owner">{personLink(owner)}</Detail>
+              <Detail label="Backup owner">{personLink(backupOwner)}</Detail>
+            </>
+          ) : null}
           <Detail label="Vendor">{application.vendor}</Detail>
           <Detail label="Web address">
             {application.url ? (

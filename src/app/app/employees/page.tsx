@@ -5,7 +5,7 @@ import { z } from "zod";
 import { PageShell, primaryLinkClass } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { EMPLOYEE_STATUSES, listEmployees } from "@/modules/employees/service";
-import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments } from "@/modules/platform/organisation/service";
 import { EmployeeStatusBadge, STATUS_LABELS } from "./employee-ui";
 
@@ -51,6 +51,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
     listDepartments(user.tenant.id),
   ]);
   const canManage = hasPermissions(user, "employee:manage");
+  const showManagers = hasFeature(user, "employees.reporting_lines");
   const filtered = Boolean(f.q || f.status || f.department);
 
   const pageHref = (page: number) => {
@@ -154,7 +155,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
                 <th className="px-4 py-3 font-medium">Employee ID</th>
                 <th className="px-4 py-3 font-medium">Job title</th>
                 <th className="px-4 py-3 font-medium">Department</th>
-                <th className="px-4 py-3 font-medium">Manager</th>
+                {showManagers ? <th className="px-4 py-3 font-medium">Manager</th> : null}
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
             </thead>
@@ -172,18 +173,20 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
                   <td className="px-4 py-3 font-mono text-xs">{e.employeeNumber}</td>
                   <td className="px-4 py-3">{e.jobTitle ?? "—"}</td>
                   <td className="px-4 py-3">{e.department ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    {e.manager ? (
-                      <Link
-                        href={`/app/employees/${e.manager.id}`}
-                        className="text-blue-600 hover:underline"
-                      >
-                        {e.manager.name}
-                      </Link>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
+                  {showManagers ? (
+                    <td className="px-4 py-3">
+                      {e.manager ? (
+                        <Link
+                          href={`/app/employees/${e.manager.id}`}
+                          className="text-blue-600 hover:underline"
+                        >
+                          {e.manager.name}
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  ) : null}
                   <td className="px-4 py-3">
                     <EmployeeStatusBadge status={e.status} />
                   </td>

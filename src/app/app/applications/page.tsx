@@ -9,7 +9,7 @@ import {
   APPLICATION_STATUSES,
   listApplications,
 } from "@/modules/applications/service";
-import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import {
   ApplicationStatusBadge,
   CATEGORY_LABELS,
@@ -60,6 +60,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
     page: f.page,
   });
   const canManage = hasPermissions(user, "application:manage");
+  const showOwners = hasFeature(user, "applications.owners");
   const linkPeople = hasPermissions(user, "employee:read");
   const filtered = Boolean(f.q || f.status || f.category || f.owner);
 
@@ -115,10 +116,12 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
             <option value="all">All</option>
           </select>
         </label>
-        <label className="flex items-center gap-2 py-2">
-          <input type="checkbox" name="owner" value="none" defaultChecked={f.owner === "none"} />
-          No owner
-        </label>
+        {showOwners ? (
+          <label className="flex items-center gap-2 py-2">
+            <input type="checkbox" name="owner" value="none" defaultChecked={f.owner === "none"} />
+            No owner
+          </label>
+        ) : null}
         <button
           type="submit"
           className="rounded-md border border-zinc-300 px-4 py-2 font-medium hover:border-blue-600 dark:border-zinc-700"
@@ -152,7 +155,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Owner</th>
+                {showOwners ? <th className="px-4 py-3 font-medium">Owner</th> : null}
                 <th className="px-4 py-3 font-medium">Criticality</th>
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
@@ -170,20 +173,22 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
                     {a.vendor ? <div className="text-xs text-zinc-500">{a.vendor}</div> : null}
                   </td>
                   <td className="px-4 py-3">{CATEGORY_LABELS[a.category]}</td>
-                  <td className="px-4 py-3">
-                    {!a.owner ? (
-                      <NoOwnerBadge />
-                    ) : linkPeople ? (
-                      <Link
-                        href={`/app/employees/${a.owner.id}`}
-                        className="text-blue-600 hover:underline"
-                      >
-                        {a.owner.name}
-                      </Link>
-                    ) : (
-                      a.owner.name
-                    )}
-                  </td>
+                  {showOwners ? (
+                    <td className="px-4 py-3">
+                      {!a.owner ? (
+                        <NoOwnerBadge />
+                      ) : linkPeople ? (
+                        <Link
+                          href={`/app/employees/${a.owner.id}`}
+                          className="text-blue-600 hover:underline"
+                        >
+                          {a.owner.name}
+                        </Link>
+                      ) : (
+                        a.owner.name
+                      )}
+                    </td>
+                  ) : null}
                   <td className="px-4 py-3">
                     <CriticalityBadge level={a.criticality} />
                   </td>

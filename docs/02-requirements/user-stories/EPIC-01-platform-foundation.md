@@ -293,3 +293,32 @@ Acceptance criteria:
 4. I cannot suspend or remove myself, and nobody can suspend or remove the last active Organisation Administrator.
 5. The member page shows the controls only to people with `user:manage`, shows the current status, and lists suspensions, reactivations and their reasons in its history. The People list shows suspended members as "Suspended".
 6. Another organisation's members cannot be suspended or removed (they are "not found"), and the actions are covered by the route access matrix.
+
+## US-122 Choose which features a customer has
+
+**As a** platform super administrator, **I want** to switch features on or off for each tenant, **so that** each customer gets what they agreed to buy.
+
+- Priority: MVP · Status: **Done** (CR-0017)
+
+Acceptance criteria:
+
+1. A tenant's page lists every feature Nexora offers with a switch. Core functions (people, roles, organisation, notifications, audit log) are always on and are not listed as switches.
+2. When a feature is off, nobody in that tenant can use it, whatever their role: its menu item disappears and its pages and actions answer "not found". This applies from each person's next request.
+3. Switching a feature off deletes nothing. Switching it on again brings the data back.
+4. Only platform super administrators can change the switches. A tenant cannot change its own, not even through the database (Row-Level Security).
+5. Every change is audited (`platform.tenant_features_changed`) with what was switched on and off, and appears in the tenant's history.
+6. Existing and new tenants start with every feature available at that time. A feature added to Nexora later is off for existing tenants until it is switched on.
+7. Plans, prices, invoices and payment are out of scope until commercial launch (Phase 16).
+
+## US-123 Choose the options inside a feature
+
+**As a** platform super administrator, **I want** to switch individual options within a feature, **so that** customers can buy a smaller or larger version of it.
+
+- Priority: MVP · Status: **Done** (CR-0017)
+
+Acceptance criteria:
+
+1. Features can have options, each with its own switch. The first ones are "Managers and reporting lines" (Employee records) and "Application owners" (Application catalogue).
+2. An option works only while its feature is on. An option that needs another feature (application owners need employee records) cannot be switched on without it, and the message says what is missing.
+3. When an option is off, its fields, columns and filters are hidden, its values are not sent to the browser on those pages, and forms cannot change them. Stored values are kept.
+4. Rules that belong to an option do not apply while it is off, so nobody is blocked by something they cannot see.

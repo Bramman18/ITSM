@@ -29,9 +29,10 @@ vi.mock("next/cache", () => ({ io: async () => {} }));
 import { hashPassword } from "@/modules/platform/auth/password";
 import { signIn } from "@/modules/platform/auth/service";
 import { requireActionAccess, requirePageAccess } from "@/modules/platform/auth/current";
-import { outcome, type Outcome } from "@/modules/platform/rbac/access";
+import { ACTION_ACCESS, PAGE_ACCESS, outcome, type Outcome } from "@/modules/platform/rbac/access";
 import { MATRIX_SUBJECTS, MATRIX_TARGETS } from "@/modules/platform/rbac/access-matrix";
 import { provisionSystemRoles, syncPermissionCatalogue } from "@/modules/platform/rbac/provision";
+import { ALL_SWITCHES } from "@/modules/platform/features/catalogue";
 import { disconnect, fixtures as db, purgeAuditEvents } from "./helpers";
 
 const RUN = randomUUID().slice(0, 8);
@@ -48,6 +49,8 @@ beforeAll(async () => {
     data: { slug: `access-${RUN}`, name: `Access ${RUN}`, status: "ACTIVE" },
   });
   tenantId = tenant.id;
+  // The matrix describes an organisation that has every feature (US-122).
+  await db.tenantFeature.createMany({ data: ALL_SWITCHES.map((key) => ({ tenantId, key })) });
   await db.$transaction(
     async (tx) => {
       await syncPermissionCatalogue(tx);
@@ -182,5 +185,35 @@ describe("route access matrix (US-113)", () => {
     const roles = MATRIX_SUBJECTS.filter((s) => s.roleKey).length;
     expect(roles).toBe(7);
     expect(protectedTargets.length).toBeGreaterThan(20);
+  });
+});
+
+describe("features a tenant does not have (US-122)", () => {
+  it("are not found for every role, whatever its permissions, and core pages still work", async () => {
+    const isFeature = (path: string) =>
+      /\/app\/(employees|applications)|^(employees|applications)\./.test(path);
+    const pages = Object.keys(PAGE_ACCESS).filter(isFeature) as "/app/employees"[];
+    const actions = Object.keys(ACTION_ACCESS).filter(isFeature) as "employees.save"[];
+    expect(pages.length + actions.length).toBeGreaterThanOrEqual(8);
+
+    await db.tenantFeature.deleteMany({ where: { tenantId } });
+    try {
+      for (const { label } of MATRIX_SUBJECTS.filter((s) => s.roleKey)) {
+        for (const page of pages)
+          expect(await attempt(label, () => requirePageAccess(page)), `${label} ${page}`).toBe(
+            "not_found",
+          );
+        for (const action of actions)
+          expect(
+            await attempt(label, () => requireActionAccess(action)),
+            `${label} ${action}`,
+          ).toBe("not_found");
+      }
+      expect(
+        await attempt("Organisation Administrator", () => requirePageAccess("/app/people")),
+      ).toBe("allow");
+    } finally {
+      await db.tenantFeature.createMany({ data: ALL_SWITCHES.map((key) => ({ tenantId, key })) });
+    }
   });
 });

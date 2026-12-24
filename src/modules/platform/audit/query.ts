@@ -136,3 +136,17 @@ export async function entityHistory(tenantId: string, entityType: string, entity
 }
 
 export type HistoryEntry = Awaited<ReturnType<typeof entityHistory>>[number];
+
+/**
+ * History without some fields, for options the organisation does not have (US-123).
+ * Changes that touched only those fields are left out.
+ */
+export function withoutFields(entries: HistoryEntry[], fields: readonly string[]): HistoryEntry[] {
+  const strip = (side: unknown) =>
+    Object.fromEntries(Object.entries(side ?? {}).filter(([key]) => !fields.includes(key)));
+  return entries.flatMap((h) => {
+    const after = strip(h.metadata.after);
+    if (h.action.endsWith(".updated") && Object.keys(after).length === 0) return [];
+    return [{ ...h, metadata: { ...h.metadata, before: strip(h.metadata.before), after } }];
+  });
+}

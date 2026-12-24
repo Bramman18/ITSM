@@ -171,6 +171,11 @@ export const ACTION_ACCESS = {
     fn: "changeTenantStatusAction",
     ...platform,
   },
+  "tenants.setFeatures": {
+    file: "app/platform/tenants/actions.ts",
+    fn: "setFeaturesAction",
+    ...platform,
+  },
   "tenants.resendSetupLink": {
     file: "app/platform/tenants/actions.ts",
     fn: "resendSetupLinkAction",

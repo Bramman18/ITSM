@@ -3,6 +3,8 @@ import { db, systemDb, withTenant } from "@/server/db";
 import { env } from "@/server/env";
 import { sendEmail, type EmailResult } from "@/server/email";
 import { writeAudit } from "@/modules/platform/audit/audit";
+import { permissionAvailable, type SwitchKey } from "@/modules/platform/features/catalogue";
+import { tenantSwitches } from "@/modules/platform/features/service";
 import {
   checkPasswordStrength,
   hashPassword,
@@ -218,11 +220,13 @@ export async function switchTenant(input: {
 
 /**
  * Role names and permission keys the user holds in a tenant. `member` is false when
- * they have no active membership there (none, or suspended).
+ * they have no active membership there (none, or suspended). Permissions of features the
+ * tenant does not have are left out, so every page, action and menu item that checks a
+ * permission is switched off with the feature (US-122).
  */
 export async function getTenantAccess(userId: string, tenantId: string) {
-  const membership = await withTenant(tenantId, (tx) =>
-    tx.membership.findUnique({
+  const { membership, features } = await withTenant(tenantId, async (tx) => ({
+    membership: await tx.membership.findUnique({
       where: { tenantId_userId: { tenantId, userId } },
       include: {
         roles: {
@@ -230,15 +234,18 @@ export async function getTenantAccess(userId: string, tenantId: string) {
         },
       },
     }),
-  );
+    features: await tenantSwitches(tx, tenantId),
+  }));
   if (!membership || membership.status !== "ACTIVE") {
-    return { member: false, roles: [], permissions: [] };
+    return { member: false, roles: [], permissions: [], features: new Set<SwitchKey>() };
   }
   const roles = membership.roles.map((r) => r.role.name).sort();
   const permissions = [
     ...new Set(membership.roles.flatMap((r) => r.role.permissions.map((p) => p.permission.key))),
-  ].sort();
-  return { member: true, roles, permissions };
+  ]
+    .filter((p) => permissionAvailable(p, features))
+    .sort();
+  return { member: true, roles, permissions, features };
 }
 
 // ─────────────────────────────────────────────────────────────

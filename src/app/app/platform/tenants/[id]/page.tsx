@@ -8,6 +8,7 @@ import { getTenantDetail } from "@/modules/platform/tenants/service";
 import { resendSetupLinkAction } from "../actions";
 import { PageShell, formatDateTime } from "@/components/page-shell";
 import { StatusBadge } from "../ui";
+import { FeaturesForm } from "./features-form";
 import { StatusForm } from "./status-form";
 
 export const metadata: Metadata = { title: "Tenant" };
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Tenant" };
 const ACTION_LABELS: Record<string, string> = {
   "platform.tenant_created": "Tenant created",
   "platform.tenant_admin_invited": "Administrator invited",
+  "platform.tenant_features_changed": "Features changed",
   "platform.tenant_suspended": "Suspended",
   "platform.tenant_reactivated": "Reactivated",
 };
@@ -93,6 +95,15 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
       </section>
 
       <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+        <h2 className="text-sm font-semibold">Features</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          What this customer can use. People, roles, organisation, notifications and the audit log
+          are always included. Switching something off hides it and keeps its data.
+        </p>
+        <FeaturesForm key={tenant.features.join()} tenantId={tenant.id} enabled={tenant.features} />
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
         <h2 className="text-sm font-semibold">
           {tenant.status === "SUSPENDED" ? "Reactivate" : "Suspend"}
         </h2>
@@ -113,6 +124,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
               <span className="text-zinc-500">{formatDateTime(h.at)}</span>
               <span className="font-medium">{ACTION_LABELS[h.action] ?? h.action}</span>
               <span className="text-zinc-500">by {h.actorEmail}</span>
+              {h.detail ? <span>— {h.detail}</span> : null}
               {h.reason ? <span>— “{h.reason}”</span> : null}
             </li>
           ))}
@@ -155,6 +167,7 @@ function Notices({ query }: { query: Record<string, string | string[] | undefine
       </Alert>
     );
   }
+  if (query.features === "saved") return <Alert tone="info">Features saved.</Alert>;
   if (resend === "sent") return <Alert tone="info">A new set-up link has been emailed.</Alert>;
   if (resend === "not-sent")
     return <Alert>A new link was created but the email could not be sent.</Alert>;

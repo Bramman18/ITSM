@@ -72,6 +72,7 @@ Modules are grouped by area. `platform` is the foundation every other module bui
 | `platform/auth`          | Passwords, sign-in, sessions, password links, the current user             | `service.ts`, `sessions.ts`, `current.ts`, `policy.ts` |
 | `platform/rbac`          | Permissions, system roles, the access registry                             | `catalogue.ts`, `access.ts`, `provision.ts`            |
 | `platform/tenants`       | Customer organisations (tenants) for platform administrators               | `service.ts`                                           |
+| `platform/features`      | Which features and options exist, and which a tenant has                   | `catalogue.ts`, `service.ts`                           |
 | `platform/users`         | People in an organisation: invitations, roles, suspension                  | `service.ts`, `access-email.ts`                        |
 | `platform/organisation`  | Organisation profile, departments, locations                               | `service.ts`, `reference.ts`                           |
 | `platform/audit`         | Writing and searching the audit trail                                      | `audit.ts`, `query.ts`                                 |
@@ -111,6 +112,6 @@ Run everything with `npm test`. CI runs the same on every push.
 1. **User story** in `docs/02-requirements/user-stories/`.
 2. **Database** (if needed): edit `prisma/schema.prisma`, run `npm run db:migrate -- --name <change>`. New tenant tables need a Row-Level Security policy in the migration (a test checks this).
 3. **Business rules** in `src/modules/<area>/<module>/service.ts`, with an integration test in `tests/integration/`.
-4. **Access**: add the page and actions to `src/modules/platform/rbac/access.ts`; regenerate the table in `docs/07-security/route-access.md`.
+4. **Access**: add the page and actions to `src/modules/platform/rbac/access.ts`; regenerate the table in `docs/07-security/route-access.md`. For a new module, also add its feature and options to `src/modules/platform/features/catalogue.ts` and map its permissions there, so it can be switched per customer ([ADR-0005](../decisions/0005-feature-switches-per-tenant.md)).
 5. **Screens** in `src/app/...`: `page.tsx` calls `requirePageAccess`, `actions.ts` calls `requireActionAccess` and validates input with Zod.
 6. **Documents**: change record in `docs/changes/`, CHANGELOG, progress tracker in the master plan.

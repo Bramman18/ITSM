@@ -9,8 +9,10 @@ import {
   createTenant,
   reactivateTenant,
   resendAdminSetupLink,
+  setTenantFeatures,
   suspendTenant,
 } from "@/modules/platform/tenants/service";
+import { switchName } from "@/modules/platform/features/catalogue";
 import { getRequestInfo } from "@/server/request-info";
 
 async function actor(action: Extract<ActionKey, `tenants.${string}`>) {
@@ -115,6 +117,32 @@ export async function changeTenantStatusAction(
     };
   }
   redirect(`/app/platform/tenants/${tenantId}`);
+}
+
+// ─── Features (US-122, US-123) ────────────────────────────────
+
+export interface FeaturesState {
+  error?: string;
+}
+
+export async function setFeaturesAction(
+  _prev: FeaturesState,
+  formData: FormData,
+): Promise<FeaturesState> {
+  const who = await actor("tenants.setFeatures");
+  const tenantId = z.uuid().safeParse(formData.get("tenantId"));
+  if (!tenantId.success) return { error: "Invalid request." };
+  const keys = formData.getAll("feature").map(String);
+  const result = await setTenantFeatures({ tenantId: tenantId.data, keys }, who);
+  if (!result.ok) {
+    return {
+      error:
+        result.error === "not_found"
+          ? "Tenant not found."
+          : `“${switchName(result.key)}” needs “${switchName(result.requires)}”. Switch that on too, or switch this off.`,
+    };
+  }
+  redirect(`/app/platform/tenants/${tenantId.data}?features=saved`);
 }
 
 // ─── Re-send set-up link ──────────────────────────────────────

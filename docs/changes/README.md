@@ -31,3 +31,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0014](CR-0014-in-app-notifications.md)        | In-app notifications                                                 | 2026-12-15 | US-116                                 | Done   |
 | [CR-0015](CR-0015-employee-records.md)            | Employee records                                                     | 2026-12-16 | US-201 to US-205                       | Done   |
 | [CR-0016](CR-0016-application-catalogue.md)       | Application catalogue and owners                                     | 2026-12-24 | US-206 to US-208                       | Done   |
+| [CR-0017](CR-0017-tenant-features.md)             | Features and options per customer                                    | 2026-12-24 | US-122, US-123                         | Done   |

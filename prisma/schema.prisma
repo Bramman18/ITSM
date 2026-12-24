@@ -40,6 +40,19 @@ model Tenant {
   notifications Notification[]
   employees     Employee[]
   applications  Application[]
+  features      TenantFeature[]
+}
+
+/// A feature or option switched on for a tenant (US-122). No row means it is off.
+/// Keys are defined in src/modules/platform/features/catalogue.ts.
+model TenantFeature {
+  tenantId  String   @db.Uuid
+  key       String
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, key])
 }
 
 enum OrganisationStatus {

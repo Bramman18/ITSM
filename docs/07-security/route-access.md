@@ -13,7 +13,7 @@ To change access: edit the registry, then regenerate this table (or edit it by h
 | sign-in    | Not signed in: sent to the sign-in page                                                 |
 | choose org | Signed in without an active organisation: sent home to choose one                       |
 
-"No organisation" is a signed-in user who has not chosen an organisation (or belongs to none). "Platform admin" is the super administrator outside any organisation; if they are also a member of an organisation, that membership's roles apply there.
+"No organisation" is a signed-in user who has not chosen an organisation (or belongs to none). "Platform admin" is the super administrator outside any organisation; if they are also a member of an organisation, that membership's roles apply there. Role columns describe an organisation that has every feature; pages and actions of a feature the organisation does not have answer 404 for every role (US-122).
 
 Why "not found" and not "forbidden": answering 404 does not reveal that a page or record exists (US-114). API routes added later will answer 401 when not signed in and 404 when not allowed, for the same reason.
 
@@ -72,5 +72,6 @@ Why "not found" and not "forbidden": answering 404 does not reveal that a page o
 | `organisation.deleteLocation`        | `organisation:manage`         | sign-in   | choose org      | choose org     | ✓                          | 404              | 404               | 404              | 404     | 404     | 404      |
 | `tenants.create`                     | Platform administrator        | sign-in   | 404             | ✓              | 404                        | 404              | 404               | 404              | 404     | 404     | 404      |
 | `tenants.changeStatus`               | Platform administrator        | sign-in   | 404             | ✓              | 404                        | 404              | 404               | 404              | 404     | 404     | 404      |
+| `tenants.setFeatures`                | Platform administrator        | sign-in   | 404             | ✓              | 404                        | 404              | 404               | 404              | 404     | 404     | 404      |
 | `tenants.resendSetupLink`            | Platform administrator        | sign-in   | 404             | ✓              | 404                        | 404              | 404               | 404              | 404     | 404     | 404      |
 | `/api/health`                        | Anyone                        | ✓         | ✓               | ✓              | ✓                          | ✓                | ✓                 | ✓                | ✓       | ✓       | ✓        |

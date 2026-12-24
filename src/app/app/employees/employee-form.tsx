@@ -39,7 +39,8 @@ export function EmployeeForm({
   notice?: string;
   departments: Option[];
   locations: Option[];
-  managers: Option[];
+  /** null when the organisation does not have managers and reporting lines. */
+  managers: Option[] | null;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveEmployeeAction, {});
   const v = state.values ?? employee;
@@ -129,15 +130,17 @@ export function EmployeeForm({
           defaultValue={v?.locationId}
           error={err.locationId}
         />
-        <SelectField
-          label="Manager"
-          name="managerId"
-          options={managers}
-          emptyLabel="— None —"
-          defaultValue={v?.managerId}
-          error={err.managerId}
-          hint="Only people who have not left can be chosen."
-        />
+        {managers ? (
+          <SelectField
+            label="Manager"
+            name="managerId"
+            options={managers}
+            emptyLabel="— None —"
+            defaultValue={v?.managerId}
+            error={err.managerId}
+            hint="Only people who have not left can be chosen."
+          />
+        ) : null}
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-2">

@@ -14,6 +14,7 @@ import { hash } from "@node-rs/argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { SYSTEM_ROLES } from "../src/modules/platform/rbac/catalogue";
+import { ALL_SWITCHES } from "../src/modules/platform/features/catalogue";
 import {
   provisionSystemRoles,
   syncPermissionCatalogue,
@@ -136,6 +137,13 @@ async function main() {
   }
 
   await provisionSystemRoles(db, tenant.id);
+
+  // A new demo tenant starts with every feature; later choices are left alone.
+  if ((await db.tenantFeature.count({ where: { tenantId: tenant.id } })) === 0) {
+    await db.tenantFeature.createMany({
+      data: ALL_SWITCHES.map((key) => ({ tenantId: tenant.id, key })),
+    });
+  }
 
   // Local-only demo login so developers can sign in straight after seeding.
   // Never used outside development: the seed refuses to run in production.

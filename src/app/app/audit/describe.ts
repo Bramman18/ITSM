@@ -17,6 +17,7 @@ const ACTION_LABELS: Record<string, string> = {
   "platform.admin_bootstrapped": "Platform administrator set up",
   "platform.tenant_created": "Tenant created",
   "platform.tenant_admin_invited": "Tenant administrator invited",
+  "platform.tenant_features_changed": "Features changed",
   "platform.tenant_suspended": "Tenant suspended",
   "platform.tenant_reactivated": "Tenant reactivated",
   "user.invited": "Person invited",

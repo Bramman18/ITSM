@@ -4,6 +4,11 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0017 — Features and options per customer (2026-12-24)
+
+- Added: the platform administrator chooses which features each tenant has, and which options inside them (US-122, US-123). Switched-off parts are hidden and blocked for every role; their data is kept.
+- Added: table `TenantFeature` with Row-Level Security that refuses tenant writes (migration `tenant_features`). Existing and new tenants have everything until something is switched off.
+
 ### CR-0016 — Application catalogue and owners (2026-12-24)
 
 - Added: Applications area with search, filters, add and edit, and change history (US-206, US-207).

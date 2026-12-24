@@ -2,7 +2,8 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { withTenant } from "@/server/db";
 import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
-import { entityHistory } from "@/modules/platform/audit/query";
+import { entityHistory, withoutFields } from "@/modules/platform/audit/query";
+import { tenantSwitches } from "@/modules/platform/features/service";
 
 /**
  * Employee records (US-201 to US-205).
@@ -11,6 +12,8 @@ import { entityHistory } from "@/modules/platform/audit/query";
  * Callers must have checked `employee:read` / `employee:manage`. Every change runs in
  * a transaction that locks the tenant row, so two administrators cannot create a
  * reporting loop or exit a manager while someone adds a report to them.
+ * With the option `employees.reporting_lines` off (US-123), managers are neither shown
+ * nor changed, and their rules do not apply; stored managers are kept.
  * The database backs the main rules up with CHECK constraints (migration `employees`).
  */
 
@@ -231,6 +234,8 @@ export async function createEmployee(
         select: { id: true },
       });
       if (!org) throw new Refused("no_organisation");
+      const features = await tenantSwitches(tx, tenantId);
+      if (!features.has("employees.reporting_lines")) v.managerId = null;
       await checkReferences(tx, tenantId, v, null, null);
       await checkUnique(tx, tenantId, v, null);
       const created = await tx.employee.create({
@@ -268,21 +273,30 @@ export async function updateEmployee(
       const row = await tx.employee.findFirst({ where: { tenantId, id } });
       if (!row) throw new Refused("not_found");
       const before = asInput(row);
+      const features = await tenantSwitches(tx, tenantId);
+      const reportingLines = features.has("employees.reporting_lines");
+      if (!reportingLines) v.managerId = before.managerId;
       const changes = diff(before, v);
       if (!changes) return { ok: true, changed: false } as const;
 
-      await checkReferences(tx, tenantId, v, id, before);
+      // An unseen, unchanged manager is not checked: nobody could correct it.
+      const checked = reportingLines ? v : { ...v, managerId: null };
+      await checkReferences(tx, tenantId, checked, id, before);
       await checkUnique(tx, tenantId, v, id);
       if (v.status === "EXITED" && before.status !== "EXITED") {
         // Reports must move to another manager first (US-203 criterion 2).
-        const reports = await tx.employee.count({
-          where: { tenantId, managerId: id, status: { not: "EXITED" } },
-        });
+        const reports = reportingLines
+          ? await tx.employee.count({
+              where: { tenantId, managerId: id, status: { not: "EXITED" } },
+            })
+          : 0;
         if (reports > 0) throw new Refused("has_reports", reports);
         // So must the applications they are responsible for (US-208 criterion 3).
-        const owned = await tx.application.count({
-          where: { tenantId, status: "ACTIVE", OR: [{ ownerId: id }, { backupOwnerId: id }] },
-        });
+        const owned = features.has("applications.owners")
+          ? await tx.application.count({
+              where: { tenantId, status: "ACTIVE", OR: [{ ownerId: id }, { backupOwnerId: id }] },
+            })
+          : 0;
         if (owned > 0) throw new Refused("owns_applications", owned);
       }
 
@@ -338,7 +352,7 @@ export async function listEmployees(tenantId: string, filters: EmployeeFilters =
   };
   const page = Math.max(1, Math.min(filters.page ?? 1, 1000));
 
-  const [total, rows] = await withTenant(tenantId, (tx) =>
+  const [total, rows, features] = await withTenant(tenantId, (tx) =>
     Promise.all([
       tx.employee.count({ where }),
       tx.employee.findMany({
@@ -348,6 +362,7 @@ export async function listEmployees(tenantId: string, filters: EmployeeFilters =
         skip: (page - 1) * EMPLOYEE_PAGE_SIZE,
         take: EMPLOYEE_PAGE_SIZE,
       }),
+      tenantSwitches(tx, tenantId),
     ]),
   );
   return {
@@ -361,14 +376,18 @@ export async function listEmployees(tenantId: string, filters: EmployeeFilters =
       jobTitle: e.jobTitle,
       status: e.status,
       department: e.department?.name ?? null,
-      manager: e.manager ? { id: e.manager.id, name: fullName(e.manager) } : null,
+      manager:
+        e.manager && features.has("employees.reporting_lines")
+          ? { id: e.manager.id, name: fullName(e.manager) }
+          : null,
     })),
   };
 }
 
 export async function getEmployee(tenantId: string, id: string) {
-  const e = await withTenant(tenantId, (tx) =>
-    tx.employee.findFirst({
+  const { e, features } = await withTenant(tenantId, async (tx) => ({
+    features: await tenantSwitches(tx, tenantId),
+    e: await tx.employee.findFirst({
       where: { tenantId, id },
       include: {
         department: { select: { id: true, name: true } },
@@ -381,8 +400,15 @@ export async function getEmployee(tenantId: string, id: string) {
         },
       },
     }),
-  );
+  }));
   if (!e) return null;
+  const reportingLines = features.has("employees.reporting_lines");
+  const history = await entityHistory(tenantId, "Employee", e.id);
+  if (!reportingLines) {
+    e.managerId = null;
+    e.manager = null;
+    e.reports = [];
+  }
   return {
     id: e.id,
     ...asInput(e),
@@ -391,7 +417,7 @@ export async function getEmployee(tenantId: string, id: string) {
     location: e.location,
     manager: e.manager ? { id: e.manager.id, name: fullName(e.manager) } : null,
     reports: e.reports.map((r) => ({ id: r.id, name: fullName(r) })),
-    history: await entityHistory(tenantId, "Employee", e.id),
+    history: reportingLines ? history : withoutFields(history, ["managerId"]),
   };
 }
 

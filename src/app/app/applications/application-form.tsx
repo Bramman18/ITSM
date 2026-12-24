@@ -22,8 +22,8 @@ export function ApplicationForm({
   application?: ApplicationInput;
   /** Shown above the form until a submit fails, e.g. "Application added." */
   notice?: string;
-  /** Who can be chosen as owner or backup owner. */
-  employees: Option[];
+  /** Who can be chosen as owner; null when the organisation does not have owners. */
+  employees: Option[] | null;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveApplicationAction, {});
   const v: Partial<Record<keyof ApplicationInput, string | null>> | undefined =
@@ -91,25 +91,32 @@ export function ApplicationForm({
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-3 text-sm font-semibold">Responsibility</legend>
-        <SelectField
-          label="Owner"
-          name="ownerId"
-          options={employees}
-          emptyLabel="— None —"
-          defaultValue={v?.ownerId}
-          error={err.ownerId}
-          hint="The employee who answers for who may use it."
-        />
-        <SelectField
-          label="Backup owner"
-          name="backupOwnerId"
-          options={employees}
-          emptyLabel="— None —"
-          defaultValue={v?.backupOwnerId}
-          error={err.backupOwnerId}
-          hint="Stands in when the owner is away."
-        />
+        <legend className="mb-3 text-sm font-semibold">
+          {employees ? "Responsibility" : "Status"}
+        </legend>
+        {employees ? (
+          <>
+            {" "}
+            <SelectField
+              label="Owner"
+              name="ownerId"
+              options={employees}
+              emptyLabel="— None —"
+              defaultValue={v?.ownerId}
+              error={err.ownerId}
+              hint="The employee who answers for who may use it."
+            />
+            <SelectField
+              label="Backup owner"
+              name="backupOwnerId"
+              options={employees}
+              emptyLabel="— None —"
+              defaultValue={v?.backupOwnerId}
+              error={err.backupOwnerId}
+              hint="Stands in when the owner is away."
+            />
+          </>
+        ) : null}
         <SelectField
           label="Criticality"
           name="criticality"
