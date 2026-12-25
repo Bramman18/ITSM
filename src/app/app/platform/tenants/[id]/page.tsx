@@ -46,7 +46,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
     <PageShell title={tenant.name} back={{ href: "/app/platform/tenants", label: "Tenants" }}>
       <Notices query={query} />
 
-      <section className="grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
+      <section className="bg-surface grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
         <Item label="Status">
           <StatusBadge status={tenant.status} />
         </Item>
@@ -62,7 +62,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
 
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">Administrators</h2>
-        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="bg-surface divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
           {tenant.admins.map((a) => (
             <li
               key={a.userId}
@@ -81,7 +81,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
                   <input type="hidden" name="userId" value={a.userId} />
                   <button
                     type="submit"
-                    className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs hover:border-blue-600 dark:border-zinc-700"
+                    className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-3 py-1.5 text-xs dark:border-zinc-700"
                   >
                     Re-send set-up link
                   </button>
@@ -94,7 +94,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
         </ul>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
         <h2 className="text-sm font-semibold">Features</h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           What this customer can use. People, roles, organisation, notifications and the audit log
@@ -103,7 +103,7 @@ async function TenantDetail({ params, searchParams }: PageProps<"/app/platform/t
         <FeaturesForm key={tenant.features.join()} tenantId={tenant.id} enabled={tenant.features} />
       </section>
 
-      <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
         <h2 className="text-sm font-semibold">
           {tenant.status === "SUSPENDED" ? "Reactivate" : "Suspend"}
         </h2>

@@ -65,7 +65,7 @@ async function Licence({ params, searchParams }: PageProps<"/app/assets/licences
   const holders = new Set(people?.map((p) => p.employee.id));
   const person = (e: { id: string; name: string }) =>
     linkPeople ? (
-      <Link href={`/app/employees/${e.id}`} className="text-blue-600 hover:underline">
+      <Link href={`/app/employees/${e.id}`} className="text-link hover:underline">
         {e.name}
       </Link>
     ) : (
@@ -87,7 +87,7 @@ async function Licence({ params, searchParams }: PageProps<"/app/assets/licences
       {licence.ended ? <Alert>This licence ended on {v.endDate}.</Alert> : null}
 
       {people ? (
-        <section className="flex flex-col gap-5 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-5 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
           <div className="flex flex-col gap-1">
             <h2 className="font-semibold">Who uses it</h2>
             <p>{seatsText(v.seats, people.length)}.</p>

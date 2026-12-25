@@ -75,11 +75,6 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
       title="Employees"
       actions={
         <div className="flex flex-wrap justify-end gap-3">
-          {hasFeature(user, "employees.checklists") ? (
-            <Link href="/app/employees/checklists" className={secondaryLinkClass}>
-              Checklists
-            </Link>
-          ) : null}
           {canManage && hasFeature(user, "employees.import") ? (
             <Link href="/app/employees/import" className={secondaryLinkClass}>
               Import
@@ -107,7 +102,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
       {matching > 0 ? (
         <form
           action={linkMatchingAction}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800"
+          className="bg-surface flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800"
         >
           <span>
             {matching === 1
@@ -116,7 +111,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
           </span>
           <button
             type="submit"
-            className="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:border-blue-600 dark:border-zinc-700"
+            className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-3 py-1.5 font-medium dark:border-zinc-700"
           >
             Link accounts
           </button>
@@ -134,7 +129,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
             name="q"
             defaultValue={f.q}
             placeholder="Name, employee ID, email or job title"
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
+            className="bg-surface rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -142,7 +137,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
           <select
             name="status"
             defaultValue={f.status ?? ""}
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
+            className="bg-surface rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700"
           >
             <option value="">Current (not left)</option>
             {EMPLOYEE_STATUSES.map((s) => (
@@ -158,7 +153,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
           <select
             name="department"
             defaultValue={f.department ?? ""}
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
+            className="bg-surface rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700"
           >
             <option value="">All departments</option>
             {departments.map((d) => (
@@ -170,12 +165,12 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
         </label>
         <button
           type="submit"
-          className="rounded-md border border-zinc-300 px-4 py-2 font-medium hover:border-blue-600 dark:border-zinc-700"
+          className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
         >
           Find
         </button>
         {filtered ? (
-          <Link href="/app/employees" className="py-2 text-blue-600 hover:underline">
+          <Link href="/app/employees" className="text-link py-2 hover:underline">
             Clear
           </Link>
         ) : null}
@@ -195,7 +190,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
               : "No employees have been recorded yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -213,7 +208,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
                   <td className="px-4 py-3">
                     <Link
                       href={`/app/employees/${e.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {e.name}
                     </Link>
@@ -226,7 +221,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
                       {e.manager ? (
                         <Link
                           href={`/app/employees/${e.manager.id}`}
-                          className="text-blue-600 hover:underline"
+                          className="text-link hover:underline"
                         >
                           {e.manager.name}
                         </Link>
@@ -248,7 +243,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
       {result.pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
           {result.page > 1 ? (
-            <Link href={pageHref(result.page - 1)} className="text-blue-600 hover:underline">
+            <Link href={pageHref(result.page - 1)} className="text-link hover:underline">
               ← Previous
             </Link>
           ) : null}
@@ -256,7 +251,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
             Page {result.page} of {result.pages}
           </span>
           {result.page < result.pages ? (
-            <Link href={pageHref(result.page + 1)} className="text-blue-600 hover:underline">
+            <Link href={pageHref(result.page + 1)} className="text-link hover:underline">
               Next →
             </Link>
           ) : null}

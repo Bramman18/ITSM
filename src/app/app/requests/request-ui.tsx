@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { Badge, type Tone } from "@/components/badge";
 import { formatDateTime } from "@/components/page-shell";
-import { TabLinks } from "@/components/tab-links";
 import type { RequestRow } from "@/modules/access-requests/queries";
 import type { ApprovalKind, Provisioning, RequestStatus } from "@/modules/access-requests/rules";
-import { hasFeature, hasPermissions, type CurrentUser } from "@/modules/platform/auth/current";
 
 /** Pieces shared by the access request pages: labels, badges, tabs and the table. */
 
@@ -58,32 +56,6 @@ export function AccessBadge({
   return <Badge tone={tone}>{label}</Badge>;
 }
 
-/** The areas of access requests this person can use. */
-export function RequestTabs({ user, active }: { user: CurrentUser; active: string }) {
-  const tabs = [
-    { href: "/app/requests", label: "My requests", show: true },
-    {
-      href: "/app/requests/approvals",
-      label: "To approve",
-      show: hasPermissions(user, "access_request:approve"),
-    },
-    {
-      href: "/app/requests/reviews",
-      label: "Access reviews",
-      show:
-        hasPermissions(user, "access_request:approve") &&
-        hasFeature(user, "access_requests.reviews"),
-    },
-    {
-      href: "/app/requests/access",
-      label: "Give and remove access",
-      show: hasPermissions(user, "access_request:provision"),
-    },
-  ].filter((t) => t.show);
-  if (tabs.length < 2) return null;
-  return <TabLinks label="Access requests" tabs={tabs} active={active} />;
-}
-
 export function RequestTable({
   requests,
   empty,
@@ -100,7 +72,7 @@ export function RequestTable({
       </p>
     );
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
       <table className="w-full text-left text-sm">
         <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
           <tr>
@@ -117,7 +89,7 @@ export function RequestTable({
               <td className="px-4 py-3">
                 <Link
                   href={`/app/requests/${r.id}`}
-                  className="font-medium text-blue-600 hover:underline"
+                  className="text-link font-medium hover:underline"
                 >
                   {r.application.name}
                 </Link>

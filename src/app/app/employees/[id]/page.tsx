@@ -155,7 +155,7 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
               {employee.manager ? (
                 <Link
                   href={`/app/employees/${employee.manager.id}`}
-                  className="text-blue-600 hover:underline"
+                  className="text-link hover:underline"
                 >
                   {employee.manager.name}
                 </Link>
@@ -168,7 +168,7 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
       )}
 
       {accounts ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
           <h2 className="font-semibold">Sign-in account</h2>
           {employee.status === "EXITED" && accounts.linked?.canSignIn ? (
             <Alert>
@@ -193,13 +193,13 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
       ) : null}
 
       {checklists ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
           <h2 className="font-semibold">Checklists</h2>
           {[...checklists.open, ...checklists.ended].map((c) => (
             <div key={c.id} className="flex flex-wrap items-center gap-3">
               <Link
                 href={`/app/employees/checklists/${c.id}`}
-                className="font-medium text-blue-600 hover:underline"
+                className="text-link font-medium hover:underline"
               >
                 {KIND_LABELS[c.kind]}, {formatDay(c.date)}
               </Link>
@@ -229,7 +229,7 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
                 <li key={r.id}>
                   <Link
                     href={`/app/employees/${r.id}`}
-                    className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                    className="text-link hover:border-brand rounded-md border border-zinc-200 px-2 py-1 dark:border-zinc-800"
                   >
                     {r.name}
                   </Link>
@@ -254,7 +254,7 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
                 <li key={a.id}>
                   <Link
                     href={`/app/assets/${a.id}`}
-                    className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                    className="text-link hover:border-brand rounded-md border border-zinc-200 px-2 py-1 dark:border-zinc-800"
                   >
                     {a.name} ({a.tag})
                   </Link>
@@ -279,7 +279,7 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
                 <li key={a.id}>
                   <Link
                     href={`/app/assets/licences/${a.id}`}
-                    className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                    className="text-link hover:border-brand rounded-md border border-zinc-200 px-2 py-1 dark:border-zinc-800"
                   >
                     {a.name}
                   </Link>
@@ -301,7 +301,7 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
                 <li key={a.id}>
                   <Link
                     href={`/app/applications/${a.id}`}
-                    className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                    className="text-link hover:border-brand rounded-md border border-zinc-200 px-2 py-1 dark:border-zinc-800"
                   >
                     {a.name}
                     {a.backup ? " (backup)" : ""}

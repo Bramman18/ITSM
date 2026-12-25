@@ -60,7 +60,7 @@ async function Checklist({ params, searchParams }: PageProps<"/app/employees/che
       ) : null}
       <DetailGrid>
         <Detail label="Employee">
-          <Link href={`/app/employees/${c.employee.id}`} className="text-blue-600 hover:underline">
+          <Link href={`/app/employees/${c.employee.id}`} className="text-link hover:underline">
             {c.employee.name}
           </Link>
         </Detail>
@@ -99,7 +99,7 @@ async function Checklist({ params, searchParams }: PageProps<"/app/employees/che
 
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">Tasks</h2>
-        <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="bg-surface divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
           {c.items.map((t) => (
             <li key={t.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
               <div className="flex min-w-48 flex-1 flex-col gap-1">
@@ -134,7 +134,7 @@ async function Checklist({ params, searchParams }: PageProps<"/app/employees/che
       </section>
 
       {c.administrator && !c.own && c.status === "OPEN" ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
           <h2 className="text-sm font-semibold">Cancel the checklist</h2>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             For example when somebody does not join or leave after all. Tasks already done stay

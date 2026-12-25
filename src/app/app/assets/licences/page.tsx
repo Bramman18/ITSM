@@ -32,8 +32,7 @@ const Query = z.object({
   view: z.enum(LICENCE_VIEWS).optional().catch(undefined),
 });
 
-const control =
-  "rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950";
+const control = "rounded-md border border-zinc-300 bg-surface px-3 py-2 dark:border-zinc-700";
 
 export default function LicencesPage(props: PageProps<"/app/assets/licences">) {
   return (
@@ -55,7 +54,6 @@ async function Licences({ searchParams }: PageProps<"/app/assets/licences">) {
   return (
     <PageShell
       title="Software licences"
-      back={{ href: "/app/assets", label: "Assets" }}
       actions={
         canManage ? (
           <Link href="/app/assets/licences/new" className={primaryLinkClass}>
@@ -92,12 +90,12 @@ async function Licences({ searchParams }: PageProps<"/app/assets/licences">) {
         </label>
         <button
           type="submit"
-          className="rounded-md border border-zinc-300 px-4 py-2 font-medium hover:border-blue-600 dark:border-zinc-700"
+          className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
         >
           Find
         </button>
         {filtered ? (
-          <Link href="/app/assets/licences" className="py-2 text-blue-600 hover:underline">
+          <Link href="/app/assets/licences" className="text-link py-2 hover:underline">
             Clear
           </Link>
         ) : null}
@@ -112,7 +110,7 @@ async function Licences({ searchParams }: PageProps<"/app/assets/licences">) {
               : "No licences have been recorded yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -128,7 +126,7 @@ async function Licences({ searchParams }: PageProps<"/app/assets/licences">) {
                   <td className="px-4 py-3">
                     <Link
                       href={`/app/assets/licences/${l.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {l.application.name}: {l.name}
                     </Link>

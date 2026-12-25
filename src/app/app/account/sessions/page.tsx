@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui";
 import { PageShell, formatDateTime } from "@/components/page-shell";
+import { Detail, DetailGrid } from "@/components/record-view";
 import { requirePageAccess } from "@/modules/platform/auth/current";
 import { AUTH_POLICY } from "@/modules/platform/auth/policy";
 import { listMySessions } from "@/modules/platform/auth/sessions";
 import { endOtherSessionsAction, endSessionAction } from "./actions";
 
-export const metadata: Metadata = { title: "My sessions" };
+export const metadata: Metadata = { title: "My account" };
 
 export default function SessionsPage(props: PageProps<"/app/account/sessions">) {
   return (
@@ -30,10 +31,18 @@ async function Sessions({ searchParams }: PageProps<"/app/account/sessions">) {
   const others = sessions.filter((s) => !s.current).length;
 
   return (
-    <PageShell
-      title="My sessions"
-      actions={
-        others > 0 ? (
+    <PageShell title="My account">
+      <DetailGrid>
+        <Detail label="Name">{user.displayName}</Detail>
+        <Detail label="Email">{user.email}</Detail>
+        <Detail label="Organisation">{user.tenant?.name}</Detail>
+        <Detail label="Roles">
+          {[...(user.isPlatformAdmin ? ["Nexora owner"] : []), ...user.roles].join(", ")}
+        </Detail>
+      </DetailGrid>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Where you are signed in</h2>
+        {others > 0 ? (
           <form action={endOtherSessionsAction}>
             <button
               type="submit"
@@ -42,16 +51,15 @@ async function Sessions({ searchParams }: PageProps<"/app/account/sessions">) {
               Sign out all other sessions
             </button>
           </form>
-        ) : null
-      }
-    >
+        ) : null}
+      </div>
       <Notice ended={query.ended} />
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Where you are signed in to Nexora as {user.email}. If you do not recognise a session, end it
-        and change your password. Sessions end by themselves after {AUTH_POLICY.sessionIdleMinutes}{" "}
-        minutes without activity or {AUTH_POLICY.sessionAbsoluteHours} hours after sign-in.
+        If you do not recognise a session, end it and change your password. Sessions end by
+        themselves after {AUTH_POLICY.sessionIdleMinutes} minutes without activity or{" "}
+        {AUTH_POLICY.sessionAbsoluteHours} hours after sign-in.
       </p>
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
         <table className="w-full text-left text-sm">
           <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
             <tr>
@@ -69,7 +77,7 @@ async function Sessions({ searchParams }: PageProps<"/app/account/sessions">) {
                 <td className="px-4 py-3">
                   <span className="font-medium">{s.device}</span>
                   {s.current ? (
-                    <span className="ml-2 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-blue-800 ring-1 ring-blue-200 dark:bg-blue-950 dark:text-blue-200 dark:ring-blue-900">
+                    <span className="bg-brand-soft text-brand-ink ring-brand-line ml-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1">
                       This device
                     </span>
                   ) : null}

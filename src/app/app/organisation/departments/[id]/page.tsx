@@ -88,7 +88,7 @@ async function Department({
               <li key={c.id}>
                 <Link
                   href={`/app/organisation/departments/${c.id}`}
-                  className="rounded-md border border-zinc-200 px-2 py-1 text-blue-600 hover:border-blue-600 dark:border-zinc-800"
+                  className="text-link hover:border-brand rounded-md border border-zinc-200 px-2 py-1 dark:border-zinc-800"
                 >
                   {c.name}
                 </Link>

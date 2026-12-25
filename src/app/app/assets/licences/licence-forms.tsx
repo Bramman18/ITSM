@@ -173,7 +173,7 @@ export function GiveForm({
 }
 
 const small =
-  "rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:border-blue-600 disabled:opacity-60 dark:border-zinc-700";
+  "rounded-md border border-zinc-300 bg-surface px-3 py-1.5 font-medium hover:border-brand disabled:opacity-60 dark:border-zinc-700";
 
 export function GiveToAllForm({ licenceId, count }: { licenceId: string; count: number }) {
   const [state, action, pending] = useActionState<LicenceFormState, FormData>(
@@ -212,7 +212,7 @@ export function TakeForm({
         type="submit"
         disabled={pending}
         aria-label={`Take the licence back from ${name}`}
-        className="text-blue-600 hover:underline disabled:opacity-60"
+        className="text-link hover:underline disabled:opacity-60"
       >
         {pending ? "Saving…" : "Take back"}
       </button>

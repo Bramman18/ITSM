@@ -3,7 +3,7 @@ import { useId, type ReactNode } from "react";
 /** Labelled inputs with an error or hint line, for forms in the signed-in area. */
 
 const control =
-  "rounded-md border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 aria-invalid:border-red-500 disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-950";
+  "rounded-md border border-zinc-300 bg-surface px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-red-500 disabled:opacity-70 dark:border-zinc-700";
 
 function Wrapper({
   id,

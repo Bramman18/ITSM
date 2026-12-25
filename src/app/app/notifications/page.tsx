@@ -35,7 +35,7 @@ async function Notifications() {
           <form action={markAllReadAction}>
             <button
               type="submit"
-              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:border-blue-600 dark:border-zinc-700"
+              className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
             >
               Mark all as read
             </button>
@@ -54,18 +54,18 @@ async function Notifications() {
           No notifications yet. You will be told here when something changes for you.
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="bg-surface flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
           {items.map((n) => (
             <li key={n.id}>
               <form action={openNotificationAction}>
                 <input type="hidden" name="notificationId" value={n.id} />
                 <button
                   type="submit"
-                  className={`flex w-full gap-3 px-4 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900 ${n.read ? "" : "bg-blue-50/60 dark:bg-blue-950/30"}`}
+                  className={`flex w-full gap-3 px-4 py-3 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900 ${n.read ? "" : "bg-brand-soft"}`}
                 >
                   <span
                     aria-hidden
-                    className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? "bg-transparent" : "bg-blue-600"}`}
+                    className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? "bg-surface" : "bg-brand"}`}
                   />
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className={n.read ? "" : "font-semibold"}>

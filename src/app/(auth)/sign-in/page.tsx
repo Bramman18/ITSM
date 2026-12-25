@@ -14,7 +14,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
           <PasswordSetNotice searchParams={searchParams} />
         </Suspense>
         <SignInForm />
-        <Link className="text-center text-sm text-blue-600 hover:underline" href="/forgot-password">
+        <Link className="text-link text-center text-sm hover:underline" href="/forgot-password">
           Forgot password?
         </Link>
       </div>

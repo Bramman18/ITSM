@@ -4,7 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { requestsToDecide } from "@/modules/access-requests/queries";
 import { requirePageAccess } from "@/modules/platform/auth/current";
-import { RequestTable, RequestTabs } from "../request-ui";
+import { RequestTable } from "../request-ui";
 
 export const metadata: Metadata = { title: "Requests to approve" };
 
@@ -21,8 +21,7 @@ async function Approvals() {
   const requests = await requestsToDecide(user.tenant.id, user.userId);
   const others = requests.filter((r) => !r.forMe);
   return (
-    <PageShell title="Access requests">
-      <RequestTabs user={user} active="/app/requests/approvals" />
+    <PageShell title="Requests to approve">
       <RequestTable
         requests={requests.filter((r) => r.forMe)}
         empty="Nothing is waiting for your decision."

@@ -5,7 +5,7 @@ import { PageShell, primaryLinkClass } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { myRequests } from "@/modules/access-requests/queries";
 import { requirePageAccess } from "@/modules/platform/auth/current";
-import { RequestTable, RequestTabs } from "./request-ui";
+import { RequestTable } from "./request-ui";
 
 export const metadata: Metadata = { title: "My requests" };
 
@@ -22,14 +22,13 @@ async function MyRequests() {
   const requests = await myRequests(user.tenant.id, user.userId);
   return (
     <PageShell
-      title="Access requests"
+      title="My requests"
       actions={
         <Link href="/app/requests/new" className={primaryLinkClass}>
           Request access
         </Link>
       }
     >
-      <RequestTabs user={user} active="/app/requests" />
       <RequestTable
         requests={requests}
         showEmployee={false}

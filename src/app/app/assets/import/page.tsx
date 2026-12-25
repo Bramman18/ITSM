@@ -9,7 +9,7 @@ import { CATEGORY_LABELS, STATUS_LABELS } from "@/modules/assets/rules";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { importAssetsAction } from "./actions";
 
-export const metadata: Metadata = { title: "Import assets" };
+export const metadata: Metadata = { title: "Import equipment" };
 
 export default function ImportAssetsPage() {
   return (
@@ -23,7 +23,7 @@ async function ImportAssets() {
   const user = await requirePageAccess("/app/assets/import");
   if (!hasFeature(user, "assets.import")) notFound();
   return (
-    <PageShell title="Import assets" back={{ href: "/app/assets", label: "Assets" }}>
+    <PageShell title="Import equipment" back={{ href: "/app/assets", label: "Equipment" }}>
       <div className="flex flex-col gap-2 text-sm text-zinc-600 dark:text-zinc-400">
         <p>
           Add the equipment you already have. The file is checked first, and either every row is

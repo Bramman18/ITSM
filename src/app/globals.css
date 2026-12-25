@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
+/*
+ * The look of Nexora (CR-0025): change the colours here and nowhere else.
+ * `design.test.ts` checks that text stays readable in both light and dark mode.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --page: #f3f7f6;
+  --surface: #ffffff;
+  --ink: #1d2826;
+  --muted: #5a6a67;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --link: #0b6e6a;
+  --brand: #0b6e6a;
+  --brand-strong: #095955;
+  --on-brand: #ffffff;
+  --brand-soft: #e2f1ef;
+  --brand-line: #a9d3cf;
+  --brand-ink: #0a4a47;
+
+  --menu: #123f42;
+  --menu-text: #d5e4e3;
+  --menu-selected: #1f5659;
+  --menu-selected-text: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #0e1716;
+    --surface: #14211f;
+    --ink: #e8efee;
+    --muted: #93a5a2;
+
+    --link: #62c9c2;
+    --brand: #0f7a75;
+    --brand-strong: #0b6662;
+    --on-brand: #ffffff;
+    --brand-soft: #12302f;
+    --brand-line: #1f5659;
+    --brand-ink: #b5e5e1;
+
+    --menu: #0b2a2c;
+    --menu-text: #c6d9d7;
+    --menu-selected: #1b4a4d;
+    --menu-selected-text: #ffffff;
   }
 }
 
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-link: var(--link);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-on-brand: var(--on-brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-brand-ink: var(--brand-ink);
+  --color-menu: var(--menu);
+  --color-menu-text: var(--menu-text);
+  --color-menu-selected: var(--menu-selected);
+  --color-menu-selected-text: var(--menu-selected-text);
+
+  /* Greys with a little of the brand colour, so everything belongs together. */
+  --color-zinc-50: #f0f5f4;
+  --color-zinc-100: #e6edec;
+  --color-zinc-200: #d8e3e1;
+  --color-zinc-300: #b7c7c4;
+  --color-zinc-400: #9aaaa7;
+  --color-zinc-500: var(--muted);
+  --color-zinc-600: #4a5856;
+  --color-zinc-700: #374442;
+  --color-zinc-800: #263634;
+  --color-zinc-900: #1a2927;
+  --color-zinc-950: #111c1a;
+
+  --font-sans: var(--font-bricolage);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
 }

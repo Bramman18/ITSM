@@ -30,7 +30,7 @@ Follow-up: per-IP rate limiting (needs Redis) to slow password spraying across m
 - Sign-out revokes the session in the database, not just the cookie.
 - Setting a new password revokes all of the user's sessions.
 - A session's active tenant is ignored if the tenant is later suspended, or if the person's membership there is suspended or removed (CR-0011); they go back to choosing an organisation.
-- **My sessions** (`/app/account/sessions`, CR-0012): people see their open sessions (browser and system from the User-Agent, IP, sign-in, last activity, organisation) and end any other one, or all others. The current session is ended only by signing out. A session id that is not the person's own is treated as unknown.
+- **My account** (`/app/account/sessions`, CR-0012): people see their open sessions (browser and system from the User-Agent, IP, sign-in, last activity, organisation) and end any other one, or all others. The current session is ended only by signing out. A session id that is not the person's own is treated as unknown.
 - Organisation administrators (`user:manage`) can end a member's sessions **working in their organisation** from the member page; sessions in other organisations are neither counted nor touched.
 
 ## Set-up and reset links (`AuthToken`)

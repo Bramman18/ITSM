@@ -25,7 +25,7 @@ async function NewRequest({ searchParams }: PageProps<"/app/requests/new">) {
   ]);
   const wanted = applications.find((a) => a.id === query.application)?.id;
   return (
-    <PageShell title="Request access" back={{ href: "/app/requests", label: "Access requests" }}>
+    <PageShell title="Request access" back={{ href: "/app/requests", label: "My requests" }}>
       {!linked ? (
         <Alert tone="info">
           Your account is not linked to an employee record yet, so Nexora does not know who should

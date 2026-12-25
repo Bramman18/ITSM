@@ -21,7 +21,7 @@ export function ForgotPasswordForm() {
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           No email after a few minutes? Check your spam folder, or ask your administrator.
         </p>
-        <Link className="text-sm text-blue-600 hover:underline" href="/sign-in">
+        <Link className="text-link text-sm hover:underline" href="/sign-in">
           ← Back to sign in
         </Link>
       </div>
@@ -35,7 +35,7 @@ export function ForgotPasswordForm() {
       <Button type="submit" disabled={pending}>
         {pending ? "Sending…" : "Send reset link"}
       </Button>
-      <Link className="text-sm text-blue-600 hover:underline" href="/sign-in">
+      <Link className="text-link text-sm hover:underline" href="/sign-in">
         ← Back to sign in
       </Link>
     </form>

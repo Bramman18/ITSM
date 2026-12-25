@@ -16,7 +16,7 @@ import {
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { AssetStatusBadge, LeftBadge } from "./asset-ui";
 
-export const metadata: Metadata = { title: "Assets" };
+export const metadata: Metadata = { title: "Equipment" };
 
 /** Query-string filters; anything malformed is ignored rather than causing an error. */
 const Query = z.object({
@@ -31,7 +31,7 @@ const Query = z.object({
 });
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
-const control = "rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950";
+const control = "rounded-md border border-zinc-300 bg-surface px-3 py-2 dark:border-zinc-700";
 
 export default function AssetsPage(props: PageProps<"/app/assets">) {
   return (
@@ -73,14 +73,9 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
 
   return (
     <PageShell
-      title="Assets"
+      title="Equipment"
       actions={
         <div className="flex flex-wrap justify-end gap-3">
-          {hasFeature(user, "assets.licences") ? (
-            <Link href="/app/assets/licences" className={secondaryLinkClass}>
-              Software licences
-            </Link>
-          ) : null}
           {canManage && hasFeature(user, "assets.import") ? (
             <Link href="/app/assets/import" className={secondaryLinkClass}>
               Import
@@ -88,7 +83,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
           ) : null}
           {canManage ? (
             <Link href="/app/assets/new" className={primaryLinkClass}>
-              Add asset
+              Add equipment
             </Link>
           ) : null}
         </div>
@@ -154,12 +149,12 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
         ) : null}
         <button
           type="submit"
-          className="rounded-md border border-zinc-300 px-4 py-2 font-medium hover:border-blue-600 dark:border-zinc-700"
+          className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
         >
           Find
         </button>
         {filtered ? (
-          <Link href="/app/assets" className="py-2 text-blue-600 hover:underline">
+          <Link href="/app/assets" className="text-link py-2 hover:underline">
             Clear
           </Link>
         ) : null}
@@ -175,11 +170,11 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
           {filtered
             ? "No assets match these filters."
             : canManage
-              ? "No assets yet. Use “Add asset” for the first one, or “Import” for a whole list."
+              ? "No assets yet. Use “Add equipment” for the first one, or “Import” for a whole list."
               : "No assets have been recorded yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -196,7 +191,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
                   <td className="px-4 py-3 whitespace-nowrap">
                     <Link
                       href={`/app/assets/${a.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {a.tag}
                     </Link>
@@ -212,7 +207,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
                           {linkPeople ? (
                             <Link
                               href={`/app/employees/${a.holder.id}`}
-                              className="text-blue-600 hover:underline"
+                              className="text-link hover:underline"
                             >
                               {a.holder.name}
                             </Link>
@@ -240,7 +235,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
       {result.pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
           {result.page > 1 ? (
-            <Link href={pageHref(result.page - 1)} className="text-blue-600 hover:underline">
+            <Link href={pageHref(result.page - 1)} className="text-link hover:underline">
               ← Previous
             </Link>
           ) : null}
@@ -248,7 +243,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
             Page {result.page} of {result.pages}
           </span>
           {result.page < result.pages ? (
-            <Link href={pageHref(result.page + 1)} className="text-blue-600 hover:underline">
+            <Link href={pageHref(result.page + 1)} className="text-link hover:underline">
               Next →
             </Link>
           ) : null}

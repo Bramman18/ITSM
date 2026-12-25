@@ -11,7 +11,7 @@ import { KIND_LABELS, isOverdue } from "@/modules/checklists/rules";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { ChecklistBadge } from "./checklist-ui";
 
-export const metadata: Metadata = { title: "Checklists" };
+export const metadata: Metadata = { title: "Joining and leaving" };
 
 const Query = z.object({
   view: z.enum(["mine", "open", "ended"]).optional().catch(undefined),
@@ -47,7 +47,6 @@ async function Checklists({ searchParams }: PageProps<"/app/employees/checklists
   return (
     <PageShell
       title="Joining and leaving"
-      back={{ href: "/app/employees", label: "Employees" }}
       actions={
         canManage && hasFeature(user, "employees.own_checklists") ? (
           <Link href="/app/employees/checklists/tasks" className={secondaryLinkClass}>
@@ -74,7 +73,7 @@ async function Checklists({ searchParams }: PageProps<"/app/employees/checklists
           {canManage && view !== "ended" ? " Start a checklist on an employee's page." : ""}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               {list ? (
@@ -99,7 +98,7 @@ async function Checklists({ searchParams }: PageProps<"/app/employees/checklists
                       <td className={td}>
                         <Link
                           href={`/app/employees/checklists/${c.id}`}
-                          className="font-medium text-blue-600 hover:underline"
+                          className="text-link font-medium hover:underline"
                         >
                           {c.employee.name}
                         </Link>
@@ -124,7 +123,7 @@ async function Checklists({ searchParams }: PageProps<"/app/employees/checklists
                       <td className={td}>
                         <Link
                           href={`/app/employees/checklists/${t.checklistId}`}
-                          className="font-medium text-blue-600 hover:underline"
+                          className="text-link font-medium hover:underline"
                         >
                           {t.title}
                         </Link>
@@ -148,7 +147,7 @@ async function Checklists({ searchParams }: PageProps<"/app/employees/checklists
           {list.page > 1 ? (
             <Link
               href={`${href(view)}&page=${list.page - 1}`}
-              className="text-blue-600 hover:underline"
+              className="text-link hover:underline"
             >
               ← Previous
             </Link>
@@ -159,7 +158,7 @@ async function Checklists({ searchParams }: PageProps<"/app/employees/checklists
           {list.page < list.pages ? (
             <Link
               href={`${href(view)}&page=${list.page + 1}`}
-              className="text-blue-600 hover:underline"
+              className="text-link hover:underline"
             >
               Next →
             </Link>

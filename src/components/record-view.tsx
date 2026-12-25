@@ -76,7 +76,7 @@ export function HistoryList({
 
 export function DetailGrid({ children }: { children: ReactNode }) {
   return (
-    <section className="grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
+    <section className="bg-surface grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
       {children}
     </section>
   );

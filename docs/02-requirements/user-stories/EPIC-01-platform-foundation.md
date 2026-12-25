@@ -140,9 +140,9 @@ Acceptance criteria:
 
 Acceptance criteria:
 
-1. "My sessions" (from my name in the header) lists my open sessions: browser and operating system, IP address, sign-in time, last activity and the organisation each is working in. The one I am using is marked "This device". It works with or without an active organisation.
+1. "My account" (at the bottom of the menu) lists my open sessions: browser and operating system, IP address, sign-in time, last activity and the organisation each is working in. The one I am using is marked "This device". It works with or without an active organisation.
 2. I can end any one of my other sessions, or all of them at once; my current session stays signed in (to end it, I sign out). Ending takes effect on that device's next request. I cannot end anyone else's session this way.
-3. An administrator with `user:manage` can end all of a member's sessions that are working in their organisation, from the member page, which shows how many there are. Sessions the person has in other organisations are not shown or touched. Administrators cannot do this to themselves (they use "My sessions").
+3. An administrator with `user:manage` can end all of a member's sessions that are working in their organisation, from the member page, which shows how many there are. Sessions the person has in other organisations are not shown or touched. Administrators cannot do this to themselves (they use "My account").
 4. Every ending is audited (`auth.session_ended`, `auth.other_sessions_ended`, `user.sessions_ended`) with the number of sessions ended.
 
 ## US-111 Assign roles to users
@@ -255,12 +255,12 @@ Acceptance criteria:
 
 **As a** signed-in user, **I want** a consistent header with navigation, my organisation and a sign-out button on every page, **so that** I can move between areas without typing addresses.
 
-- Priority: MVP · Status: **Done** (CR-0005)
+- Priority: MVP · Status: **Done** (CR-0005; the header became a side menu in CR-0025, see US-124)
 
 Acceptance criteria:
 
 1. Every page under `/app` shows the Nexora name, the current organisation, my name and a sign-out button.
-2. Navigation shows only the areas I am allowed to use (People needs `user:read`; Tenants needs platform super administrator).
+2. Navigation shows only the areas I am allowed to use (Users and roles needs `user:read`; Tenants needs platform super administrator).
 3. The current area is highlighted.
 4. Pages I am not allowed to use return "not found", and the denial is audited.
 
@@ -322,3 +322,42 @@ Acceptance criteria:
 2. An option works only while its feature is on. An option that needs another feature (application owners need employee records) cannot be switched on without it, and the message says what is missing.
 3. When an option is off, its fields, columns and filters are hidden, its values are not sent to the browser on those pages, and forms cannot change them. Stored values are kept.
 4. Rules that belong to an option do not apply while it is off, so nobody is blocked by something they cannot see.
+
+## US-124 Find everything in one grouped menu
+
+**As a** signed-in user, **I want** one menu where pages that belong together are grouped, **so that** I know where my account, the tenants and every feature are.
+
+- Priority: MVP · Status: **Done** (CR-0025)
+
+Acceptance criteria:
+
+1. The menu at the left side of every page under `/app` has the groups My work, People, Applications, Equipment, Settings and, for the platform super administrator, Nexora owner. My account and Sign out are always at the bottom.
+2. A page is shown only when I may open it and my organisation has the feature or option. A group without pages is not shown.
+3. The page I am on is marked, also when I open a record below it. Only one item is marked.
+4. On small screens the menu opens with a button. It can be used with the keyboard, and a link skips the menu.
+5. A page has the same name in the menu, on the home page and in its title.
+
+## US-125 See what needs my attention
+
+**As a** signed-in user, **I want** the home page to show what waits for me, **so that** I do not have to look through every page.
+
+- Priority: MVP · Status: **Done** (CR-0025)
+
+Acceptance criteria:
+
+1. The home page counts: requests to approve, access to review, access to give and to remove, tasks for people who join or leave, equipment with people who left, and licences that end soon or are used more than bought.
+2. Each line opens the page that shows it. Urgent lines (such as overdue tasks and access to remove) come first.
+3. I see only what my role and my organisation's features allow. When nothing waits, the list is not shown.
+4. Below the list, a tile for each menu group leads to its pages.
+
+## US-126 Read Nexora comfortably
+
+**As a** user, **I want** one consistent look with readable colours, **so that** I can work in Nexora all day.
+
+- Priority: MVP · Status: **Done** (CR-0025)
+
+Acceptance criteria:
+
+1. Colours and the font are defined in one place and used on every page, including sign-in.
+2. Text has a contrast of at least 4.5 to 1 (WCAG AA) in light and dark mode; a test checks the main colour pairs.
+3. Light or dark follows the setting of the person's device.

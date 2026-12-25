@@ -22,8 +22,7 @@ export interface ImportState {
 }
 
 const SHOWN_PROBLEMS = 100;
-const control =
-  "rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950";
+const control = "rounded-md border border-zinc-300 bg-surface px-3 py-2 dark:border-zinc-700";
 
 /** Excel on Windows often saves CSV files in the older Windows encoding, not UTF-8. */
 async function readText(file: File): Promise<string> {
@@ -86,7 +85,7 @@ export function ImportForm({
       }}
       className="flex flex-col gap-5 text-sm"
     >
-      <section className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+      <section className="bg-surface flex flex-col gap-2 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
         <h2 className="font-semibold">Columns</h2>
         <p className="text-zinc-600 dark:text-zinc-400">
           The first row must hold the headings, in any order. Required:{" "}
@@ -107,7 +106,7 @@ export function ImportForm({
           <a
             href={`data:text/csv;charset=utf-8,${encodeURIComponent(`\uFEFF${toCsv(example)}`)}`}
             download={exampleName}
-            className="text-blue-600 hover:underline"
+            className="text-link hover:underline"
           >
             Download an example file
           </a>
@@ -194,7 +193,7 @@ export function ImportForm({
             </ul>
           ) : null}
           {report.problems.length > 0 ? (
-            <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+            <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
               <table className="w-full text-left">
                 <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
                   <tr>

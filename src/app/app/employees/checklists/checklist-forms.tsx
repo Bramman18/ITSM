@@ -25,9 +25,9 @@ import {
 } from "./actions";
 
 const control =
-  "rounded-md border border-zinc-300 bg-transparent px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-950";
+  "rounded-md border border-zinc-300 bg-surface px-2 py-1.5 text-sm dark:border-zinc-700";
 const quiet =
-  "rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:border-blue-600 disabled:opacity-60 dark:border-zinc-700";
+  "rounded-md border border-zinc-300 bg-surface px-3 py-1.5 text-sm hover:border-brand disabled:opacity-60 dark:border-zinc-700";
 
 /** Start a checklist for one employee. `kinds` are those they can have now. */
 export function StartForm({ employeeId, kinds }: { employeeId: string; kinds: ChecklistKind[] }) {
@@ -228,7 +228,7 @@ export function TemplateForm({
         {rows.map((r, i) => (
           <li
             key={r.key}
-            className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+            className="bg-surface flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="w-6 text-zinc-500">{i + 1}.</span>

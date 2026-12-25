@@ -17,7 +17,7 @@ export function PageShell({
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-10">
       <div className="flex flex-col gap-1">
         {back ? (
-          <Link href={back.href} className="text-sm text-blue-600 hover:underline">
+          <Link href={back.href} className="text-link text-sm hover:underline">
             ← {back.label}
           </Link>
         ) : null}
@@ -47,7 +47,7 @@ const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "U
 export const formatDay = (d: Date): string => day.format(d);
 
 export const secondaryLinkClass =
-  "rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:border-blue-600 dark:border-zinc-700";
+  "rounded-md border border-zinc-300 bg-surface px-4 py-2 text-sm font-medium hover:border-brand dark:border-zinc-700";
 
 export const primaryLinkClass =
-  "rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700";
+  "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:bg-brand-strong";

@@ -22,7 +22,7 @@ export function TabLinks({
           aria-current={t.href === active ? "page" : undefined}
           className={`-mb-px border-b-2 px-1 py-2 ${
             t.href === active
-              ? "border-blue-600 font-medium text-blue-700 dark:text-blue-300"
+              ? "border-brand text-brand-ink font-medium"
               : "border-transparent text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           }`}
         >

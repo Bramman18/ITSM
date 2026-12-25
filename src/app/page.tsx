@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-10 px-6 py-16">
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium tracking-widest text-blue-600 uppercase">Nexora</p>
+        <p className="text-link text-sm font-medium tracking-widest uppercase">Nexora</p>
         <h1 className="text-4xl font-semibold tracking-tight">
           One platform to understand, manage, secure and automate your IT environment.
         </h1>
@@ -44,7 +44,7 @@ export default function Home() {
       </section>
 
       <footer className="text-sm text-zinc-500">
-        <a className="font-medium text-blue-600 underline" href="/sign-in">
+        <a className="text-link font-medium underline" href="/sign-in">
           Sign in
         </a>{" "}
         · Development build ·{" "}

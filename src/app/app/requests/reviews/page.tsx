@@ -7,7 +7,6 @@ import { LOADING } from "@/components/record-view";
 import { listReviews } from "@/modules/access-reviews/queries";
 import { isOverdue, toDay } from "@/modules/access-reviews/rules";
 import { hasFeature, requirePageAccess } from "@/modules/platform/auth/current";
-import { RequestTabs } from "../request-ui";
 import { ReviewBadge } from "./review-ui";
 
 export const metadata: Metadata = { title: "Access reviews" };
@@ -27,7 +26,7 @@ async function Reviews() {
   const now = new Date();
   return (
     <PageShell
-      title="Access requests"
+      title="Access reviews"
       actions={
         administrator ? (
           <Link href="/app/requests/reviews/new" className={primaryLinkClass}>
@@ -36,9 +35,8 @@ async function Reviews() {
         ) : undefined
       }
     >
-      <RequestTabs user={user} active="/app/requests/reviews" />
       {next.length > 0 ? (
-        <section className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
           <h2 className="font-semibold">Next reviews</h2>
           <ul className="flex flex-col gap-1">
             {next.map((n) => (
@@ -54,7 +52,7 @@ async function Reviews() {
                 ·{" "}
                 <Link
                   href={`/app/requests/reviews/new?from=${n.from}`}
-                  className="text-blue-600 hover:underline"
+                  className="text-link hover:underline"
                 >
                   Start it
                 </Link>
@@ -70,7 +68,7 @@ async function Reviews() {
             : "There is no access for you to confirm."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -87,7 +85,7 @@ async function Reviews() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/app/requests/reviews/${r.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {r.name}
                     </Link>

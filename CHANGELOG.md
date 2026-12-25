@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0025 — New design with a grouped menu (2026-12-26)
+
+- Added: a side menu that groups all pages by subject, with My account and Sign out at the bottom; on small screens it opens with a button (US-124).
+- Added: "Needs your attention" and a tile for each menu group on the home page (US-125).
+- Changed: new colours and font on every page, in light and dark mode (US-126).
+- Changed: "Assets" is now "Equipment", "People" is "Users and roles" and "My sessions" is "My account".
+
 ### CR-0024 — Software licences (2026-12-26)
 
 - Added: software licences with seats, dates and cost, and who uses them (US-307, US-308).

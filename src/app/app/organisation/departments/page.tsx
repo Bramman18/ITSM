@@ -42,7 +42,7 @@ async function Departments({ searchParams }: PageProps<"/app/organisation/depart
           {canManage ? " Add your first one to start mapping your organisation." : ""}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -59,7 +59,7 @@ async function Departments({ searchParams }: PageProps<"/app/organisation/depart
                     {d.depth > 0 ? <span className="mr-1 text-zinc-400">└</span> : null}
                     <Link
                       href={`/app/organisation/departments/${d.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {d.name}
                     </Link>

@@ -42,7 +42,7 @@ async function Locations({ searchParams }: PageProps<"/app/organisation/location
           No locations yet.{canManage ? " Add offices, sites and data centres here." : ""}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -58,7 +58,7 @@ async function Locations({ searchParams }: PageProps<"/app/organisation/location
                   <td className="px-4 py-3">
                     <Link
                       href={`/app/organisation/locations/${l.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {l.name}
                     </Link>

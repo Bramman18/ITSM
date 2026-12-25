@@ -46,7 +46,7 @@ async function Request({ params, searchParams }: PageProps<"/app/requests/[id]">
   return (
     <PageShell
       title={`${r.application.name} for ${r.employee.name}`}
-      back={{ href: "/app/requests", label: "Access requests" }}
+      back={{ href: "/app/requests", label: "My requests" }}
     >
       {done ? <Alert tone="info">{done}</Alert> : null}
       {!r.usable && (r.status === "PENDING" || r.provisioning === "TO_DO") ? (
@@ -142,7 +142,7 @@ async function Request({ params, searchParams }: PageProps<"/app/requests/[id]">
 
 function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+    <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
       <h2 className="text-sm font-semibold">{title}</h2>
       {note ? <p className="text-sm text-zinc-600 dark:text-zinc-400">{note}</p> : null}
       {children}

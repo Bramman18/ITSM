@@ -8,7 +8,7 @@ import { listDepartments, listLocations } from "@/modules/platform/organisation/
 import { parentOptions } from "../../organisation/departments/tree";
 import { AssetForm } from "../asset-forms";
 
-export const metadata: Metadata = { title: "Add asset" };
+export const metadata: Metadata = { title: "Add equipment" };
 
 export default function NewAssetPage() {
   return (
@@ -28,7 +28,7 @@ async function NewAsset() {
     showPurchase ? lastCurrency(tenantId) : null,
   ]);
   return (
-    <PageShell title="Add asset" back={{ href: "/app/assets", label: "Assets" }}>
+    <PageShell title="Add equipment" back={{ href: "/app/assets", label: "Equipment" }}>
       <AssetForm
         asset={{ currency }}
         departments={parentOptions(departments)}

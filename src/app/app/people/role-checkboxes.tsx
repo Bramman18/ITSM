@@ -19,7 +19,7 @@ export function RoleCheckboxes({
       {roles.map((r) => (
         <label
           key={r.key}
-          className="flex cursor-pointer gap-3 rounded-md border border-zinc-200 p-3 text-sm has-checked:border-blue-600 has-checked:bg-blue-50/50 has-disabled:cursor-default dark:border-zinc-800 dark:has-checked:bg-blue-950/40"
+          className="has-checked:border-brand has-checked:bg-brand-soft flex cursor-pointer gap-3 rounded-md border border-zinc-200 p-3 text-sm has-disabled:cursor-default dark:border-zinc-800"
         >
           <input
             type="checkbox"

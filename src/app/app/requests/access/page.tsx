@@ -8,9 +8,9 @@ import { LOADING } from "@/components/record-view";
 import { ACCESS_VIEWS, accessList, type AccessView } from "@/modules/access-requests/queries";
 import { Alert } from "@/components/ui";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
-import { RequestTable, RequestTabs } from "../request-ui";
+import { RequestTable } from "../request-ui";
 
-export const metadata: Metadata = { title: "Give and remove access" };
+export const metadata: Metadata = { title: "Who has access" };
 
 /** Query-string filters; anything malformed is ignored rather than causing an error. */
 const Query = z.object({
@@ -51,13 +51,13 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
   const labels: Record<AccessView, string> = {
     give: `To give (${result.counts.give})`,
     remove: `To remove (${result.counts.remove})`,
-    current: "Who has access",
+    current: "Has access now",
     all: "All requests",
   };
 
   return (
     <PageShell
-      title="Access requests"
+      title="Who has access"
       actions={
         hasFeature(user, "access_requests.import") &&
         hasPermissions(user, "access_request:approve", "access_request:provision") ? (
@@ -67,7 +67,6 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
         ) : null
       }
     >
-      <RequestTabs user={user} active="/app/requests/access" />
       <TabLinks
         label="Lists"
         tabs={ACCESS_VIEWS.map((v) => ({ href: href(v), label: labels[v] }))}
@@ -93,19 +92,19 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
             name="q"
             defaultValue={f.q}
             placeholder="Employee or application"
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
+            className="bg-surface rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700"
           />
         </label>
         <button
           type="submit"
-          className="rounded-md border border-zinc-300 px-4 py-2 font-medium hover:border-blue-600 dark:border-zinc-700"
+          className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
         >
           Find
         </button>
         {f.q ? (
           <Link
             href={`/app/requests/access?view=${f.view}`}
-            className="py-2 text-blue-600 hover:underline"
+            className="text-link py-2 hover:underline"
           >
             Clear
           </Link>
@@ -118,7 +117,7 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
       {result.pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
           {result.page > 1 ? (
-            <Link href={href(f.view, result.page - 1)} className="text-blue-600 hover:underline">
+            <Link href={href(f.view, result.page - 1)} className="text-link hover:underline">
               ← Previous
             </Link>
           ) : null}
@@ -126,7 +125,7 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
             Page {result.page} of {result.pages}
           </span>
           {result.page < result.pages ? (
-            <Link href={href(f.view, result.page + 1)} className="text-blue-600 hover:underline">
+            <Link href={href(f.view, result.page + 1)} className="text-link hover:underline">
               Next →
             </Link>
           ) : null}

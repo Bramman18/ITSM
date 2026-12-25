@@ -93,7 +93,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
 
   const personLink = (p: { id: string; name: string } | null) =>
     p && linkPeople ? (
-      <Link href={`/app/employees/${p.id}`} className="text-blue-600 hover:underline">
+      <Link href={`/app/employees/${p.id}`} className="text-link hover:underline">
         {p.name}
       </Link>
     ) : (
@@ -108,10 +108,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
         <div className="flex items-center gap-4">
           <ApplicationStatusBadge status={application.status} />
           {mine ? (
-            <Link
-              href={`/app/requests/${mine.id}`}
-              className="text-sm text-blue-600 hover:underline"
-            >
+            <Link href={`/app/requests/${mine.id}`} className="text-link text-sm hover:underline">
               {mine.provisioning === "PROVIDED" ? "You have access" : "You have requested this"}
             </Link>
           ) : canRequest && policy?.requestable && application.status === "ACTIVE" ? (
@@ -158,7 +155,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
                 href={application.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="break-all text-blue-600 hover:underline"
+                className="text-link break-all hover:underline"
               >
                 {application.url}
               </a>
@@ -171,7 +168,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
       )}
 
       {policy && canManage ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
           <h2 className="text-sm font-semibold">Access policy</h2>
           {query.policy === "saved" ? <Alert tone="info">Access policy saved.</Alert> : null}
           <PolicyForm
@@ -193,10 +190,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
             <ul className="flex flex-col gap-2">
               {licences.map((l) => (
                 <li key={l.id} className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/app/assets/licences/${l.id}`}
-                    className="text-blue-600 hover:underline"
-                  >
+                  <Link href={`/app/assets/licences/${l.id}`} className="text-link hover:underline">
                     {l.name}
                   </Link>
                   <span className="text-zinc-500">{seatsText(l.seats, l.used)}</span>
@@ -209,7 +203,7 @@ async function Application({ params, searchParams }: PageProps<"/app/application
             <p>
               <Link
                 href={`/app/assets/licences/new?application=${applicationId}`}
-                className="text-blue-600 hover:underline"
+                className="text-link hover:underline"
               >
                 Add licence
               </Link>

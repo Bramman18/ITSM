@@ -56,10 +56,10 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
     Array.isArray(keys) ? keys.map((k) => roleNames.get(String(k)) ?? String(k)).join(", ") : "";
 
   return (
-    <PageShell title={member.displayName} back={{ href: "/app/people", label: "People" }}>
+    <PageShell title={member.displayName} back={{ href: "/app/people", label: "Users and roles" }}>
       <Notices query={query} />
 
-      <section className="grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
+      <section className="bg-surface grid gap-4 rounded-lg border border-zinc-200 p-5 text-sm sm:grid-cols-2 dark:border-zinc-800">
         <Item label="Email">{member.email}</Item>
         <Item label="Status">
           <MemberStateBadge state={member.state} />
@@ -81,7 +81,7 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
               <input type="hidden" name="userId" value={member.userId} />
               <button
                 type="submit"
-                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 hover:border-blue-600 dark:border-zinc-700 dark:bg-transparent"
+                className="hover:border-brand dark:bg-surface rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700"
               >
                 Re-send invitation
               </button>
@@ -90,7 +90,7 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
               <input type="hidden" name="userId" value={member.userId} />
               <button
                 type="submit"
-                className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-red-700 hover:border-red-600 dark:border-red-900 dark:bg-transparent dark:text-red-300"
+                className="dark:bg-surface rounded-md border border-red-300 bg-white px-3 py-1.5 text-red-700 hover:border-red-600 dark:border-red-900 dark:text-red-300"
               >
                 Cancel invitation
               </button>
@@ -100,7 +100,7 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
       ) : null}
 
       {member.state !== "pending" && canManageUsers && member.userId !== user.userId ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+        <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
           <h2 className="text-sm font-semibold">Access</h2>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="text-zinc-700 dark:text-zinc-300">
@@ -113,7 +113,7 @@ async function Member({ params, searchParams }: PageProps<"/app/people/[userId]"
                 <input type="hidden" name="userId" value={member.userId} />
                 <button
                   type="submit"
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 hover:border-red-600 dark:border-zinc-700 dark:bg-transparent"
+                  className="dark:bg-surface rounded-md border border-zinc-300 bg-white px-3 py-1.5 hover:border-red-600 dark:border-zinc-700"
                 >
                   Sign out of this organisation everywhere
                 </button>

@@ -54,12 +54,12 @@ Next.js turns folders into addresses: `src/app/app/people/page.tsx` is the page 
 
 Inside a screen folder you will find these files:
 
-| File         | Role                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `page.tsx`   | The page. Runs on the server; first line of real work is `requirePageAccess("<route>")`. |
-| `actions.ts` | Server actions (form submissions). Each starts with `requireActionAccess("<key>")`.      |
-| `*-form.tsx` | Interactive forms that run in the browser (`"use client"`).                              |
-| `layout.tsx` | Frame shared by every page below it (header and navigation for `/app`).                  |
+| File         | Role                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `page.tsx`   | The page. Runs on the server; first line of real work is `requirePageAccess("<route>")`.    |
+| `actions.ts` | Server actions (form submissions). Each starts with `requireActionAccess("<key>")`.         |
+| `*-form.tsx` | Interactive forms that run in the browser (`"use client"`).                                 |
+| `layout.tsx` | Frame shared by every page below it (the side menu for `/app`; its items are in `menu.ts`). |
 
 **Who may open what** is not decided in the pages. It is listed in one place, `src/modules/platform/rbac/access.ts`, and published as a table in [route access](../07-security/route-access.md). A test fails if a page or action is missing from that list or forgets its guard.
 

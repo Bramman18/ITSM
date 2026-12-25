@@ -16,7 +16,7 @@ import { parentOptions } from "../../organisation/departments/tree";
 import { AssetForm, HandOverForm, StatusForm } from "../asset-forms";
 import { AssetStatusBadge, LeftBadge } from "../asset-ui";
 
-export const metadata: Metadata = { title: "Asset" };
+export const metadata: Metadata = { title: "Equipment" };
 
 const DONE: Record<string, string> = {
   created: "Asset added.",
@@ -75,7 +75,7 @@ async function Asset({ params, searchParams }: PageProps<"/app/assets/[id]">) {
 
   const person = (e: { id: string; name: string }) =>
     linkPeople ? (
-      <Link href={`/app/employees/${e.id}`} className="text-blue-600 hover:underline">
+      <Link href={`/app/employees/${e.id}`} className="text-link hover:underline">
         {e.name}
       </Link>
     ) : (
@@ -105,12 +105,12 @@ async function Asset({ params, searchParams }: PageProps<"/app/assets/[id]">) {
   return (
     <PageShell
       title={`${v.tag}: ${asset.title}`}
-      back={{ href: "/app/assets", label: "Assets" }}
+      back={{ href: "/app/assets", label: "Equipment" }}
       actions={<AssetStatusBadge status={asset.status} />}
     >
       {typeof done === "string" && DONE[done] ? <Alert tone="info">{DONE[done]}</Alert> : null}
 
-      <section className="flex flex-col gap-5 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+      <section className="bg-surface flex flex-col gap-5 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
         <h2 className="font-semibold">{showPeople ? "Who has it" : "Status"}</h2>
         {showPeople ? (
           <p className="flex flex-wrap items-center gap-2">

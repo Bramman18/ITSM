@@ -107,7 +107,7 @@ export function DecisionTable({
       {state.error ? <Alert>{state.error}</Alert> : null}
       <input type="hidden" name="reviewId" value={reviewId} />
       <input type="hidden" name="view" value={view} />
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
         <table className="w-full text-left text-sm">
           <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
             <tr>
@@ -180,7 +180,7 @@ export function DecisionTable({
                         maxLength={TEXT_MAX}
                         placeholder={i.stepIn ? "Required: you are stepping in" : "Optional"}
                         defaultValue={values?.[`comment:${i.id}`] ?? i.comment ?? ""}
-                        className="w-full min-w-40 rounded-md border border-zinc-300 bg-transparent px-2 py-1 dark:border-zinc-700"
+                        className="bg-surface w-full min-w-40 rounded-md border border-zinc-300 px-2 py-1 dark:border-zinc-700"
                       />
                     ) : (
                       i.comment
@@ -189,7 +189,7 @@ export function DecisionTable({
                       <Link
                         href={`/app/requests/${i.requestId}`}
                         aria-label={`Request of ${who}`}
-                        className="text-xs text-blue-600 hover:underline"
+                        className="text-link text-xs hover:underline"
                       >
                         Request
                       </Link>
@@ -250,7 +250,7 @@ export function CancelForm({ reviewId }: { reviewId: string }) {
           required
           maxLength={TEXT_MAX}
           defaultValue={state.values?.reason}
-          className="rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="bg-surface rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700"
         />
       </label>
       <div>

@@ -32,7 +32,7 @@ const Query = z.object({
 });
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
-const control = "rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950";
+const control = "rounded-md border border-zinc-300 bg-surface px-3 py-2 dark:border-zinc-700";
 
 export default function ApplicationsPage(props: PageProps<"/app/applications">) {
   return (
@@ -124,12 +124,12 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
         ) : null}
         <button
           type="submit"
-          className="rounded-md border border-zinc-300 px-4 py-2 font-medium hover:border-blue-600 dark:border-zinc-700"
+          className="bg-surface hover:border-brand rounded-md border border-zinc-300 px-4 py-2 font-medium dark:border-zinc-700"
         >
           Find
         </button>
         {filtered ? (
-          <Link href="/app/applications" className="py-2 text-blue-600 hover:underline">
+          <Link href="/app/applications" className="text-link py-2 hover:underline">
             Clear
           </Link>
         ) : null}
@@ -149,7 +149,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
               : "No applications have been recorded yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -166,7 +166,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
                   <td className="px-4 py-3">
                     <Link
                       href={`/app/applications/${a.id}`}
-                      className="font-medium text-blue-600 hover:underline"
+                      className="text-link font-medium hover:underline"
                     >
                       {a.name}
                     </Link>
@@ -180,7 +180,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
                       ) : linkPeople ? (
                         <Link
                           href={`/app/employees/${a.owner.id}`}
-                          className="text-blue-600 hover:underline"
+                          className="text-link hover:underline"
                         >
                           {a.owner.name}
                         </Link>
@@ -205,7 +205,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
       {result.pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
           {result.page > 1 ? (
-            <Link href={pageHref(result.page - 1)} className="text-blue-600 hover:underline">
+            <Link href={pageHref(result.page - 1)} className="text-link hover:underline">
               ← Previous
             </Link>
           ) : null}
@@ -213,7 +213,7 @@ async function Applications({ searchParams }: PageProps<"/app/applications">) {
             Page {result.page} of {result.pages}
           </span>
           {result.page < result.pages ? (
-            <Link href={pageHref(result.page + 1)} className="text-blue-600 hover:underline">
+            <Link href={pageHref(result.page + 1)} className="text-link hover:underline">
               Next →
             </Link>
           ) : null}

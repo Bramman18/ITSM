@@ -7,7 +7,7 @@ import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/curre
 import { listMembers } from "@/modules/platform/users/service";
 import { MemberStateBadge } from "./member-ui";
 
-export const metadata: Metadata = { title: "People" };
+export const metadata: Metadata = { title: "Users and roles" };
 
 export default function PeoplePage(props: PageProps<"/app/people">) {
   return (
@@ -28,7 +28,7 @@ async function People({ searchParams }: PageProps<"/app/people">) {
 
   return (
     <PageShell
-      title="People"
+      title="Users and roles"
       actions={
         canInvite ? (
           <Link href="/app/people/invite" className={primaryLinkClass}>
@@ -46,7 +46,7 @@ async function People({ searchParams }: PageProps<"/app/people">) {
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {members.length} {members.length === 1 ? "person" : "people"} in {user.tenant.name}.
       </p>
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
         <table className="w-full text-left text-sm">
           <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
             <tr>
@@ -62,7 +62,7 @@ async function People({ searchParams }: PageProps<"/app/people">) {
                 <td className="px-4 py-3">
                   <Link
                     href={`/app/people/${m.userId}`}
-                    className="font-medium text-blue-600 hover:underline"
+                    className="text-link font-medium hover:underline"
                   >
                     {m.displayName}
                   </Link>

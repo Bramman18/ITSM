@@ -39,3 +39,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0022](CR-0022-it-assets.md)                      | Register of IT equipment                                             | 2026-12-26 | US-301 to US-305                       | Done   |
 | [CR-0023](CR-0023-asset-import.md)                   | Import of existing equipment                                         | 2026-12-26 | US-306                                 | Done   |
 | [CR-0024](CR-0024-software-licences.md)              | Software licences                                                    | 2026-12-26 | US-307, US-308, US-309                 | Done   |
+| [CR-0025](CR-0025-new-design.md)                     | New design with a grouped menu                                       | 2026-12-26 | US-124, US-125, US-126                 | Done   |

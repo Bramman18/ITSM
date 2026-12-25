@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-26 (CR-0024).
+Last updated: 2026-12-26 (CR-0025).
 
 ## Phases
 
@@ -24,7 +24,7 @@ Last updated: 2026-12-26 (CR-0024).
 | ----- | -------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
 | 1     | Product discovery and planning               | Done        | Product description, personas, non-functional requirements, user stories (CR-0001, CR-0002)             |
 | 2     | System architecture and technical design     | Partly done | Architecture overview, ADR-0001 to 0004, schema overview done; API standards and threat model to follow |
-| 3     | UI/UX design                                 | Not started | Screens are designed as each feature is built; a design system and wireframes are still to do          |
+| 3 | UI/UX design | Done | Design guide, colours, font and grouped menu (CR-0025); wireframes are not made, screens are designed in the application |
 | 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
 | 5     | Platform foundation                          | Done        | MVP scope complete and exit criterion met (CR-0003 to CR-0014); custom roles and two-step login deferred |
 | 6     | Employee and identity management             | Done for MVP | See the Phase 6 table below; reminders and email wait for background jobs |

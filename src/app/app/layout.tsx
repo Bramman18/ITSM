@@ -1,74 +1,101 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getCurrentUser, hasPermissions } from "@/modules/platform/auth/current";
+import { Icon } from "@/components/icon";
+import { getCurrentUser } from "@/modules/platform/auth/current";
 import { countUnread } from "@/modules/platform/notifications/service";
 import { signOutAction } from "./actions";
-import { NavLinks, type NavItem } from "./nav-links";
+import { menuFor } from "./menu";
+import { MobileMenu, NavLinks } from "./nav-links";
 
-/** Shell for every signed-in page (US-119): header, navigation, organisation and sign-out. */
+/**
+ * Shell for every signed-in page (US-119, US-124): the grouped menu at the side, on small
+ * screens behind a button, with the person's account at the bottom.
+ */
 export default function AppLayout({ children }: LayoutProps<"/app">) {
   return (
-    <>
-      <header className="border-b border-zinc-200 dark:border-zinc-800">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-6">
-          <Link
-            href="/app"
-            className="text-sm font-semibold tracking-widest text-blue-600 uppercase"
-          >
-            Nexora
-          </Link>
-          <Suspense fallback={<div className="flex-1" />}>
-            <HeaderContent />
+    <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
+      <a
+        href="#content"
+        className="bg-brand text-on-brand sr-only rounded-md px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
+      >
+        Skip the menu
+      </a>
+      <aside className="bg-menu text-menu-text sticky top-0 hidden h-dvh w-60 shrink-0 [scrollbar-width:thin] [scrollbar-color:var(--menu-selected)_transparent] flex-col overflow-y-auto lg:flex">
+        <Suspense fallback={<Brand />}>
+          <Menu />
+        </Suspense>
+      </aside>
+      <header className="bg-menu text-menu-text sticky top-0 z-10 flex h-14 items-center gap-2 px-3 lg:hidden">
+        <MobileMenu>
+          <Suspense fallback={<Brand />}>
+            <Menu />
           </Suspense>
-        </div>
+        </MobileMenu>
+        <Brand />
+        <Suspense>
+          <NotificationBell />
+        </Suspense>
       </header>
-      {children}
-    </>
+      <div id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
+        {children}
+      </div>
+    </div>
   );
 }
 
-async function HeaderContent() {
-  // Pages enforce access themselves; the header only decides what to show.
+const Brand = () => (
+  <Link
+    href="/app"
+    className="text-menu-selected-text block px-3 py-4 text-xl font-semibold tracking-tight"
+  >
+    Nexora
+  </Link>
+);
+
+const unreadOf = (user: { userId: string; tenant: { id: string } | null }) =>
+  user.tenant ? countUnread(user.tenant.id, user.userId) : 0;
+
+async function Menu() {
+  // Pages enforce access themselves; the menu only decides what to show.
   const user = await getCurrentUser();
-  if (!user) return <div className="flex-1" />;
-
-  const items: NavItem[] = [{ href: "/app", label: "Home" }];
-  if (hasPermissions(user, "employee:read"))
-    items.push({ href: "/app/employees", label: "Employees" });
-  if (hasPermissions(user, "application:read"))
-    items.push({ href: "/app/applications", label: "Applications" });
-  if (hasPermissions(user, "access_request:create"))
-    items.push({ href: "/app/requests", label: "Requests" });
-  if (hasPermissions(user, "asset:read")) items.push({ href: "/app/assets", label: "Assets" });
-  if (hasPermissions(user, "user:read")) items.push({ href: "/app/people", label: "People" });
-  if (hasPermissions(user, "organisation:read"))
-    items.push({ href: "/app/organisation", label: "Organisation" });
-  if (hasPermissions(user, "audit:read")) items.push({ href: "/app/audit", label: "Audit log" });
-  if (user.isPlatformAdmin) items.push({ href: "/app/platform/tenants", label: "Tenants" });
-  const unread = user.tenant ? await countUnread(user.tenant.id, user.userId) : null;
-
+  if (!user) return <Brand />;
+  const unread = await unreadOf(user);
+  const initials = user.displayName
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter(Boolean);
   return (
     <>
-      <div className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto">
-        <NavLinks items={items} />
+      <div className="px-2">
+        <Brand />
       </div>
-      <div className="flex items-center gap-4 text-sm">
-        {unread !== null ? <NotificationBell unread={unread} /> : null}
+      <div className="flex-1 px-2 pb-6">
+        <NavLinks groups={menuFor(user)} unread={unread} />
+      </div>
+      <div className="border-menu-selected bg-menu sticky bottom-0 flex items-center gap-1 border-t p-2 text-sm">
         <Link
           href="/app/account/sessions"
-          title="My sessions"
-          className="hidden rounded-md px-1 text-right hover:bg-zinc-100 sm:block dark:hover:bg-zinc-900"
+          className="hover:bg-menu-selected flex min-w-0 flex-1 items-center gap-2 rounded-md p-1.5"
         >
-          <p className="leading-tight font-medium">{user.displayName}</p>
-          <p className="text-xs leading-tight text-zinc-500">
-            {user.tenant?.name ??
-              (user.isPlatformAdmin ? "Platform administration" : "No organisation")}
-          </p>
+          <span
+            aria-hidden
+            className="bg-menu-selected text-menu-selected-text flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+          >
+            {[initials[0], initials.length > 1 ? initials.at(-1) : ""].join("").toUpperCase()}
+          </span>
+          <span className="min-w-0">
+            <span className="text-menu-selected-text block font-semibold">My account</span>
+            <span className="block truncate text-xs">{user.displayName}</span>
+            <span className="block truncate text-xs">
+              {user.tenant?.name ??
+                (user.isPlatformAdmin ? "Platform administration" : "No organisation")}
+            </span>
+          </span>
         </Link>
         <form action={signOutAction}>
           <button
             type="submit"
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm whitespace-nowrap hover:border-zinc-500 dark:border-zinc-700"
+            className="border-menu-text/40 hover:border-menu-text hover:text-menu-selected-text rounded-md border px-2 py-1.5 text-xs whitespace-nowrap"
           >
             Sign out
           </button>
@@ -78,31 +105,19 @@ async function HeaderContent() {
   );
 }
 
-function NotificationBell({ unread }: { unread: number }) {
-  const label = unread === 0 ? "Notifications" : `Notifications, ${unread} unread`;
+async function NotificationBell() {
+  const user = await getCurrentUser();
+  if (!user?.tenant) return null;
+  const unread = await unreadOf(user);
   return (
     <Link
       href="/app/notifications"
-      aria-label={label}
-      title={label}
-      className="relative rounded-md p-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+      aria-label={unread === 0 ? "Notifications" : `Notifications, ${unread} unread`}
+      className="hover:bg-menu-selected relative ml-auto rounded-md p-1.5"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        className="size-5"
-        aria-hidden
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
-        />
-      </svg>
+      <Icon name="bell" className="size-6" />
       {unread > 0 ? (
-        <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-4 font-semibold text-white">
+        <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-700 px-1 text-[10px] leading-4 font-semibold text-white">
           {unread > 99 ? "99+" : unread}
         </span>
       ) : null}

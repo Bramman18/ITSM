@@ -138,7 +138,7 @@ async function Review({ params, searchParams }: PageProps<"/app/requests/reviews
       {shown.pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
           {shown.page > 1 ? (
-            <Link href={href(active, shown.page - 1)} className="text-blue-600 hover:underline">
+            <Link href={href(active, shown.page - 1)} className="text-link hover:underline">
               ← Previous
             </Link>
           ) : null}
@@ -146,7 +146,7 @@ async function Review({ params, searchParams }: PageProps<"/app/requests/reviews
             Page {shown.page} of {shown.pages}. Save before you change the page.
           </span>
           {shown.page < shown.pages ? (
-            <Link href={href(active, shown.page + 1)} className="text-blue-600 hover:underline">
+            <Link href={href(active, shown.page + 1)} className="text-link hover:underline">
               Next →
             </Link>
           ) : null}
@@ -155,14 +155,14 @@ async function Review({ params, searchParams }: PageProps<"/app/requests/reviews
 
       {open && r.administrator ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+          <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
             <h2 className="text-sm font-semibold">Close the review</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               Decisions become final. Access that nobody confirmed is to be removed.
             </p>
             <CloseForm reviewId={r.id} undecided={r.counts.undecided} />
           </section>
-          <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+          <section className="bg-surface flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
             <h2 className="text-sm font-semibold">Cancel the review</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               For a review started by mistake. Decisions already made stay; undecided access is

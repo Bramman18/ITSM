@@ -90,7 +90,7 @@ async function Audit({ searchParams }: PageProps<"/app/audit">) {
           Showing one record ({filters.entityType ?? "record"} {filters.entityId.slice(0, 8)}…).{" "}
           <Link
             href={hrefFor({ entityId: undefined, page: 1 })}
-            className="text-blue-600 hover:underline"
+            className="text-link hover:underline"
           >
             Show all records
           </Link>
@@ -102,7 +102,7 @@ async function Audit({ searchParams }: PageProps<"/app/audit">) {
           {filtered ? "No entries match these filters." : "No entries yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="bg-surface overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs text-zinc-500 uppercase dark:bg-zinc-900">
               <tr>
@@ -150,13 +150,13 @@ async function Audit({ searchParams }: PageProps<"/app/audit">) {
                                   entityId: e.entityId,
                                   page: 1,
                                 })}
-                                className="text-blue-600 hover:underline"
+                                className="text-link hover:underline"
                                 title="Show every entry for this record"
                               >
                                 History
                               </Link>
                               {open ? (
-                                <Link href={open} className="text-blue-600 hover:underline">
+                                <Link href={open} className="text-link hover:underline">
                                   Open
                                 </Link>
                               ) : null}
@@ -184,7 +184,7 @@ async function Audit({ searchParams }: PageProps<"/app/audit">) {
 
       <nav aria-label="Pages" className="flex items-center justify-between text-sm">
         {result.page > 1 ? (
-          <Link href={hrefFor({ page: result.page - 1 })} className="text-blue-600 hover:underline">
+          <Link href={hrefFor({ page: result.page - 1 })} className="text-link hover:underline">
             ← Newer
           </Link>
         ) : (
@@ -192,7 +192,7 @@ async function Audit({ searchParams }: PageProps<"/app/audit">) {
         )}
         <span className="text-zinc-500">Page {result.page}</span>
         {result.hasOlder ? (
-          <Link href={hrefFor({ page: result.page + 1 })} className="text-blue-600 hover:underline">
+          <Link href={hrefFor({ page: result.page + 1 })} className="text-link hover:underline">
             Older →
           </Link>
         ) : (
@@ -204,7 +204,7 @@ async function Audit({ searchParams }: PageProps<"/app/audit">) {
 }
 
 const control =
-  "rounded-md border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-700 dark:bg-zinc-950";
+  "rounded-md border border-zinc-300 bg-surface px-3 py-2 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-zinc-700";
 
 function FilterForm({
   filters,
@@ -227,7 +227,7 @@ function FilterForm({
     <form
       method="get"
       action="/app/audit"
-      className="grid gap-4 rounded-lg border border-zinc-200 p-4 text-sm sm:grid-cols-2 lg:grid-cols-6 dark:border-zinc-800"
+      className="bg-surface grid gap-4 rounded-lg border border-zinc-200 p-4 text-sm sm:grid-cols-2 lg:grid-cols-6 dark:border-zinc-800"
     >
       <label className="flex flex-col gap-1">
         <span className="font-medium">From</span>
@@ -280,12 +280,12 @@ function FilterForm({
       <div className="flex items-end gap-3">
         <button
           type="submit"
-          className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+          className="bg-brand text-on-brand hover:bg-brand-strong rounded-md px-4 py-2 font-medium"
         >
           Apply
         </button>
         {filtered ? (
-          <Link href="/app/audit" className="py-2 text-blue-600 hover:underline">
+          <Link href="/app/audit" className="text-link py-2 hover:underline">
             Clear
           </Link>
         ) : null}

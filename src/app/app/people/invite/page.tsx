@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Invite person" };
 
 export default function InvitePage() {
   return (
-    <PageShell title="Invite person" back={{ href: "/app/people", label: "People" }}>
+    <PageShell title="Invite person" back={{ href: "/app/people", label: "Users and roles" }}>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <Invite />
       </Suspense>

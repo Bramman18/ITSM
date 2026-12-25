@@ -133,7 +133,7 @@ export function AssetForm({
 
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : id ? "Save asset" : "Add asset"}
+          {pending ? "Saving…" : id ? "Save equipment" : "Add equipment"}
         </Button>
       </div>
     </form>
