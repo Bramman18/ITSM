@@ -409,6 +409,7 @@ describe("doing tasks (US-220)", () => {
     expect((await see("access", id))!.stillOpen).toEqual({
       applications: ["Payroll"],
       canSignIn: true,
+      equipment: [],
       reports: 0,
     });
   });

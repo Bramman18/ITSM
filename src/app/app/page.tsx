@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { formatDay } from "@/components/page-shell";
+import { myEquipment } from "@/modules/assets/queries";
 import { myTasks } from "@/modules/checklists/queries";
 import { isOverdue } from "@/modules/checklists/rules";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
@@ -25,6 +27,10 @@ async function AppHome() {
   const tasks =
     user.tenant && hasPermissions(user, "employee:read") && hasFeature(user, "employees.checklists")
       ? await myTasks(user.tenant.id, user.userId)
+      : [];
+  const equipment =
+    user.tenant && hasFeature(user, "assets.own_equipment")
+      ? await myEquipment(user.tenant.id, user.userId)
       : [];
   const now = new Date();
   const overdue = tasks.filter((t) => isOverdue(t, now)).length;
@@ -70,6 +76,25 @@ async function AppHome() {
             ) : null}{" "}
             →
           </Link>
+        </section>
+      ) : null}
+
+      {equipment.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-medium text-zinc-500">Your equipment</h2>
+          <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800">
+            {equipment.map((a) => (
+              <li key={a.id} className="flex flex-col gap-1 p-4">
+                <span className="font-medium">{a.name}</span>
+                <span className="text-xs text-zinc-500">
+                  Tag {a.tag}
+                  {a.serialNumber ? ` · serial number ${a.serialNumber}` : ""} · since{" "}
+                  {formatDay(a.since)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-zinc-500">Is something wrong? Tell your IT team.</p>
         </section>
       ) : null}
 

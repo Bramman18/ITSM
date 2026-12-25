@@ -65,7 +65,7 @@ Inside a screen folder you will find these files:
 
 ## `src/modules`: business rules
 
-Modules are grouped by area. `platform` is the foundation every other module builds on; `employees`, `applications`, `access-requests`, `access-reviews` and `checklists` (Phase 6) are the first business areas. Later phases add areas such as `assets` and `service` next to them.
+Modules are grouped by area. `platform` is the foundation every other module builds on; `employees`, `applications`, `access-requests`, `access-reviews` and `checklists` (Phase 6) and `assets` (Phase 7) are the first business areas. Later phases add areas such as `service` next to them.
 
 | Module                   | Responsibility                                                             | Main files                                                          |
 | ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -77,12 +77,14 @@ Modules are grouped by area. `platform` is the foundation every other module bui
 | `platform/organisation`  | Organisation profile, departments, locations                               | `service.ts`, `reference.ts`                                        |
 | `platform/audit`         | Writing and searching the audit trail                                      | `audit.ts`, `query.ts`                                              |
 | `platform/notifications` | In-app notifications: `notify` for other modules, reading and marking read | `service.ts`                                                        |
+| `platform/dates.ts`      | Helpers for calendar dates                                                 |                                                                     |
 | `platform/import`        | Reading CSV files for imports                                              | `csv.ts`, `form.ts`                                                 |
 | `employees`              | Employee records, reporting lines, status and exit                         | `service.ts`, `fields.ts`, `accounts.ts`, `import.ts`               |
 | `applications`           | Application catalogue and owners                                           | `service.ts`                                                        |
 | `access-requests`        | Access policies, requests, approvals, access given and removed             | `rules.ts`, `people.ts`, `service.ts`, `queries.ts`, `import.ts`    |
 | `access-reviews`         | Periodic reviews: who still needs their access                             | `rules.ts`, `people.ts`, `service.ts`, `queries.ts`                 |
 | `checklists`             | Tasks when people join, change job or leave                                | `rules.ts`, `people.ts`, `service.ts`, `templates.ts`, `queries.ts` |
+| `assets`                 | Equipment: register, who has it, status, purchase and warranty             | `rules.ts`, `fields.ts`, `service.ts`, `queries.ts`                 |
 
 Conventions every module follows:
 

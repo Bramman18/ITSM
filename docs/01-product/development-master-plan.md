@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-25 (CR-0021).
+Last updated: 2026-12-26 (CR-0022).
 
 ## Phases
 
@@ -28,14 +28,15 @@ Last updated: 2026-12-25 (CR-0021).
 | 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
 | 5     | Platform foundation                          | Done        | MVP scope complete and exit criterion met (CR-0003 to CR-0014); custom roles and two-step login deferred |
 | 6     | Employee and identity management             | Done for MVP | See the Phase 6 table below; reminders and email wait for background jobs |
-| 7–16  | IT asset management through launch           | Not started |                                                                                                         |
+| 7 | IT asset management | In progress | Equipment register done (CR-0022); see the Phase 7 table below |
+| 8–16 | CMDB and IT service management through launch | Not started | |
 
 ## Phase 5 – Platform foundation
 
 | #   | Item                        | Status      | Change records       | Remaining                                                            |
 | --- | --------------------------- | ----------- | -------------------- | -------------------------------------------------------------------- |
 | 1   | Tenant management           | Done        | CR-0004              |                                                                      |
-| 2   | Organisation management     | Done        | CR-0007, CR-0015     | Removal check for assets comes with asset management                 |
+| 2   | Organisation management     | Done        | CR-0007, CR-0015, CR-0022 | |
 | 3   | User management             | Done        | CR-0005, CR-0011     | Editing a person's name and email comes with employee records       |
 | 4   | Authentication              | Done        | CR-0003, CR-0006     | Two-step login deferred by product owner (US-109)                    |
 | 5   | Session management          | Done        | CR-0003, CR-0012     | New-device sign-in notices could use the notification framework      |
@@ -68,6 +69,26 @@ Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 | 13 | Periodic access reviews | Done | CR-0019 | Automatic start and reminders once background jobs exist |
 
 Phase 6 deliverable: "Employees can request application access and authorised managers or application owners can approve requests."
+
+## Phase 7 – IT asset management
+
+| # | Item | Status | Change records | Remaining |
+| --- | --- | --- | --- | --- |
+| 1 | Asset categories | Done | CR-0022 | Own categories if customers ask |
+| 2 | Asset registration | Done | CR-0022 | Import from CSV |
+| 3 | Hardware inventory | Done | CR-0022 | Automatic discovery comes with integrations |
+| 4 | Software inventory | Not started |  |  |
+| 5 | Asset ownership | Done | CR-0022 |  |
+| 6 | Employee asset assignment | Done | CR-0022 |  |
+| 7 | Department mapping | Done | CR-0022 |  |
+| 8 | Asset lifecycle | Done | CR-0022 |  |
+| 9 | Asset transfers | Done | CR-0022 |  |
+| 10 | Asset returns | Done | CR-0022 |  |
+| 11 | Warranty information | Done | CR-0022 | Reminders once background jobs exist |
+| 12 | Software licence records | Not started |  |  |
+| 13 | Asset reporting | Not started |  |  |
+
+Phase 7 deliverable: "IT administrators can manage organisational hardware and software records and track their ownership and lifecycle."
 
 ---
 

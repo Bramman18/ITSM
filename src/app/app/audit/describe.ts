@@ -34,6 +34,10 @@ const ACTION_LABELS: Record<string, string> = {
   "application.created": "Application added",
   "application.updated": "Application changed",
   "application.access_policy.updated": "Access policy changed",
+  "asset.created": "Asset added",
+  "asset.updated": "Asset changed",
+  "asset.holder.updated": "Asset handed over",
+  "asset.status.updated": "Asset status changed",
   "access_request.submitted": "Access requested",
   "access_request.approved": "Access request approved",
   "access_request.rejected": "Access request rejected",
@@ -71,6 +75,7 @@ const AREA_LABELS: Record<string, string> = {
   location: "Locations",
   employee: "Employees",
   application: "Applications",
+  asset: "Assets",
   access_request: "Access requests",
   access_review: "Access reviews",
   checklist: "Joining and leaving checklists",
@@ -138,6 +143,8 @@ export function recordHref(entityType: string | null, entityId: string | null): 
       return `/app/organisation/locations/${entityId}`;
     case "Application":
       return `/app/applications/${entityId}`;
+    case "Asset":
+      return `/app/assets/${entityId}`;
     case "Employee":
       return `/app/employees/${entityId}`;
     case "Organisation":

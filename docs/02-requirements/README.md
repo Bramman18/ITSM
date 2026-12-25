@@ -15,9 +15,10 @@
 
 ## Epics
 
-| Epic                                                                                      | Phase   | Status      |
-| ----------------------------------------------------------------------------------------- | ------- | ----------- |
-| [EPIC-00 Development foundation](user-stories/EPIC-00-development-foundation.md)          | Phase 4 | Done        |
-| [EPIC-01 Platform foundation](user-stories/EPIC-01-platform-foundation.md)                | Phase 5 | Done        |
-| [EPIC-02 Employee and identity management](user-stories/EPIC-02-employee-and-identity.md) | Phase 6 | In progress |
-| EPIC-03 IT asset management                                                               | Phase 7 | Planned     |
+| Epic                                                                                      | Phase   | Status       |
+| ----------------------------------------------------------------------------------------- | ------- | ------------ |
+| [EPIC-00 Development foundation](user-stories/EPIC-00-development-foundation.md)          | Phase 4 | Done         |
+| [EPIC-01 Platform foundation](user-stories/EPIC-01-platform-foundation.md)                | Phase 5 | Done         |
+| [EPIC-02 Employee and identity management](user-stories/EPIC-02-employee-and-identity.md) | Phase 6 | Done for MVP |
+| [EPIC-03 IT asset management](user-stories/EPIC-03-it-assets.md)                          | Phase 7 | In progress  |
+| EPIC-03 IT asset management                                                               | Phase 7 | Planned      |

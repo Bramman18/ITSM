@@ -48,6 +48,8 @@ model Tenant {
   checklistTemplates ChecklistTemplate[]
   checklists         Checklist[]
   checklistTasks     ChecklistTask[]
+  assets             Asset[]
+  assetAssignments   AssetAssignment[]
 }
 
 /// A feature or option switched on for a tenant (US-122). No row means it is off.
@@ -86,6 +88,7 @@ model Organisation {
   locations    Location[]
   employees    Employee[]
   applications Application[]
+  assets       Asset[]
 
   @@unique([tenantId, name])
   @@index([tenantId])
@@ -107,6 +110,7 @@ model Department {
   parent       Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children     Department[] @relation("DepartmentHierarchy")
   employees    Employee[]
+  assets       Asset[]
 
   @@unique([organisationId, name])
   @@index([tenantId])
@@ -129,6 +133,7 @@ model Location {
   tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   employees    Employee[]
+  assets       Asset[]
 
   @@unique([organisationId, name])
   @@index([tenantId])
@@ -179,10 +184,11 @@ model Employee {
   reports      Employee[]   @relation("ReportingLine")
   membership   Membership?  @relation(fields: [membershipId], references: [id], onDelete: SetNull)
 
-  ownedApplications    Application[]   @relation("ApplicationOwner")
-  backedUpApplications Application[]   @relation("ApplicationBackupOwner")
+  ownedApplications    Application[]     @relation("ApplicationOwner")
+  backedUpApplications Application[]     @relation("ApplicationBackupOwner")
   accessRequests       AccessRequest[]
   checklists           Checklist[]
+  assetAssignments     AssetAssignment[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, workEmail])
@@ -499,6 +505,94 @@ model ChecklistTask {
 }
 
 // ─────────────────────────────────────────────────────────────
+// IT assets (Phase 7)
+// ─────────────────────────────────────────────────────────────
+
+enum AssetCategory {
+  LAPTOP
+  DESKTOP
+  MONITOR
+  PHONE
+  TABLET
+  PRINTER
+  NETWORK
+  SERVER
+  ACCESSORY
+  OTHER
+}
+
+enum AssetStatus {
+  IN_STOCK
+  IN_USE
+  IN_REPAIR
+  LOST
+  RETIRED
+}
+
+/// A piece of equipment (US-301). Who has it is the assignment without an end date.
+model Asset {
+  id             String        @id @default(uuid()) @db.Uuid
+  tenantId       String        @db.Uuid
+  organisationId String        @db.Uuid
+  tag            String // the organisation's own number, usually on a sticker
+  category       AssetCategory
+  manufacturer   String?
+  model          String?
+  serialNumber   String?
+  status         AssetStatus   @default(IN_STOCK)
+  departmentId   String?       @db.Uuid
+  locationId     String?       @db.Uuid
+  notes          String?
+  // Purchase and warranty (US-304)
+  supplier       String?
+  orderNumber    String?
+  purchaseDate   DateTime?     @db.Date
+  purchaseCost   Decimal?      @db.Decimal(12, 2)
+  currency       String? // ISO 4217; set exactly when there is a cost
+  warrantyEnd    DateTime?     @db.Date
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tenant       Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  organisation Organisation      @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  department   Department?       @relation(fields: [departmentId], references: [id], onDelete: NoAction)
+  location     Location?         @relation(fields: [locationId], references: [id], onDelete: NoAction)
+  assignments  AssetAssignment[]
+
+  @@unique([tenantId, tag])
+  @@index([tenantId, status])
+  @@index([departmentId])
+  @@index([locationId])
+}
+
+/// One period in which an employee had an asset (US-302).
+model AssetAssignment {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  assetId        String    @db.Uuid
+  employeeId     String    @db.Uuid
+  fromDate       DateTime  @db.Date
+  untilDate      DateTime? @db.Date // null while they have it
+  handedOverById String?   @db.Uuid
+  takenBackById  String?   @db.Uuid
+  note           String? // e.g. "with charger and bag"
+  endNote        String?
+  createdAt      DateTime  @default(now())
+
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  asset        Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  handedOverBy User?    @relation("AssetHandedOver", fields: [handedOverById], references: [id], onDelete: SetNull)
+  takenBackBy  User?    @relation("AssetTakenBack", fields: [takenBackById], references: [id], onDelete: SetNull)
+
+  @@index([assetId])
+  @@index([employeeId])
+  @@index([tenantId, untilDate])
+  @@index([handedOverById])
+  @@index([takenBackById])
+}
+
+// ─────────────────────────────────────────────────────────────
 // Identity: users, memberships, sessions
 // ─────────────────────────────────────────────────────────────
 
@@ -543,6 +637,8 @@ model User {
   reviewDecisions       AccessReviewItem[] @relation("ReviewDecider")
   startedChecklists     Checklist[]        @relation("ChecklistStarter")
   decidedChecklistTasks ChecklistTask[]    @relation("ChecklistTaskDecider")
+  assetsHandedOver      AssetAssignment[]  @relation("AssetHandedOver")
+  assetsTakenBack       AssetAssignment[]  @relation("AssetTakenBack")
 }
 
 enum AuthTokenPurpose {

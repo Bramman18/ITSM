@@ -114,11 +114,16 @@ const DEPARTMENT_ERRORS: Record<DepartmentError, FormState> = {
     error: "This department has sub-departments. Move or remove them first.",
   },
   has_employees: { error: "Employees are assigned to this department. Move them first." },
+  has_assets: { error: "Equipment is recorded in this department. Move it first." },
 };
 
 /** "3 employees are assigned …": the count comes from the service. */
-function withCount(state: FormState, count: number | undefined, what: string): FormState {
-  if (count === undefined) return state;
+function refusal(
+  state: FormState,
+  { error, count }: { error: string; count?: number },
+  what: string,
+): FormState {
+  if (error !== "has_employees" || count === undefined) return state;
   const people = count === 1 ? "1 employee is" : `${count} employees are`;
   return {
     error: `${people} assigned to this ${what}, including any who have left. Move them first.`,
@@ -157,7 +162,7 @@ export async function deleteDepartmentAction(
   const id = z.uuid().safeParse(formData.get("id"));
   if (!id.success) return { error: "Invalid request." };
   const result = await deleteDepartment(tenantId, id.data, who);
-  if (!result.ok) return withCount(DEPARTMENT_ERRORS[result.error], result.count, "department");
+  if (!result.ok) return refusal(DEPARTMENT_ERRORS[result.error], result, "department");
   redirect("/app/organisation/departments?deleted=1");
 }
 
@@ -179,6 +184,7 @@ const LOCATION_ERRORS: Record<LocationError, FormState> = {
   name_taken: { fieldErrors: { name: "A location with this name already exists." } },
   invalid_country: { fieldErrors: { country: "Choose a country from the list." } },
   has_employees: { error: "Employees are assigned to this location. Move them first." },
+  has_assets: { error: "Equipment is recorded at this location. Move it first." },
 };
 
 const LOCATION_KEYS = [
@@ -217,6 +223,6 @@ export async function deleteLocationAction(
   const id = z.uuid().safeParse(formData.get("id"));
   if (!id.success) return { error: "Invalid request." };
   const result = await deleteLocation(tenantId, id.data, who);
-  if (!result.ok) return withCount(LOCATION_ERRORS[result.error], result.count, "location");
+  if (!result.ok) return refusal(LOCATION_ERRORS[result.error], result, "location");
   redirect("/app/organisation/locations?deleted=1");
 }

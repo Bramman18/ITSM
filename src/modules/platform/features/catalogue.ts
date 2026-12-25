@@ -11,7 +11,7 @@ import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
  * it only once it is built, because platform administrators can sell what they see.
  */
 
-export type FeatureKey = "employees" | "applications" | "access_requests";
+export type FeatureKey = "employees" | "applications" | "access_requests" | "assets";
 export type OptionKey =
   | "employees.reporting_lines"
   | "employees.import"
@@ -21,7 +21,10 @@ export type OptionKey =
   | "access_requests.manager_approval"
   | "access_requests.owner_approval"
   | "access_requests.reviews"
-  | "access_requests.import";
+  | "access_requests.import"
+  | "assets.assignments"
+  | "assets.own_equipment"
+  | "assets.purchases";
 export type SwitchKey = FeatureKey | OptionKey;
 
 interface Switch<K extends SwitchKey> {
@@ -108,6 +111,30 @@ export const FEATURES: readonly Feature[] = [
       },
     ],
   },
+  {
+    key: "assets",
+    name: "IT assets",
+    description: "A register of laptops, phones, servers and other equipment.",
+    options: [
+      {
+        key: "assets.assignments",
+        name: "Equipment per employee",
+        description: "Hand equipment to employees, take it back and see who had it.",
+        requires: ["employees"],
+      },
+      {
+        key: "assets.own_equipment",
+        name: "Own equipment",
+        description: "Employees see the equipment they have and are told about changes.",
+        requires: ["assets.assignments"],
+      },
+      {
+        key: "assets.purchases",
+        name: "Purchase and warranty",
+        description: "Record supplier, order, cost and the end of the warranty.",
+      },
+    ],
+  },
 ];
 
 /**
@@ -129,8 +156,8 @@ export const PERMISSION_FEATURE: Record<PermissionKey, FeatureKey | "core" | "pl
   "access_request:create": "access_requests",
   "access_request:approve": "access_requests",
   "access_request:provision": "access_requests",
-  "asset:read": "planned",
-  "asset:manage": "planned",
+  "asset:read": "assets",
+  "asset:manage": "assets",
   "dashboard:read": "planned",
 };
 

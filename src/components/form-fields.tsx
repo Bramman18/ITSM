@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 /** Labelled inputs with an error or hint line, for forms in the signed-in area. */
 
@@ -58,7 +58,8 @@ export function TextField({
   disabled?: boolean;
   type?: "text" | "email" | "date" | "url";
 }) {
-  const id = `field-${name}`;
+  // Not from the name: a page can have two forms with the same field.
+  const id = useId();
   return (
     <Wrapper id={id} label={required ? label : `${label} (optional)`} error={error} hint={hint}>
       <input
@@ -97,7 +98,8 @@ export function SelectField({
   hint?: string;
   disabled?: boolean;
 }) {
-  const id = `field-${name}`;
+  // Not from the name: a page can have two forms with the same field.
+  const id = useId();
   return (
     <Wrapper id={id} label={label} error={error} hint={hint}>
       <select

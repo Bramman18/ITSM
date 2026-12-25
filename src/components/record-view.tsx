@@ -4,7 +4,11 @@ import type { HistoryEntry } from "@/modules/platform/audit/query";
 
 /** Pieces shared by record pages (departments, locations, employees): details and history. */
 
-const ACTION_LABELS: Record<string, string> = { "organisation.updated": "Profile updated" };
+const ACTION_LABELS: Record<string, string> = {
+  "organisation.updated": "Profile updated",
+  "asset.holder.updated": "Handed over",
+  "asset.status.updated": "Status changed",
+};
 
 function actionLabel(action: string) {
   if (ACTION_LABELS[action]) return ACTION_LABELS[action];
@@ -56,6 +60,9 @@ export function HistoryList({
                       </li>
                     ))}
                   </ul>
+                ) : null}
+                {typeof h.metadata.note === "string" ? (
+                  <span className="ml-4 text-zinc-600 dark:text-zinc-400">“{h.metadata.note}”</span>
                 ) : null}
               </li>
             );

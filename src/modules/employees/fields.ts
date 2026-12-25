@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRealDay } from "@/modules/platform/dates";
 import { EMPLOYEE_STATUSES, EMPLOYMENT_TYPES } from "./service";
 
 /** What each employee field may contain; shared by the form and the import. */
@@ -13,7 +14,7 @@ const optionalId = z.union([z.literal("").transform(() => null), z.uuid()]);
 const date = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date.")
-  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), "Enter a real date.")
+  .refine(isRealDay, "Enter a real date.")
   .refine((s) => s >= "1900-01-01" && s <= "2100-12-31", "Enter a date between 1900 and 2100.");
 
 export const EmployeeFields = z.object({

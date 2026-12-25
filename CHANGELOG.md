@@ -4,6 +4,15 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0022 — Register of IT equipment (2026-12-26)
+
+- Added: a register of laptops, phones, servers and other equipment, with search, status, purchase and warranty (US-301, US-303, US-304).
+- Added: hand equipment to employees and take it back, with who had it before (US-302).
+- Added: employees see their own equipment on the home page and are notified; leaving checklists list what must be collected (US-305).
+- Added: feature "IT assets" with three options; tables `Asset` and `AssetAssignment` (migration `assets`).
+- Fixed: dates that do not exist, such as 30 February, are refused for employees.
+- Fixed: labels point to the right field when a page has two forms with the same field.
+
 ### CR-0021 — Checklists for joining, changing job and leaving (2026-12-25)
 
 - Added: checklists with tasks for managers, people administrators, IT and the access team; started for new employees on request and for leavers automatically (US-219).

@@ -24,7 +24,11 @@ describe("feature catalogue (US-122, US-123)", () => {
     expect([...effectiveSwitches(["unknown"])]).toEqual([]);
     // Needs are followed through: no owners means no owner approval.
     const noEmployees = ALL_SWITCHES.filter((k) => k !== "employees");
-    expect([...effectiveSwitches(noEmployees)]).toEqual(["applications"]);
+    expect([...effectiveSwitches(noEmployees)]).toEqual([
+      "applications",
+      "assets",
+      "assets.purchases",
+    ]);
     const noOwners = effectiveSwitches(ALL_SWITCHES.filter((k) => k !== "applications.owners"));
     expect(noOwners.has("access_requests")).toBe(true);
     expect(noOwners.has("access_requests.owner_approval")).toBe(false);

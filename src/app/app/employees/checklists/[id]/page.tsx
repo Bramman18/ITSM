@@ -39,9 +39,10 @@ async function Checklist({ params, searchParams }: PageProps<"/app/employees/che
   if (!c) notFound();
   const { done } = await searchParams;
   const now = new Date();
-  const { applications, canSignIn, reports } = c.stillOpen;
+  const { applications, canSignIn, reports, equipment } = c.stillOpen;
   const stillOpen = [
     ...(applications.length > 0 ? [`Access to ${applications.join(", ")}`] : []),
+    ...(equipment.length > 0 ? [`Equipment: ${equipment.join(", ")}`] : []),
     ...(canSignIn ? ["A sign-in account that still works"] : []),
     ...(reports > 0 ? [reports === 1 ? "1 direct report" : `${reports} direct reports`] : []),
   ];
@@ -82,7 +83,7 @@ async function Checklist({ params, searchParams }: PageProps<"/app/employees/che
           <h2 className="font-semibold">Still open in Nexora</h2>
           {stillOpen.length === 0 ? (
             <p className="text-zinc-500">
-              Nothing: no application access, sign-in account or direct reports.
+              Nothing: no application access, equipment, sign-in account or direct reports.
             </p>
           ) : (
             <ul className="ml-5 list-disc">

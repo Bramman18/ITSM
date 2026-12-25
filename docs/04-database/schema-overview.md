@@ -55,6 +55,8 @@ erDiagram
 | Checklist                              | yes                                | One employee joining, changing job or leaving (CR-0021); at most one open per employee and kind (partial unique index)                                                                                                                                                                           |
 | ChecklistTask                          | yes                                | A task in a checklist: who does it, due date, state; copied from the template at the start                                                                                                                                                                                                       |
 | ChecklistTemplate                      | yes                                | A tenant's own tasks per kind (JSON); without a row the ready-made tasks apply                                                                                                                                                                                                                   |
+| Asset                                  | yes                                | A piece of equipment (CR-0022): tag, category, serial number, status, place, purchase and warranty; retired, never deleted                                                                                                                                                                       |
+| AssetAssignment                        | yes                                | A period in which an employee had an asset; without `untilDate` they have it now (at most one per asset, partial unique index)                                                                                                                                                                   |
 
 ## Migrations
 
@@ -65,4 +67,4 @@ erDiagram
 
 ## Next additions (Phase 6–7)
 
-Employee, Application, ApplicationOwner, AccessPolicy, AccessRequest, Approval, ProvisioningTask, AccessReview, Asset, AssetType, AssetAssignment, Software, SoftwareInstallation, Licence.
+Employee, Application, ApplicationOwner, AccessPolicy, AccessRequest, Approval, ProvisioningTask, AccessReview, Software, SoftwareInstallation, Licence.

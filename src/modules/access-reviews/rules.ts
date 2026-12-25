@@ -1,5 +1,8 @@
 import type { ApprovalKind } from "@/modules/access-requests/rules";
+import { fromDay, toDay } from "@/modules/platform/dates";
 import type { SwitchKey } from "@/modules/platform/features/catalogue";
+
+export { fromDay, toDay };
 
 /** Pure rules and shared types for access reviews. Safe to use in client components. */
 
@@ -54,10 +57,6 @@ export function nextReviews(reviews: readonly Repeating[]) {
   }
   return next.sort((a, b) => a.due.getTime() - b.due.getTime());
 }
-
-/** Calendar dates travel as `YYYY-MM-DD` and are stored as midnight UTC. */
-export const toDay = (d: Date) => d.toISOString().slice(0, 10);
-export const fromDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
 export const isOverdue = (r: { status: ReviewStatus; dueDate: Date }, now: Date) =>
   r.status === "OPEN" && toDay(r.dueDate) < toDay(now);

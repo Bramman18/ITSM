@@ -1,0 +1,76 @@
+# EPIC-03: IT asset management
+
+Phase 7 of the [master plan](../../01-product/development-master-plan.md): the register of equipment, who has it, its status, and purchase and warranty details (CR-0022). Import of existing equipment, software with licences, and reports follow.
+
+Equipment is recorded by people for now. Collecting details automatically needs a connection to the customer's device management (Phase 9–10).
+
+---
+
+## US-301 Register equipment
+
+**As an** IT administrator, **I want** to record laptops, phones, servers and other equipment, **so that** we know what we own and where it is.
+
+- Priority: MVP · Status: **Done** (CR-0022)
+
+Acceptance criteria:
+
+1. With `asset:manage` I add an asset with an asset tag (required, unique) and a category (required), and optionally manufacturer, model, serial number (unique), department, location and notes. It starts as in stock or, for shared equipment such as printers, in use.
+2. The tag and the serial number are compared without regard to capital letters.
+3. With `asset:read` I list and search assets by tag, serial number, manufacturer, model and the employee who has it, and filter by category and status. Retired assets are hidden unless I ask for them.
+4. Assets are never deleted, only retired. Every change is audited and shown as history.
+5. A department or location cannot be removed while equipment is recorded there.
+6. Assets are tenant data: other organisations cannot see or change them (Row-Level Security).
+
+## US-302 Hand equipment to an employee
+
+**As an** IT administrator, **I want** to record who has each piece of equipment, **so that** I can get it back.
+
+- Priority: MVP · Status: **Done** (CR-0022)
+
+Acceptance criteria:
+
+1. I hand an asset to an employee with the day they received it and an optional note. The day may be in the past, for what people had already.
+2. At most one employee has an asset. Handing it on ends the period of the person before.
+3. Lost or retired equipment, and employees who have left, are refused.
+4. The asset shows who has it and who had it before; the employee's page shows their equipment.
+5. If somebody else changed the asset in the meantime, my click does not overwrite it.
+6. This is an option that can be switched off per customer.
+
+## US-303 Follow the status of equipment
+
+**As an** IT administrator, **I want** to record returns, repairs, losses and retirement, **so that** the register shows what we can use.
+
+- Priority: MVP · Status: **Done** (CR-0022)
+
+Acceptance criteria:
+
+1. An asset is in stock, in use, in repair, lost or stolen, or retired.
+2. Changing to in stock, lost or retired ends the employee's period; in repair does not.
+3. Lost and retired need a reason. Both can be undone, for example when something is found.
+4. Every change is audited with who had it and the note.
+
+## US-304 Purchase and warranty details
+
+**As an** IT administrator, **I want** to record purchase and warranty details, **so that** I can claim repairs and plan replacements.
+
+- Priority: MVP · Status: **Done** (CR-0022)
+
+Acceptance criteria:
+
+1. Supplier, order number, purchase date, cost with currency, and the end of the warranty; all optional.
+2. A cost needs a currency. The warranty cannot end before the purchase.
+3. I can list equipment whose warranty ends within 90 days.
+4. This is an option that can be switched off per customer; stored details are kept but hidden.
+
+## US-305 See my own equipment and what leavers still have
+
+**As an** employee, **I want** to see the equipment recorded as mine, **so that** I can report mistakes. **As an** IT administrator, **I want** to see what people who leave still have, **so that** nothing is lost.
+
+- Priority: MVP · Status: **Done** (CR-0022)
+
+Acceptance criteria:
+
+1. An employee with a sign-in account sees their equipment on the home page, with tag, serial number and since when. No permission is needed, and they see only their own.
+2. They are notified when equipment is handed to them or no longer recorded as theirs. Both are an option that can be switched off per customer.
+3. A leaving checklist lists the equipment the employee still has.
+4. The register can show equipment that is still with people who have left, and their page warns about it.

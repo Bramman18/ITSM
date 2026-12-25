@@ -44,6 +44,9 @@ export const PAGE_ACCESS = {
   "/app/applications": tenant("application:read"),
   "/app/applications/new": tenant("application:manage"),
   "/app/applications/[id]": tenant("application:read"),
+  "/app/assets": tenant("asset:read"),
+  "/app/assets/new": tenant("asset:manage"),
+  "/app/assets/[id]": tenant("asset:read"),
   "/app/requests": tenant("access_request:create"),
   "/app/requests/new": tenant("access_request:create"),
   "/app/requests/approvals": tenant("access_request:approve"),
@@ -237,6 +240,21 @@ export const ACTION_ACCESS = {
     file: "app/requests/reviews/actions.ts",
     fn: "cancelReviewAction",
     ...tenant("access_request:approve", "access_request:provision"),
+  },
+  "assets.save": {
+    file: "app/assets/actions.ts",
+    fn: "saveAssetAction",
+    ...tenant("asset:manage"),
+  },
+  "assets.handOver": {
+    file: "app/assets/actions.ts",
+    fn: "handOverAction",
+    ...tenant("asset:manage"),
+  },
+  "assets.changeStatus": {
+    file: "app/assets/actions.ts",
+    fn: "changeStatusAction",
+    ...tenant("asset:manage"),
   },
   "applications.save": {
     file: "app/applications/actions.ts",

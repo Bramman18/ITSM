@@ -201,7 +201,8 @@ export type DepartmentError =
   | "parent_not_found"
   | "cycle"
   | "has_children"
-  | "has_employees";
+  | "has_employees"
+  | "has_assets";
 
 type DeptResult<T> =
   | ({ ok: true } & T)
@@ -336,8 +337,8 @@ export async function updateDepartment(
 
 /**
  * Removal is blocked while the department has sub-departments or employees, exited ones
- * included, because their history refers to it (US-104 criterion 3, US-205). The asset
- * check comes with asset management.
+ * included, because their history refers to it (US-104 criterion 3, US-205), and
+ * while equipment is recorded there (US-301).
  */
 export async function deleteDepartment(
   tenantId: string,
@@ -354,6 +355,8 @@ export async function deleteDepartment(
       }
       const employees = await tx.employee.count({ where: { tenantId, departmentId: id } });
       if (employees > 0) return { ok: false, error: "has_employees", count: employees } as const;
+      const assets = await tx.asset.count({ where: { tenantId, departmentId: id } });
+      if (assets > 0) return { ok: false, error: "has_assets", count: assets } as const;
       await tx.department.delete({ where: { id } });
       await writeAudit(
         {
@@ -417,7 +420,12 @@ export async function getLocation(tenantId: string, id: string) {
 }
 
 export type LocationError =
-  "not_found" | "no_organisation" | "name_taken" | "invalid_country" | "has_employees";
+  | "not_found"
+  | "no_organisation"
+  | "name_taken"
+  | "invalid_country"
+  | "has_employees"
+  | "has_assets";
 
 type LocResult<T> =
   | ({ ok: true } & T)
@@ -522,7 +530,7 @@ export async function updateLocation(
   );
 }
 
-/** Blocked while employees (exited ones included) are assigned (US-205); assets come later. */
+/** Blocked while employees (exited ones included) are assigned (US-205) or equipment is there. */
 export async function deleteLocation(
   tenantId: string,
   id: string,
@@ -535,6 +543,8 @@ export async function deleteLocation(
       if (!l) throw new Refused("not_found");
       const employees = await tx.employee.count({ where: { tenantId, locationId: id } });
       if (employees > 0) return { ok: false, error: "has_employees", count: employees } as const;
+      const assets = await tx.asset.count({ where: { tenantId, locationId: id } });
+      if (assets > 0) return { ok: false, error: "has_assets", count: assets } as const;
       await tx.location.delete({ where: { id } });
       await writeAudit(
         {

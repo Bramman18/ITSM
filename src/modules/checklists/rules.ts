@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { addDays, fromDay, toDay } from "@/modules/platform/dates";
+
+export { addDays, fromDay, toDay };
 
 /** Pure rules, ready-made tasks and shared types for checklists. Safe in client components. */
 
@@ -93,12 +96,6 @@ export const READY_MADE: Record<ChecklistKind, readonly TemplateTask[]> = {
     t("HR", 0, "Mark the employee as left"),
   ],
 };
-
-const DAY = 24 * 60 * 60 * 1000;
-/** Calendar dates travel as `YYYY-MM-DD` and are stored as midnight UTC. */
-export const toDay = (d: Date) => d.toISOString().slice(0, 10);
-export const fromDay = (day: string) => new Date(`${day}T00:00:00Z`);
-export const addDays = (d: Date, days: number) => new Date(d.getTime() + days * DAY);
 
 /** When each task is due, soonest first. Never before today: nobody can work in the past. */
 export function planTasks(tasks: readonly TemplateTask[], date: Date, today: Date) {
