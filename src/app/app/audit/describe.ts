@@ -40,6 +40,7 @@ const ACTION_LABELS: Record<string, string> = {
   "access_request.cancelled": "Access request cancelled",
   "access_request.provided": "Access given",
   "access_request.removed": "Access removed",
+  "access_request.recorded": "Existing access recorded",
   "access_review.started": "Access review started",
   "access_review.kept": "Access confirmed in review",
   "access_review.marked_for_removal": "Access to be removed after review",

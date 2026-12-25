@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
-import { PageShell } from "@/components/page-shell";
+import { PageShell, secondaryLinkClass } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { ACCESS_VIEWS, accessList, type AccessView } from "@/modules/access-requests/queries";
-import { requirePageAccess } from "@/modules/platform/auth/current";
+import { Alert } from "@/components/ui";
+import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { RequestTable, RequestTabs, TabLinks } from "../request-ui";
 
 export const metadata: Metadata = { title: "Give and remove access" };
@@ -37,6 +38,7 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
   const user = await requirePageAccess("/app/requests/access");
   const raw = await searchParams;
   const f = Query.parse({ view: first(raw.view), q: first(raw.q), page: first(raw.page) });
+  const imported = Number(first(raw.imported));
   const result = await accessList(user.tenant.id, f);
 
   const href = (view: AccessView, page?: number) => {
@@ -53,13 +55,30 @@ async function Access({ searchParams }: PageProps<"/app/requests/access">) {
   };
 
   return (
-    <PageShell title="Access requests">
+    <PageShell
+      title="Access requests"
+      actions={
+        hasFeature(user, "access_requests.import") &&
+        hasPermissions(user, "access_request:approve", "access_request:provision") ? (
+          <Link href="/app/requests/access/import" className={secondaryLinkClass}>
+            Import existing access
+          </Link>
+        ) : null
+      }
+    >
       <RequestTabs user={user} active="/app/requests/access" />
       <TabLinks
         label="Lists"
         tabs={ACCESS_VIEWS.map((v) => ({ href: href(v), label: labels[v] }))}
         active={href(f.view)}
       />
+      {imported > 0 ? (
+        <Alert tone="info">
+          {imported === 1
+            ? "1 record of existing access was added."
+            : `${imported} records of existing access were added.`}
+        </Alert>
+      ) : null}
       <form
         method="get"
         role="search"

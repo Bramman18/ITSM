@@ -35,6 +35,7 @@ export const PAGE_ACCESS = {
   "/app/people/[userId]": tenant("user:read"),
   "/app/employees": tenant("employee:read"),
   "/app/employees/new": tenant("employee:manage"),
+  "/app/employees/import": tenant("employee:manage"),
   "/app/employees/[id]": tenant("employee:read"),
   "/app/applications": tenant("application:read"),
   "/app/applications/new": tenant("application:manage"),
@@ -43,6 +44,7 @@ export const PAGE_ACCESS = {
   "/app/requests/new": tenant("access_request:create"),
   "/app/requests/approvals": tenant("access_request:approve"),
   "/app/requests/access": tenant("access_request:provision"),
+  "/app/requests/access/import": tenant("access_request:approve", "access_request:provision"),
   "/app/requests/reviews": tenant("access_request:approve"),
   "/app/requests/reviews/new": tenant("access_request:approve", "access_request:provision"),
   // What a person sees of a review is checked per employee (US-215 criterion 1).
@@ -141,6 +143,12 @@ export const ACTION_ACCESS = {
     fn: "saveEmployeeAction",
     ...tenant("employee:manage"),
   },
+  // Adding missing departments and locations also needs `organisation:manage` (US-217).
+  "employees.import": {
+    file: "app/employees/import/actions.ts",
+    fn: "importEmployeesAction",
+    ...tenant("employee:manage"),
+  },
   "employees.linkAccount": {
     file: "app/employees/actions.ts",
     fn: "linkAccountAction",
@@ -180,6 +188,11 @@ export const ACTION_ACCESS = {
     file: "app/requests/actions.ts",
     fn: "removeAccessAction",
     ...tenant("access_request:provision"),
+  },
+  "requests.importAccess": {
+    file: "app/requests/access/import/actions.ts",
+    fn: "importAccessAction",
+    ...tenant("access_request:approve", "access_request:provision"),
   },
   "requests.startReview": {
     file: "app/requests/reviews/actions.ts",

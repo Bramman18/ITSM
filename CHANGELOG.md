@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0020 — CSV import of employees and existing access (2026-12-25)
+
+- Added: import employees from a CSV file, with managers, and optionally new departments and locations (US-217).
+- Added: import the access people had before Nexora; it is shown as existing access and can be reviewed (US-218).
+- Added: options "Employee import" and "Existing access import", switched on for tenants with the features they belong to.
+- Added: column `AccessRequest.preexisting` (migration `csv_import`).
+
 ### CR-0019 — Periodic access reviews (2026-12-24)
 
 - Added: access reviews, in which managers or application owners confirm who still needs access; the rest goes to "To remove" (US-214 to US-216).

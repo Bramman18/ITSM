@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Alert } from "@/components/ui";
 import { countMatchingAccounts } from "@/modules/employees/accounts";
 import { linkMatchingAction } from "./actions";
-import { PageShell, primaryLinkClass } from "@/components/page-shell";
+import { PageShell, primaryLinkClass, secondaryLinkClass } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
 import { EMPLOYEE_STATUSES, listEmployees } from "@/modules/employees/service";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
@@ -57,6 +57,7 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
   const canLink = hasPermissions(user, "employee:manage", "user:manage");
   const matching = canLink ? await countMatchingAccounts(user.tenant.id) : 0;
   const linked = Number(first(raw.linked));
+  const imported = Number(first(raw.imported));
   const showManagers = hasFeature(user, "employees.reporting_lines");
   const filtered = Boolean(f.q || f.status || f.department);
 
@@ -74,12 +75,24 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
       title="Employees"
       actions={
         canManage ? (
-          <Link href="/app/employees/new" className={primaryLinkClass}>
-            Add employee
-          </Link>
+          <div className="flex gap-3">
+            {hasFeature(user, "employees.import") ? (
+              <Link href="/app/employees/import" className={secondaryLinkClass}>
+                Import
+              </Link>
+            ) : null}
+            <Link href="/app/employees/new" className={primaryLinkClass}>
+              Add employee
+            </Link>
+          </div>
         ) : null
       }
     >
+      {imported > 0 ? (
+        <Alert tone="info">
+          {imported === 1 ? "1 employee was added." : `${imported} employees were added.`}
+        </Alert>
+      ) : null}
       {linked > 0 ? (
         <Alert tone="info">
           {linked === 1 ? "1 employee was linked" : `${linked} employees were linked`} to their

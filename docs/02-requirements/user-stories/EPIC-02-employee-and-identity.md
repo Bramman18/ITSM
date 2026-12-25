@@ -1,6 +1,6 @@
 # EPIC-02: Employee and identity management
 
-Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016, and access requests with approvals in CR-0018, and access reviews in CR-0019.
+Phase 6 of the [master plan](../../01-product/development-master-plan.md): employee records, reporting lines, the application catalogue, access requests, approvals and access reviews. Employee records, department and location assignment and reporting lines are built in CR-0015, and the application catalogue with owners in CR-0016, and access requests with approvals in CR-0018, access reviews in CR-0019, and CSV import in CR-0020.
 
 Employees are the organisation's staff records. They are separate from Nexora sign-in accounts (people in "People"): most employees will never sign in, and a sign-in account may belong to several organisations (ADR-0003). An employee who does sign in is linked to their account (US-209).
 
@@ -220,3 +220,36 @@ Acceptance criteria:
 2. Closing marks everything undecided as "not confirmed" and puts it on the "To remove" list. I must confirm this, seeing how many it concerns.
 3. A review started by mistake can be cancelled with a reason. Decisions already made stay; undecided access is left as it is.
 4. Closed and cancelled reviews cannot be changed and are never deleted.
+
+## US-217 Import employees from a spreadsheet
+
+**As an** organisation administrator, **I want** to load our staff list from a CSV file, **so that** I do not have to type every employee.
+
+- Priority: MVP · Status: **Done** (CR-0020)
+
+Acceptance criteria:
+
+1. With `employee:manage` I choose a CSV file or paste its text. Files separated by commas, semicolons or tabs work, as do files saved by Excel. I can download an example.
+2. Employee ID, first name, last name and start date are required; work email, job title, employment type, status, exit date, department, location and the manager's employee ID are optional. Columns are found by their heading, in any order; unknown columns are named and ignored.
+3. I say how dates are written in the file. Nexora never guesses between day/month and month/day.
+4. The file is checked first and nothing is saved. I see how many employees will be added, and every problem with its row and column. I can correct the text on the page and check again.
+5. The same rules apply as when adding one employee, including reporting loops. A manager may be in the file or already in Nexora.
+6. All rows are saved or none. Employees whose ID already exists are skipped and never changed, so importing the same file twice is harmless.
+7. With `organisation:manage` I can let the import add departments and locations that do not exist yet; otherwise an unknown one is a problem.
+8. Every added employee, department and location is audited. A file has at most 2,000 rows.
+9. Importing is an option that can be switched off per customer.
+
+## US-218 Record access people already have
+
+**As an** IAM administrator, **I want** to load the access people had before Nexora, **so that** "Who has access" is complete and access reviews cover everyone.
+
+- Priority: MVP · Status: **Done** (CR-0020)
+
+Acceptance criteria:
+
+1. Access administrators (`access_request:approve` and `access_request:provision`) import a CSV file with employee ID and application, and optionally since when and a note. It is checked first, as in US-217, and saved completely or not at all.
+2. The employee and the application must exist. Access or an open request that is already recorded is skipped.
+3. The access is shown as existing access, not as approved: nobody approved it in Nexora.
+4. It can be reviewed and removed like any other access. Access of people who have left, or to retired applications, appears under "To remove" at once.
+5. Every record is audited, marked when it is the administrator's own access. Employees are not notified.
+6. This is an option that can be switched off per customer.

@@ -296,6 +296,8 @@ model AccessRequest {
   removedAt          DateTime?
   removedById        String?             @db.Uuid
   removedReason      String?
+  /// Access from before Nexora, recorded without a request or approval (CR-0020).
+  preexisting        Boolean             @default(false)
   /// Set when a review found the access is not needed (CR-0019); it is then to be removed.
   removalRequestedAt DateTime?
   removalReason      String?

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
-import { PageShell, formatDateTime } from "@/components/page-shell";
+import { PageShell, formatDateTime, formatDay } from "@/components/page-shell";
 import { Detail, DetailGrid, LOADING } from "@/components/record-view";
 import { Alert } from "@/components/ui";
 import { getRequest, type RequestDetail } from "@/modules/access-requests/queries";
@@ -61,9 +61,15 @@ async function Request({ params, searchParams }: PageProps<"/app/requests/[id]">
           {r.employee.name}
           {r.jobTitle ? `, ${r.jobTitle}` : ""}
         </Detail>
-        <Detail label="Requested">{formatDateTime(r.createdAt)}</Detail>
+        <Detail label={r.preexisting ? "Recorded" : "Requested"}>
+          {formatDateTime(r.createdAt)}
+        </Detail>
         <Detail label="Approval">
-          <ApprovalBadge status={r.status} currentKind={r.currentKind} />
+          <ApprovalBadge
+            status={r.status}
+            currentKind={r.currentKind}
+            preexisting={r.preexisting}
+          />
         </Detail>
         <Detail label="Access">
           <AccessBadge provisioning={r.provisioning} toRemove={r.removalReason !== null} />
@@ -164,6 +170,11 @@ function Progress({ r }: { r: RequestDetail }) {
       note: s.comment,
     };
   });
+  if (r.recordedBy)
+    entries.push({
+      key: "recorded",
+      text: `Existing access${r.since ? ` since ${formatDay(r.since)}` : ""}, recorded by ${r.recordedBy}, ${formatDateTime(r.createdAt)}`,
+    });
   if (r.provided)
     entries.push({
       key: "provided",

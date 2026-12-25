@@ -126,7 +126,7 @@ async function Review({ params, searchParams }: PageProps<"/app/requests/reviews
           administrator={r.administrator}
           items={shown.items.map((i) => ({
             ...i,
-            sinceText: i.since ? formatDay(i.since) : "—",
+            sinceText: i.since ? `Since ${formatDay(i.since)}` : "Start unknown",
             decidedText:
               i.at && i.by
                 ? `${i.by}${i.byAdministrator ? " (access administrator)" : ""}, ${formatDateTime(i.at)}`

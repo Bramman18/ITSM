@@ -14,10 +14,12 @@ import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
 export type FeatureKey = "employees" | "applications" | "access_requests";
 export type OptionKey =
   | "employees.reporting_lines"
+  | "employees.import"
   | "applications.owners"
   | "access_requests.manager_approval"
   | "access_requests.owner_approval"
-  | "access_requests.reviews";
+  | "access_requests.reviews"
+  | "access_requests.import";
 export type SwitchKey = FeatureKey | OptionKey;
 
 interface Switch<K extends SwitchKey> {
@@ -42,6 +44,11 @@ export const FEATURES: readonly Feature[] = [
         key: "employees.reporting_lines",
         name: "Managers and reporting lines",
         description: "Record each employee's manager and see direct reports.",
+      },
+      {
+        key: "employees.import",
+        name: "Employee import",
+        description: "Add many employees at once from a CSV file.",
       },
     ],
   },
@@ -80,6 +87,11 @@ export const FEATURES: readonly Feature[] = [
         key: "access_requests.reviews",
         name: "Access reviews",
         description: "Managers or owners regularly confirm who still needs access.",
+      },
+      {
+        key: "access_requests.import",
+        name: "Existing access import",
+        description: "Record the access people had before Nexora from a CSV file.",
       },
     ],
   },

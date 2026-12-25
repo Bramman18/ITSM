@@ -15,6 +15,7 @@ const row = {
   currentKind: true,
   provisioning: true,
   removalRequestedAt: true,
+  preexisting: true,
   reason: true,
   createdAt: true,
   employee: { select: { id: true, firstName: true, lastName: true, status: true } },
@@ -281,9 +282,13 @@ export async function getRequest(
         at: i.decidedAt!,
         comment: i.comment,
       })),
-      provided: r.providedAt
-        ? { at: r.providedAt, by: r.providedBy?.displayName ?? null, note: r.providedNote }
-        : null,
+      /** Existing access is shown as recorded, not as given (US-218). */
+      recordedBy: r.preexisting ? (r.providedBy?.displayName ?? "a former user") : null,
+      since: r.preexisting ? r.providedAt : null,
+      provided:
+        r.providedAt && !r.preexisting
+          ? { at: r.providedAt, by: r.providedBy?.displayName ?? null, note: r.providedNote }
+          : null,
       removed: r.removedAt
         ? { at: r.removedAt, by: r.removedBy?.displayName ?? null, note: r.removedReason }
         : null,

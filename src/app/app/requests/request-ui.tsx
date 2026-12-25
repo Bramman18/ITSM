@@ -28,10 +28,14 @@ const PROVISIONING: Record<Exclude<Provisioning, "NONE">, [Tone, string]> = {
 export function ApprovalBadge({
   status,
   currentKind,
+  preexisting,
 }: {
   status: RequestStatus;
   currentKind: ApprovalKind | null;
+  preexisting: boolean;
 }) {
+  // Nobody approved it in Nexora, so it must not look approved (US-218).
+  if (preexisting) return <Badge tone="grey">Existing access</Badge>;
   const [tone, label] = STATUS[status];
   return (
     <Badge tone={tone}>
@@ -160,7 +164,11 @@ export function RequestTable({
               ) : null}
               <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(r.createdAt)}</td>
               <td className="px-4 py-3">
-                <ApprovalBadge status={r.status} currentKind={r.currentKind} />
+                <ApprovalBadge
+                  status={r.status}
+                  currentKind={r.currentKind}
+                  preexisting={r.preexisting}
+                />
               </td>
               <td className="px-4 py-3">
                 <AccessBadge

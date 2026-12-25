@@ -134,7 +134,7 @@ export function DecisionTable({
                   <td className="px-4 py-3">
                     {i.application}
                     <div className="max-w-xs text-xs text-zinc-500">
-                      Since {i.sinceText}: “{i.reason}”
+                      {i.sinceText}: “{i.reason}”
                     </div>
                     {administrator && i.decision === "PENDING" ? (
                       <div className="text-xs text-zinc-500">

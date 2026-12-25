@@ -30,8 +30,17 @@ export async function writeAudit(
   input: AuditInput,
   client: Pick<Prisma.TransactionClient, "auditEvent"> = db,
 ): Promise<void> {
+  await writeAudits([input], client);
+}
+
+/** Many events at once, for changes that touch many records (imports). */
+export async function writeAudits(
+  inputs: AuditInput[],
+  client: Pick<Prisma.TransactionClient, "auditEvent"> = db,
+): Promise<void> {
+  if (inputs.length === 0) return;
   await client.auditEvent.createMany({
-    data: {
+    data: inputs.map((input) => ({
       action: input.action,
       tenantId: input.tenantId ?? null,
       actorUserId: input.actorUserId ?? null,
@@ -39,6 +48,6 @@ export async function writeAudit(
       entityId: input.entityId,
       metadata: input.metadata,
       ipAddress: input.ipAddress ?? null,
-    },
+    })),
   });
 }
