@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-26 (CR-0023).
+Last updated: 2026-12-26 (CR-0024).
 
 ## Phases
 
@@ -28,7 +28,7 @@ Last updated: 2026-12-26 (CR-0023).
 | 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
 | 5     | Platform foundation                          | Done        | MVP scope complete and exit criterion met (CR-0003 to CR-0014); custom roles and two-step login deferred |
 | 6     | Employee and identity management             | Done for MVP | See the Phase 6 table below; reminders and email wait for background jobs |
-| 7 | IT asset management | In progress | Equipment register and import done (CR-0022, CR-0023); see the Phase 7 table below |
+| 7 | IT asset management | In progress | Equipment and software licences done (CR-0022 to CR-0024); reports remain; see the Phase 7 table below |
 | 8–16 | CMDB and IT service management through launch | Not started | |
 
 ## Phase 5 – Platform foundation
@@ -77,7 +77,7 @@ Phase 6 deliverable: "Employees can request application access and authorised ma
 | 1 | Asset categories | Done | CR-0022 | Own categories if customers ask |
 | 2 | Asset registration | Done | CR-0022, CR-0023 | |
 | 3 | Hardware inventory | Done | CR-0022 | Automatic discovery comes with integrations |
-| 4 | Software inventory | Not started |  |  |
+| 4 | Software inventory | Partly done | CR-0016, CR-0024 | Applications and licences are recorded; finding installed software comes with integrations |
 | 5 | Asset ownership | Done | CR-0022 |  |
 | 6 | Employee asset assignment | Done | CR-0022 |  |
 | 7 | Department mapping | Done | CR-0022 |  |
@@ -85,7 +85,7 @@ Phase 6 deliverable: "Employees can request application access and authorised ma
 | 9 | Asset transfers | Done | CR-0022 |  |
 | 10 | Asset returns | Done | CR-0022 |  |
 | 11 | Warranty information | Done | CR-0022 | Reminders once background jobs exist |
-| 12 | Software licence records | Not started |  |  |
+| 12 | Software licence records | Done | CR-0024 | Reminders once background jobs exist |
 | 13 | Asset reporting | Not started |  |  |
 
 Phase 7 deliverable: "IT administrators can manage organisational hardware and software records and track their ownership and lifecycle."

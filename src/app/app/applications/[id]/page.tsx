@@ -10,6 +10,9 @@ import { employeeNames, employeeOptions } from "@/modules/employees/service";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { Alert } from "@/components/ui";
 import { getAccessPolicy, myOpenRequest } from "@/modules/access-requests/queries";
+import { listLicences } from "@/modules/licences/queries";
+import { seatsText } from "@/modules/licences/rules";
+import { LicenceBadges } from "../../assets/licences/licence-ui";
 import { PolicyForm } from "./policy-form";
 import { ApplicationForm } from "../application-form";
 import {
@@ -76,6 +79,10 @@ async function Application({ params, searchParams }: PageProps<"/app/application
     ? await getAccessPolicy(user.tenant.id, id)
     : null;
   const mine = canRequest ? await myOpenRequest(user.tenant.id, user.userId, id) : null;
+  const licences =
+    hasFeature(user, "assets.licences") && hasPermissions(user, "asset:read")
+      ? await listLicences(user.tenant.id, { applicationId: id })
+      : null;
   const linkPeople = hasPermissions(user, "employee:read");
   const { owner, backupOwner, id: applicationId, ...values } = application;
   const notice = query.created
@@ -174,6 +181,40 @@ async function Application({ params, searchParams }: PageProps<"/app/application
             showManager={hasFeature(user, "access_requests.manager_approval")}
             showOwner={hasFeature(user, "access_requests.owner_approval")}
           />
+        </section>
+      ) : null}
+
+      {licences ? (
+        <section className="flex flex-col gap-2 text-sm">
+          <h2 className="font-semibold">Software licences</h2>
+          {licences.length === 0 ? (
+            <p className="text-zinc-500">None.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {licences.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/app/assets/licences/${l.id}`}
+                    className="text-blue-600 hover:underline"
+                  >
+                    {l.name}
+                  </Link>
+                  <span className="text-zinc-500">{seatsText(l.seats, l.used)}</span>
+                  <LicenceBadges {...l} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {hasPermissions(user, "asset:manage") ? (
+            <p>
+              <Link
+                href={`/app/assets/licences/new?application=${applicationId}`}
+                className="text-blue-600 hover:underline"
+              >
+                Add licence
+              </Link>
+            </p>
+          ) : null}
         </section>
       ) : null}
 

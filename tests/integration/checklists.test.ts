@@ -410,6 +410,7 @@ describe("doing tasks (US-220)", () => {
       applications: ["Payroll"],
       canSignIn: true,
       equipment: [],
+      licences: [],
       reports: 0,
     });
   });

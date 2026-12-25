@@ -25,7 +25,9 @@ export type OptionKey =
   | "assets.assignments"
   | "assets.own_equipment"
   | "assets.purchases"
-  | "assets.import";
+  | "assets.import"
+  | "assets.licences"
+  | "assets.licence_people";
 export type SwitchKey = FeatureKey | OptionKey;
 
 interface Switch<K extends SwitchKey> {
@@ -115,7 +117,8 @@ export const FEATURES: readonly Feature[] = [
   {
     key: "assets",
     name: "IT assets",
-    description: "A register of laptops, phones, servers and other equipment.",
+    description:
+      "A register of laptops, phones, servers and other equipment, and of software licences.",
     options: [
       {
         key: "assets.assignments",
@@ -138,6 +141,18 @@ export const FEATURES: readonly Feature[] = [
         key: "assets.import",
         name: "Equipment import",
         description: "Add existing equipment, with who has it, from a CSV file.",
+      },
+      {
+        key: "assets.licences",
+        name: "Software licences",
+        description: "Record licences for applications: seats, dates and when they end.",
+        requires: ["applications"],
+      },
+      {
+        key: "assets.licence_people",
+        name: "Licences per employee",
+        description: "Record who uses each licence and see free seats.",
+        requires: ["assets.licences", "employees"],
       },
     ],
   },

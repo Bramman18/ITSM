@@ -1,6 +1,6 @@
 # EPIC-03: IT asset management
 
-Phase 7 of the [master plan](../../01-product/development-master-plan.md): the register of equipment, who has it, its status, and purchase and warranty details (CR-0022), and import of existing equipment (CR-0023). Software with licences, and reports follow.
+Phase 7 of the [master plan](../../01-product/development-master-plan.md): the register of equipment, who has it, its status, and purchase and warranty details (CR-0022), import of existing equipment (CR-0023), and software licences (CR-0024). Reports follow.
 
 Equipment is recorded by people for now. Collecting details automatically needs a connection to the customer's device management (Phase 9–10).
 
@@ -92,3 +92,41 @@ Acceptance criteria:
 7. With `organisation:manage` the import can add missing departments and locations.
 8. Every added asset is audited. A file has at most 2,000 rows.
 9. This is an option that can be switched off per customer.
+
+## US-307 Record software licences
+
+**As an** IT administrator, **I want** to record the licences we bought, **so that** we know what we have and when it ends.
+
+- Priority: MVP · Status: **Done** (CR-0024)
+
+Acceptance criteria:
+
+1. With `asset:manage` I add a licence for an application of the catalogue: name (once per application), type (subscription or bought once), number of seats (empty means no limit), start, end or renewal day and notes. With the purchase option also supplier, order number and cost.
+2. With `asset:read` I search licences and show those that end within 60 days, are used more than bought, are with people who left, or have ended. Ended licences are hidden otherwise.
+3. An application's page lists its licences.
+4. Licence keys are secrets: there is no field for them, and the form asks not to write them in the notes.
+5. Changes are audited and shown as history. Software licences are an option that can be switched off per customer; it needs the application catalogue.
+
+## US-308 Give licences to employees
+
+**As an** IT administrator, **I want** to record who uses each licence, **so that** I see free seats and take licences back.
+
+- Priority: MVP · Status: **Done** (CR-0024)
+
+Acceptance criteria:
+
+1. I give a licence to a current employee, once each, and take it back. Ended licences cannot be given.
+2. Giving more than was bought is possible with a clear warning, because the register must show when that happens.
+3. Licences are shown on the employee's page. Those of somebody who leaves are on the leaving checklist and marked until they are taken back.
+4. This is a separate option per customer.
+
+## US-309 Compare licences with access
+
+**As an** IT administrator, **I want** to see who has access to an application but no licence, **so that** we buy and give out the right number.
+
+- Priority: MVP · Status: **Done** (CR-0024)
+
+Acceptance criteria:
+
+1. A licence shows the current employees with recorded access to its application and no valid licence for it.
+2. I can give it to all of them at once.

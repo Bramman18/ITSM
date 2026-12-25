@@ -8,6 +8,7 @@ const ACTION_LABELS: Record<string, string> = {
   "organisation.updated": "Profile updated",
   "asset.holder.updated": "Handed over",
   "asset.status.updated": "Status changed",
+  "licence.people.updated": "People changed",
 };
 
 function actionLabel(action: string) {

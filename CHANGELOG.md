@@ -4,6 +4,12 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0024 — Software licences (2026-12-26)
+
+- Added: software licences with seats, dates and cost, and who uses them (US-307, US-308).
+- Added: people with access but no licence, and giving it to all of them (US-309).
+- Added: options "Software licences" and "Licences per employee" (migration `licences`).
+
 ### CR-0023 — Import of existing equipment (2026-12-26)
 
 - Added: import equipment from a CSV file, with who has it (US-306).

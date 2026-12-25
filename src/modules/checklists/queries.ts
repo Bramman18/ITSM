@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { withTenant } from "@/server/db";
 import { equipmentOf } from "@/modules/assets/queries";
+import { licencesOf } from "@/modules/licences/queries";
 import { TEAM_PERMISSION, subject, taskPeople } from "./people";
 import type { ChecklistStatus, Team } from "./rules";
 
@@ -152,6 +153,7 @@ export async function getChecklist(tenantId: string, input: { id: string; userId
           })
         : 0;
     const equipment = c.kind === "LEAVE" ? await equipmentOf(tx, tenantId, c.employeeId) : [];
+    const licences = c.kind === "LEAVE" ? await licencesOf(tx, tenantId, c.employeeId) : [];
     return {
       ...toRow(c),
       administrator,
@@ -167,6 +169,7 @@ export async function getChecklist(tenantId: string, input: { id: string; userId
         canSignIn: c.kind === "LEAVE" && c.employee.membership?.status === "ACTIVE",
         reports,
         equipment: equipment.map((a) => `${a.name} (${a.tag})`),
+        licences: licences.map((l) => l.name),
       },
       items: c.tasks.map((t) => ({
         id: t.id,

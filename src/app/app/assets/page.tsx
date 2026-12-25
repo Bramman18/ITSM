@@ -75,18 +75,23 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
     <PageShell
       title="Assets"
       actions={
-        canManage ? (
-          <div className="flex flex-wrap justify-end gap-3">
-            {hasFeature(user, "assets.import") ? (
-              <Link href="/app/assets/import" className={secondaryLinkClass}>
-                Import
-              </Link>
-            ) : null}
+        <div className="flex flex-wrap justify-end gap-3">
+          {hasFeature(user, "assets.licences") ? (
+            <Link href="/app/assets/licences" className={secondaryLinkClass}>
+              Software licences
+            </Link>
+          ) : null}
+          {canManage && hasFeature(user, "assets.import") ? (
+            <Link href="/app/assets/import" className={secondaryLinkClass}>
+              Import
+            </Link>
+          ) : null}
+          {canManage ? (
             <Link href="/app/assets/new" className={primaryLinkClass}>
               Add asset
             </Link>
-          </div>
-        ) : null
+          ) : null}
+        </div>
       }
     >
       {imported > 0 ? (

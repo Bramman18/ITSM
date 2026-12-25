@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { AssetFields, ASSET_FIELDS, Day } from "@/modules/assets/fields";
+import { AssetFields, ASSET_FIELDS } from "@/modules/assets/fields";
 import { ASSET_STATUSES, FIRST_STATUSES, NOTE_MAX } from "@/modules/assets/rules";
 import {
   changeStatus,
@@ -12,6 +12,7 @@ import {
   type AssetError,
 } from "@/modules/assets/service";
 import { requireActionAccess } from "@/modules/platform/auth/current";
+import { Day } from "@/modules/platform/fields";
 import type { ActionKey } from "@/modules/platform/rbac/access";
 import { getRequestInfo } from "@/server/request-info";
 

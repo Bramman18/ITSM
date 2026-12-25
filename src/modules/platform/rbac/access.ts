@@ -47,6 +47,9 @@ export const PAGE_ACCESS = {
   "/app/assets": tenant("asset:read"),
   "/app/assets/new": tenant("asset:manage"),
   "/app/assets/import": tenant("asset:manage"),
+  "/app/assets/licences": tenant("asset:read"),
+  "/app/assets/licences/new": tenant("asset:manage"),
+  "/app/assets/licences/[id]": tenant("asset:read"),
   "/app/assets/[id]": tenant("asset:read"),
   "/app/requests": tenant("access_request:create"),
   "/app/requests/new": tenant("access_request:create"),
@@ -261,6 +264,26 @@ export const ACTION_ACCESS = {
   "assets.changeStatus": {
     file: "app/assets/actions.ts",
     fn: "changeStatusAction",
+    ...tenant("asset:manage"),
+  },
+  "assets.saveLicence": {
+    file: "app/assets/licences/actions.ts",
+    fn: "saveLicenceAction",
+    ...tenant("asset:manage"),
+  },
+  "assets.giveLicence": {
+    file: "app/assets/licences/actions.ts",
+    fn: "giveLicenceAction",
+    ...tenant("asset:manage"),
+  },
+  "assets.giveLicenceToAll": {
+    file: "app/assets/licences/actions.ts",
+    fn: "giveLicenceToAllAction",
+    ...tenant("asset:manage"),
+  },
+  "assets.takeLicence": {
+    file: "app/assets/licences/actions.ts",
+    fn: "takeLicenceAction",
     ...tenant("asset:manage"),
   },
   "applications.save": {

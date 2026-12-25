@@ -85,6 +85,7 @@ Modules are grouped by area. `platform` is the foundation every other module bui
 | `access-reviews`         | Periodic reviews: who still needs their access                             | `rules.ts`, `people.ts`, `service.ts`, `queries.ts`                 |
 | `checklists`             | Tasks when people join, change job or leave                                | `rules.ts`, `people.ts`, `service.ts`, `templates.ts`, `queries.ts` |
 | `assets`                 | Equipment: register, who has it, status, purchase and warranty             | `rules.ts`, `fields.ts`, `service.ts`, `queries.ts`, `import.ts`    |
+| `licences`               | Software licences: seats, dates, who uses them, comparison with access     | `rules.ts`, `fields.ts`, `service.ts`, `queries.ts`                 |
 
 Conventions every module follows:
 

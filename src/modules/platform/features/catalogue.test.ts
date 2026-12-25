@@ -29,6 +29,7 @@ describe("feature catalogue (US-122, US-123)", () => {
       "assets",
       "assets.purchases",
       "assets.import",
+      "assets.licences",
     ]);
     const noOwners = effectiveSwitches(ALL_SWITCHES.filter((k) => k !== "applications.owners"));
     expect(noOwners.has("access_requests")).toBe(true);
