@@ -4,6 +4,11 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0023 — Import of existing equipment (2026-12-26)
+
+- Added: import equipment from a CSV file, with who has it (US-306).
+- Added: option "Equipment import", switched on for tenants with IT assets (migration `asset_import`).
+
 ### CR-0022 — Register of IT equipment (2026-12-26)
 
 - Added: a register of laptops, phones, servers and other equipment, with search, status, purchase and warranty (US-301, US-303, US-304).

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
-import { PageShell, primaryLinkClass } from "@/components/page-shell";
+import { PageShell, primaryLinkClass, secondaryLinkClass } from "@/components/page-shell";
 import { LOADING } from "@/components/record-view";
+import { Alert } from "@/components/ui";
 import { ASSET_VIEWS, listAssets } from "@/modules/assets/queries";
 import {
   ASSET_CATEGORIES,
@@ -51,6 +52,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
     page: first(raw.page),
   });
   const result = await listAssets(user.tenant.id, f);
+  const imported = Number(first(raw.imported));
   const canManage = hasPermissions(user, "asset:manage");
   const showPeople = hasFeature(user, "assets.assignments");
   const linkPeople = hasPermissions(user, "employee:read");
@@ -74,12 +76,24 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
       title="Assets"
       actions={
         canManage ? (
-          <Link href="/app/assets/new" className={primaryLinkClass}>
-            Add asset
-          </Link>
+          <div className="flex flex-wrap justify-end gap-3">
+            {hasFeature(user, "assets.import") ? (
+              <Link href="/app/assets/import" className={secondaryLinkClass}>
+                Import
+              </Link>
+            ) : null}
+            <Link href="/app/assets/new" className={primaryLinkClass}>
+              Add asset
+            </Link>
+          </div>
         ) : null
       }
     >
+      {imported > 0 ? (
+        <Alert tone="info">
+          {imported === 1 ? "1 asset was added." : `${imported} assets were added.`}
+        </Alert>
+      ) : null}
       <form
         method="get"
         role="search"
@@ -156,7 +170,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
           {filtered
             ? "No assets match these filters."
             : canManage
-              ? "No assets yet. Use “Add asset” to record the first one."
+              ? "No assets yet. Use “Add asset” for the first one, or “Import” for a whole list."
               : "No assets have been recorded yet."}
         </p>
       ) : (
@@ -174,7 +188,7 @@ async function Assets({ searchParams }: PageProps<"/app/assets">) {
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {result.assets.map((a) => (
                 <tr key={a.id}>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 whitespace-nowrap">
                     <Link
                       href={`/app/assets/${a.id}`}
                       className="font-medium text-blue-600 hover:underline"

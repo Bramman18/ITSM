@@ -11,6 +11,7 @@ import {
   type ImportReport,
   type Problem,
 } from "@/modules/platform/import/csv";
+import { createdByImport, importPlaces } from "@/modules/platform/import/places";
 import { EmployeeFields } from "./fields";
 import { EMPLOYEE_COLUMNS, type EmployeeColumn } from "./import-columns";
 import type { EmployeeInput, EmployeeStatus, EmploymentType } from "./service";
@@ -51,7 +52,6 @@ const LABEL = Object.fromEntries(EMPLOYEE_COLUMNS.map((c) => [c.key, c.label])) 
   EmployeeColumn,
   string
 >;
-const NAME_MAX = 120;
 const CHUNK = 500;
 const lower = (s: string) => s.trim().toLowerCase();
 
@@ -114,12 +114,8 @@ export async function importEmployees(
         existing.set(lower(e.employeeNumber), e);
         if (e.workEmail) emails.add(e.workEmail);
       }
-      const named = async (rows: Promise<{ id: string; name: string }[]>) =>
-        new Map((await rows).map((r) => [lower(r.name), r.id]));
-      const select = { id: true, name: true } as const;
-      const departments = await named(tx.department.findMany({ where: { tenantId }, select }));
-      const locations = await named(tx.location.findMany({ where: { tenantId }, select }));
-      const added = { Department: [] as Named[], Location: [] as Named[] };
+      const base = { tenantId, organisationId: org.id };
+      const places = await importPlaces(tx, base, file.createMissing);
 
       // ── Every row by itself ──
       const firstRow = new Map<string, number>();
@@ -193,22 +189,10 @@ export async function importEmployees(
           emails.add(input.workEmail);
         }
 
-        const place = (kind: "Department" | "Location", known: Map<string, string>) => {
-          const column = kind === "Department" ? "department" : "location";
-          const name = values[column];
-          if (!name) return null;
-          const id = known.get(lower(name));
-          if (id) return id;
-          if (!file.createMissing)
-            return bad(column, `“${name}” does not exist in Nexora. Add it, or correct the name.`);
-          if (name.length > NAME_MAX) return bad(column, "This name is too long.");
-          const created = { id: randomUUID(), name };
-          known.set(lower(name), created.id);
-          added[kind].push(created);
-          return created.id;
-        };
-        const departmentId = place("Department", departments);
-        const locationId = place("Location", locations);
+        const departmentId = places.find("Department", values.department, (m) =>
+          bad("department", m),
+        );
+        const locationId = places.find("Location", values.location, (m) => bad("location", m));
         if (reportingLines && values.manager) managers.set(number, lower(values.manager));
 
         if (input)
@@ -274,29 +258,12 @@ export async function importEmployees(
         notes.push(
           `${skipped} ${skipped === 1 ? "employee is" : "employees are"} already in Nexora and will not be changed.`,
         );
-      for (const [kind, list] of Object.entries(added))
-        if (list.length > 0)
-          notes.push(`New ${kind.toLowerCase()}s: ${list.map((d) => d.name).join(", ")}.`);
+      notes.push(...places.notes());
       if (problems.length > 0 || !save || ordered.length === 0)
         return report(ordered.length, skipped);
 
       // ── Saving ──
-      const events: AuditInput[] = [];
-      const event = (entityType: string, entityId: string, after: object) =>
-        events.push({
-          action: `${entityType.toLowerCase()}.created`,
-          tenantId,
-          actorUserId: actor.actorUserId,
-          entityType,
-          entityId,
-          metadata: { after: { ...after }, import: true },
-          ipAddress: actor.ipAddress,
-        });
-      const base = { tenantId, organisationId: org.id };
-      await tx.department.createMany({ data: added.Department.map((d) => ({ ...base, ...d })) });
-      await tx.location.createMany({ data: added.Location.map((l) => ({ ...base, ...l })) });
-      added.Department.forEach((d) => event("Department", d.id, { name: d.name }));
-      added.Location.forEach((l) => event("Location", l.id, { name: l.name }));
+      const events: AuditInput[] = await places.save(actor);
       for (let i = 0; i < ordered.length; i += CHUNK)
         await tx.employee.createMany({
           data: ordered.slice(i, i + CHUNK).map(({ id, input }) => ({
@@ -307,7 +274,8 @@ export async function importEmployees(
             exitDate: input.exitDate ? new Date(`${input.exitDate}T00:00:00Z`) : null,
           })),
         });
-      ordered.forEach((d) => event("Employee", d.id, d.input));
+      for (const d of ordered)
+        events.push(createdByImport(tenantId, actor, "Employee", d.id, d.input));
       for (let i = 0; i < events.length; i += CHUNK)
         await writeAudits(events.slice(i, i + CHUNK), tx);
       return report(ordered.length, skipped, true);
@@ -315,5 +283,3 @@ export async function importEmployees(
     { timeout: 30_000 },
   );
 }
-
-type Named = { id: string; name: string };

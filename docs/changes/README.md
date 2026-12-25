@@ -37,3 +37,4 @@ Every change to Nexora — feature, fix, configuration, infrastructure or docume
 | [CR-0020](CR-0020-csv-import.md)                     | CSV import of employees and existing access                          | 2026-12-25 | US-217, US-218                         | Done   |
 | [CR-0021](CR-0021-joining-and-leaving-checklists.md) | Checklists for joining, changing job and leaving                     | 2026-12-25 | US-219, US-220, US-221                 | Done   |
 | [CR-0022](CR-0022-it-assets.md)                      | Register of IT equipment                                             | 2026-12-26 | US-301 to US-305                       | Done   |
+| [CR-0023](CR-0023-asset-import.md)                   | Import of existing equipment                                         | 2026-12-26 | US-306                                 | Done   |

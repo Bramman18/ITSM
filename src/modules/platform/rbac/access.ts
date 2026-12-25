@@ -46,6 +46,7 @@ export const PAGE_ACCESS = {
   "/app/applications/[id]": tenant("application:read"),
   "/app/assets": tenant("asset:read"),
   "/app/assets/new": tenant("asset:manage"),
+  "/app/assets/import": tenant("asset:manage"),
   "/app/assets/[id]": tenant("asset:read"),
   "/app/requests": tenant("access_request:create"),
   "/app/requests/new": tenant("access_request:create"),
@@ -244,6 +245,12 @@ export const ACTION_ACCESS = {
   "assets.save": {
     file: "app/assets/actions.ts",
     fn: "saveAssetAction",
+    ...tenant("asset:manage"),
+  },
+  // Adding missing departments and locations also needs `organisation:manage` (US-306).
+  "assets.import": {
+    file: "app/assets/import/actions.ts",
+    fn: "importAssetsAction",
     ...tenant("asset:manage"),
   },
   "assets.handOver": {

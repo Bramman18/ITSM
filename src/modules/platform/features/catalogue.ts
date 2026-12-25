@@ -24,7 +24,8 @@ export type OptionKey =
   | "access_requests.import"
   | "assets.assignments"
   | "assets.own_equipment"
-  | "assets.purchases";
+  | "assets.purchases"
+  | "assets.import";
 export type SwitchKey = FeatureKey | OptionKey;
 
 interface Switch<K extends SwitchKey> {
@@ -132,6 +133,11 @@ export const FEATURES: readonly Feature[] = [
         key: "assets.purchases",
         name: "Purchase and warranty",
         description: "Record supplier, order, cost and the end of the warranty.",
+      },
+      {
+        key: "assets.import",
+        name: "Equipment import",
+        description: "Add existing equipment, with who has it, from a CSV file.",
       },
     ],
   },

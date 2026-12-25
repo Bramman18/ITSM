@@ -132,7 +132,7 @@ describe("features per tenant (US-122)", () => {
     expect(here?.history[0]).toMatchObject({
       action: "platform.tenant_features_changed",
       detail:
-        "off: Managers and reporting lines, Employee import, Joining and leaving checklists, Own checklist tasks, Application catalogue, Application owners, Access requests, Manager approval, Application owner approval, Access reviews, Existing access import, IT assets, Equipment per employee, Own equipment, Purchase and warranty",
+        "off: Managers and reporting lines, Employee import, Joining and leaving checklists, Own checklist tasks, Application catalogue, Application owners, Access requests, Manager approval, Application owner approval, Access reviews, Existing access import, IT assets, Equipment per employee, Own equipment, Purchase and warranty, Equipment import",
     });
     expect((await getTenantDetail(otherTenantId))?.features).toEqual([...ALL_SWITCHES]);
   });

@@ -121,7 +121,7 @@ function clean(input: AssetInput): AssetInput {
   return v;
 }
 
-const toData = (v: AssetInput) => ({
+export const toData = (v: AssetInput) => ({
   ...v,
   purchaseDate: v.purchaseDate && fromDay(v.purchaseDate),
   warrantyEnd: v.warrantyEnd && fromDay(v.warrantyEnd),

@@ -1,6 +1,6 @@
 # EPIC-03: IT asset management
 
-Phase 7 of the [master plan](../../01-product/development-master-plan.md): the register of equipment, who has it, its status, and purchase and warranty details (CR-0022). Import of existing equipment, software with licences, and reports follow.
+Phase 7 of the [master plan](../../01-product/development-master-plan.md): the register of equipment, who has it, its status, and purchase and warranty details (CR-0022), and import of existing equipment (CR-0023). Software with licences, and reports follow.
 
 Equipment is recorded by people for now. Collecting details automatically needs a connection to the customer's device management (Phase 9–10).
 
@@ -74,3 +74,21 @@ Acceptance criteria:
 2. They are notified when equipment is handed to them or no longer recorded as theirs. Both are an option that can be switched off per customer.
 3. A leaving checklist lists the equipment the employee still has.
 4. The register can show equipment that is still with people who have left, and their page warns about it.
+
+## US-306 Import existing equipment
+
+**As an** IT administrator, **I want** to load the equipment we already have from a file, **so that** I do not have to type hundreds of laptops.
+
+- Priority: MVP · Status: **Done** (CR-0023)
+
+Acceptance criteria:
+
+1. With `asset:manage` I choose a CSV file (from Excel, for example) or paste the rows. An example file can be downloaded.
+2. Asset tag and category are required; every other field of an asset, its status, the employee who has it and since when are optional. Columns are found by their heading, in any order; common other names work too.
+3. The employee is found by employee ID or work email. Without a date the equipment is recorded as received today, and the check says so.
+4. The file is checked first and nothing is saved. I see every problem with its row and column, and can correct the text on the page.
+5. All rows are saved or none. Assets whose tag already exists are skipped and never changed.
+6. Equipment may be recorded with somebody who has left, because that is what must be found. Lost and retired need no reason here. Employees are not notified.
+7. With `organisation:manage` the import can add missing departments and locations.
+8. Every added asset is audited. A file has at most 2,000 rows.
+9. This is an option that can be switched off per customer.
