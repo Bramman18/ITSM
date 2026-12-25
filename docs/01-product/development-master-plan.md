@@ -16,7 +16,7 @@
 
 Kept up to date with every change record (`docs/changes/`). Status: **Done**, **In progress**, **Partly done** (some parts built, the rest planned), **Not started**.
 
-Last updated: 2026-12-25 (CR-0020).
+Last updated: 2026-12-25 (CR-0021).
 
 ## Phases
 
@@ -27,7 +27,7 @@ Last updated: 2026-12-25 (CR-0020).
 | 3     | UI/UX design                                 | Not started | Screens are designed as each feature is built; a design system and wireframes are still to do          |
 | 4     | Development environment and foundation       | Done        | Next.js, TypeScript, PostgreSQL, Prisma, Docker, GitHub, CI (CR-0001, CR-0002); code guide (CR-0013)    |
 | 5     | Platform foundation                          | Done        | MVP scope complete and exit criterion met (CR-0003 to CR-0014); custom roles and two-step login deferred |
-| 6     | Employee and identity management             | In progress | See the Phase 6 table below                                                                             |
+| 6     | Employee and identity management             | Done for MVP | See the Phase 6 table below; reminders and email wait for background jobs |
 | 7–16  | IT asset management through launch           | Not started |                                                                                                         |
 
 ## Phase 5 – Platform foundation
@@ -53,7 +53,7 @@ Phase 5 exit criterion: "Tenant isolation and role-based access tests pass."
 
 | #   | Item                              | Status      | Change records   | Remaining                                                                       |
 | --- | --------------------------------- | ----------- | ---------------- | ------------------------------------------------------------------------------- |
-| 1 | Employee management | Partly done | CR-0015, CR-0018, CR-0020 | Onboarding, transfer and offboarding workflows |
+| 1 | Employee management | Done | CR-0015, CR-0018, CR-0020, CR-0021 | Reminders for checklist tasks once background jobs exist |
 | 2   | Department management             | Done        | CR-0007, CR-0015 | Employees are assigned to departments; removal is blocked while assigned        |
 | 3   | Employee-manager relationships    | Done        | CR-0015          | Org chart view later                                                            |
 | 4 | Application catalogue | Done | CR-0016 | |

@@ -92,20 +92,26 @@ export async function saveEmployeeAction(_prev: FormState, formData: FormData): 
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
-    return { fieldErrors, values };
+    const startChecklist = String(formData.get("startChecklist") ?? "");
+    return { fieldErrors, values: { ...values, startChecklist } };
   }
 
   const id = String(formData.get("id") ?? "");
   if (!id) {
-    const result = await createEmployee(tenantId, parsed.data, who);
-    if (!result.ok) return { ...failure(result.error, result.count), values };
+    const startChecklist = formData.get("startChecklist") === "yes";
+    const result = await createEmployee(tenantId, parsed.data, who, { startChecklist });
+    if (!result.ok)
+      return {
+        ...failure(result.error, result.count),
+        values: { ...values, startChecklist: startChecklist ? "yes" : "" },
+      };
     redirect(`/app/employees/${result.id}?created=1`);
   }
   if (!z.uuid().safeParse(id).success) return { error: "Invalid request." };
   const result = await updateEmployee(tenantId, id, parsed.data, who);
   if (!result.ok) return { ...failure(result.error, result.count), values };
   // A fresh URL drops any "added" notice and re-renders the details and history.
-  redirect(`/app/employees/${id}?saved=1`);
+  redirect(`/app/employees/${id}?saved=${result.moved ? "moved" : 1}`);
 }
 
 const optionalId = z.union([z.literal("").transform(() => null), z.uuid()]);

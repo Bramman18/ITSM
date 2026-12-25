@@ -32,6 +32,7 @@ export function EmployeeForm({
   departments,
   locations,
   managers,
+  offerChecklist = false,
 }: {
   id?: string;
   employee?: EmployeeValues;
@@ -41,6 +42,8 @@ export function EmployeeForm({
   locations: Option[];
   /** null when the organisation does not have managers and reporting lines. */
   managers: Option[] | null;
+  /** Ask whether to start the joining checklist (new employees only). */
+  offerChecklist?: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveEmployeeAction, {});
   const v = state.values ?? employee;
@@ -169,6 +172,25 @@ export function EmployeeForm({
           hint="Only when the status is Left."
         />
       </fieldset>
+
+      {offerChecklist ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="startChecklist"
+            value="yes"
+            defaultChecked={state.values ? state.values.startChecklist === "yes" : true}
+            className="mt-1"
+          />
+          <span>
+            Start the joining checklist
+            <span className="block text-xs text-zinc-500">
+              Managers and IT are notified about their tasks. Untick it for people who already work
+              here.
+            </span>
+          </span>
+        </label>
+      ) : null}
 
       <div>
         <Button type="submit" disabled={pending}>

@@ -74,18 +74,23 @@ async function Employees({ searchParams }: PageProps<"/app/employees">) {
     <PageShell
       title="Employees"
       actions={
-        canManage ? (
-          <div className="flex gap-3">
-            {hasFeature(user, "employees.import") ? (
-              <Link href="/app/employees/import" className={secondaryLinkClass}>
-                Import
-              </Link>
-            ) : null}
+        <div className="flex flex-wrap justify-end gap-3">
+          {hasFeature(user, "employees.checklists") ? (
+            <Link href="/app/employees/checklists" className={secondaryLinkClass}>
+              Checklists
+            </Link>
+          ) : null}
+          {canManage && hasFeature(user, "employees.import") ? (
+            <Link href="/app/employees/import" className={secondaryLinkClass}>
+              Import
+            </Link>
+          ) : null}
+          {canManage ? (
             <Link href="/app/employees/new" className={primaryLinkClass}>
               Add employee
             </Link>
-          </div>
-        ) : null
+          ) : null}
+        </div>
       }
     >
       {imported > 0 ? (

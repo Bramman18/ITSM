@@ -46,6 +46,13 @@ const ACTION_LABELS: Record<string, string> = {
   "access_review.marked_for_removal": "Access to be removed after review",
   "access_review.closed": "Access review closed",
   "access_review.cancelled": "Access review cancelled",
+  "checklist.started": "Checklist started",
+  "checklist.task_done": "Checklist task done",
+  "checklist.task_not_needed": "Checklist task not needed",
+  "checklist.task_reopened": "Checklist task opened again",
+  "checklist.completed": "Checklist completed",
+  "checklist.cancelled": "Checklist cancelled",
+  "checklist.template_changed": "Checklist tasks changed",
   "department.created": "Department added",
   "department.updated": "Department changed",
   "department.deleted": "Department removed",
@@ -66,6 +73,7 @@ const AREA_LABELS: Record<string, string> = {
   application: "Applications",
   access_request: "Access requests",
   access_review: "Access reviews",
+  checklist: "Joining and leaving checklists",
 };
 
 export function actionLabel(action: string): string {

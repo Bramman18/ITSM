@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PageShell, secondaryLinkClass } from "@/components/page-shell";
+import { TabLinks } from "@/components/tab-links";
 import { LOADING } from "@/components/record-view";
 import { ACCESS_VIEWS, accessList, type AccessView } from "@/modules/access-requests/queries";
 import { Alert } from "@/components/ui";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
-import { RequestTable, RequestTabs, TabLinks } from "../request-ui";
+import { RequestTable, RequestTabs } from "../request-ui";
 
 export const metadata: Metadata = { title: "Give and remove access" };
 

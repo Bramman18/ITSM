@@ -5,11 +5,12 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { PageShell, formatDateTime, formatDay } from "@/components/page-shell";
 import { Detail, DetailGrid, LOADING } from "@/components/record-view";
+import { TabLinks } from "@/components/tab-links";
 import { Alert } from "@/components/ui";
 import { REVIEW_VIEWS, getReview, type ReviewView } from "@/modules/access-reviews/queries";
 import { isOverdue } from "@/modules/access-reviews/rules";
 import { hasFeature, requirePageAccess } from "@/modules/platform/auth/current";
-import { TabLinks } from "../../request-ui";
+
 import { CancelForm, CloseForm, DecisionTable } from "../review-forms";
 import { REVIEWER_LABELS, ReviewBadge } from "../review-ui";
 

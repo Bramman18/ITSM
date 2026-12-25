@@ -36,6 +36,10 @@ export const PAGE_ACCESS = {
   "/app/employees": tenant("employee:read"),
   "/app/employees/new": tenant("employee:manage"),
   "/app/employees/import": tenant("employee:manage"),
+  // Which tasks and checklists a person sees is checked per checklist (US-220).
+  "/app/employees/checklists": tenant("employee:read"),
+  "/app/employees/checklists/tasks": tenant("employee:manage"),
+  "/app/employees/checklists/[id]": tenant("employee:read"),
   "/app/employees/[id]": tenant("employee:read"),
   "/app/applications": tenant("application:read"),
   "/app/applications/new": tenant("application:manage"),
@@ -158,6 +162,26 @@ export const ACTION_ACCESS = {
     file: "app/employees/actions.ts",
     fn: "linkMatchingAction",
     ...tenant("employee:manage", "user:manage"),
+  },
+  "checklists.start": {
+    file: "app/employees/checklists/actions.ts",
+    fn: "startChecklistAction",
+    ...tenant("employee:manage"),
+  },
+  "checklists.setTask": {
+    file: "app/employees/checklists/actions.ts",
+    fn: "setTaskAction",
+    ...tenant("employee:read"),
+  },
+  "checklists.cancel": {
+    file: "app/employees/checklists/actions.ts",
+    fn: "cancelChecklistAction",
+    ...tenant("employee:manage"),
+  },
+  "checklists.saveTemplate": {
+    file: "app/employees/checklists/actions.ts",
+    fn: "saveTemplateAction",
+    ...tenant("employee:manage"),
   },
   "applications.saveAccessPolicy": {
     file: "app/applications/actions.ts",

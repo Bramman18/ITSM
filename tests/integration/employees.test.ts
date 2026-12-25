@@ -200,8 +200,16 @@ describe("employee records (US-201)", () => {
   it("records only the fields that changed, and ignores unknown ones", async () => {
     const id = await add({ firstName: "Omar" });
     const input = { ...(await current(id)), jobTitle: "Analyst", isAdmin: true } as EmployeeInput;
-    expect(await updateEmployee(tenantId, id, input, actor)).toEqual({ ok: true, changed: true });
-    expect(await updateEmployee(tenantId, id, input, actor)).toEqual({ ok: true, changed: false });
+    expect(await updateEmployee(tenantId, id, input, actor)).toEqual({
+      ok: true,
+      changed: true,
+      moved: false,
+    });
+    expect(await updateEmployee(tenantId, id, input, actor)).toEqual({
+      ok: true,
+      changed: false,
+      moved: false,
+    });
     const [latest] = (await getEmployee(tenantId, id))!.history;
     expect(latest.metadata).toEqual({ before: { jobTitle: null }, after: { jobTitle: "Analyst" } });
   });

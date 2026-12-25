@@ -2,24 +2,13 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Tx } from "@/server/db";
 import { tenantSwitches } from "@/modules/platform/features/service";
-import type { PermissionKey } from "@/modules/platform/rbac/catalogue";
+import { ableMember } from "@/modules/platform/rbac/members";
 import type { ApprovalKind } from "./rules";
 
 /**
  * Who may decide (US-212). Always worked out from the current managers, owners, roles
  * and memberships, so a change in the organisation takes effect on waiting requests.
  */
-
-/** Members who can act now and hold every permission, through any of their roles. */
-function ableMember(...permissions: PermissionKey[]): Prisma.MembershipWhereInput {
-  return {
-    status: "ACTIVE",
-    user: { status: "ACTIVE" },
-    AND: permissions.map((key) => ({
-      roles: { some: { role: { permissions: { some: { permission: { key } } } } } },
-    })),
-  };
-}
 
 const ADMIN = ["access_request:approve", "access_request:provision"] as const;
 

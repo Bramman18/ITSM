@@ -253,3 +253,50 @@ Acceptance criteria:
 4. It can be reviewed and removed like any other access. Access of people who have left, or to retired applications, appears under "To remove" at once.
 5. Every record is audited, marked when it is the administrator's own access. Employees are not notified.
 6. This is an option that can be switched off per customer.
+
+## US-219 Checklists for joining, moving and leaving
+
+**As an** organisation administrator, **I want** a checklist when somebody joins, changes job or leaves, **so that** nothing is forgotten, such as a laptop or access that must be removed.
+
+- Priority: MVP · Status: **Done** (CR-0021)
+
+Acceptance criteria:
+
+1. With `employee:manage` I start a joining, moving or leaving checklist from an employee's page, for a date (first day, day of the change, last working day). A leaving checklist can be started before the employee leaves.
+2. When adding an employee I choose whether the joining checklist starts. Importing employees starts none.
+3. Marking an employee as left starts the leaving checklist, unless one is open or was completed in the last 90 days. Open joining and moving checklists are cancelled.
+4. If somebody marked as left comes back, their open leaving checklist is cancelled.
+5. An employee has at most one open checklist of each kind.
+6. A checklist ends by itself when no task is open. I can cancel one with a reason.
+7. The page of a leaving checklist shows what is still open in Nexora: application access, a sign-in account, direct reports.
+8. Starting, completing and cancelling are audited. This is an option that can be switched off per customer.
+
+## US-220 My checklist tasks
+
+**As a** manager or member of the IT team, **I want** to see what I have to do for people who join, move or leave, **so that** it is done on time.
+
+- Priority: MVP · Status: **Done** (CR-0021)
+
+Acceptance criteria:
+
+1. Every task belongs to the employee's manager, the people administrators (`employee:manage`), the IT team (`asset:manage`) or the access team (`access_request:provision`). When nobody in that role can act, it goes to the people administrators.
+2. I am notified once when a checklist with tasks for me starts. I see my open tasks in one list, soonest first, with overdue ones marked, and a link on the home page.
+3. I mark a task as done, or as not needed with a reason. I can open it again.
+4. Any member of the team can do a team's task. People administrators can do every task.
+5. Nobody can do tasks in their own checklist, administrators included.
+6. I can open a checklist only if I have a task in it or am a people administrator.
+7. If somebody else changed the task in the meantime, my click does not overwrite it. Every change is audited.
+
+## US-221 Our own checklists
+
+**As an** organisation administrator, **I want** to change the tasks of each checklist, **so that** they match how we work.
+
+- Priority: MVP · Status: **Done** (CR-0021)
+
+Acceptance criteria:
+
+1. Every organisation starts with ready-made tasks for joining, moving and leaving.
+2. With `employee:manage` I add, change and remove tasks: what to do, who does it and how many days before or after the date it is due. A checklist has 1 to 30 tasks.
+3. A change applies to checklists started afterwards; running ones stay as they are.
+4. I can go back to the ready-made tasks.
+5. Changes are audited. This is an option that can be switched off per customer; the ready-made tasks are used then.

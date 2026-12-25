@@ -238,7 +238,7 @@ describe("application owners (US-208)", () => {
     const retired = { ...first, status: "RETIRED" as const };
     await updateApplication(tenantId, firstId, retired, actor);
     await updateApplication(tenantId, secondId, { ...second, backupOwnerId: null }, actor);
-    expect(await leave()).toEqual({ ok: true, changed: true });
+    expect(await leave()).toEqual({ ok: true, changed: true, moved: false });
 
     // The retired application keeps the name and can still be corrected…
     expect(
@@ -261,7 +261,7 @@ describe("employees whose manager has left (US-204)", () => {
 
     expect(
       await updateEmployee(tenantId, report.id, { ...report.input, jobTitle: "Clerk" }, actor),
-    ).toEqual({ ok: true, changed: true });
+    ).toEqual({ ok: true, changed: true, moved: false });
     expect((await getEmployee(tenantId, report.id))?.manager?.name).toBe("Old Boss");
     // Coming back needs a current manager.
     expect(

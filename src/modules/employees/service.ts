@@ -5,6 +5,7 @@ import { writeAudit, type Actor } from "@/modules/platform/audit/audit";
 import { entityHistory, withoutFields } from "@/modules/platform/audit/query";
 import { tenantSwitches } from "@/modules/platform/features/service";
 import { closeForLeaver } from "@/modules/access-requests/service";
+import { employeeJoined, employeeLeft, employeeReturned } from "@/modules/checklists/service";
 
 /**
  * Employee records (US-201 to US-205).
@@ -222,6 +223,7 @@ export async function createEmployee(
   tenantId: string,
   input: EmployeeInput,
   actor: Actor,
+  options: { startChecklist?: boolean } = {},
 ): Promise<EmployeeResult<{ id: string }>> {
   const v = clean(input);
   return guard<{ id: string }>(async () => {
@@ -255,6 +257,8 @@ export async function createEmployee(
         },
         tx,
       );
+      if (options.startChecklist && v.status !== "EXITED")
+        await employeeJoined(tx, tenantId, created.id, v.startDate, actor);
       return { ok: true, id: created.id } as const;
     });
   });
@@ -265,9 +269,9 @@ export async function updateEmployee(
   id: string,
   input: EmployeeInput,
   actor: Actor,
-): Promise<EmployeeResult<{ changed: boolean }>> {
+): Promise<EmployeeResult<{ changed: boolean; moved: boolean }>> {
   const v = clean(input);
-  return guard<{ changed: boolean }>(async () => {
+  return guard<{ changed: boolean; moved: boolean }>(async () => {
     checkDates(v);
     return withTenant(tenantId, async (tx) => {
       await lockTenant(tx, tenantId);
@@ -278,7 +282,7 @@ export async function updateEmployee(
       const reportingLines = features.has("employees.reporting_lines");
       if (!reportingLines) v.managerId = before.managerId;
       const changes = diff(before, v);
-      if (!changes) return { ok: true, changed: false } as const;
+      if (!changes) return { ok: true, changed: false, moved: false } as const;
 
       // An unseen, unchanged manager is not checked: nobody could correct it.
       const checked = reportingLines ? v : { ...v, managerId: null };
@@ -315,7 +319,18 @@ export async function updateEmployee(
         },
         tx,
       );
-      return { ok: true, changed: true } as const;
+      if (v.status === "EXITED" && before.status !== "EXITED")
+        await employeeLeft(tx, tenantId, id, v.exitDate!, actor);
+      if (v.status !== "EXITED" && before.status === "EXITED")
+        await employeeReturned(tx, tenantId, id, actor);
+      // Perhaps a new job rather than a correction; the page then offers a checklist.
+      const moved =
+        v.status !== "EXITED" &&
+        before.status !== "EXITED" &&
+        (["jobTitle", "departmentId", "managerId"] as const).some(
+          (k) => before[k] && before[k] !== v[k],
+        );
+      return { ok: true, changed: true, moved } as const;
     });
   });
 }

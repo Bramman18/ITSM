@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
+import { myTasks } from "@/modules/checklists/queries";
+import { isOverdue } from "@/modules/checklists/rules";
+import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listAvailableTenants } from "@/modules/platform/auth/service";
 import { switchTenantAction } from "./actions";
 
@@ -20,6 +22,12 @@ export default function AppHomePage() {
 async function AppHome() {
   const user = await requirePageAccess("/app");
   const tenants = await listAvailableTenants(user.userId);
+  const tasks =
+    user.tenant && hasPermissions(user, "employee:read") && hasFeature(user, "employees.checklists")
+      ? await myTasks(user.tenant.id, user.userId)
+      : [];
+  const now = new Date();
+  const overdue = tasks.filter((t) => isOverdue(t, now)).length;
 
   return (
     <>
@@ -42,6 +50,25 @@ async function AppHome() {
             className="mt-3 inline-block rounded-md bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-700"
           >
             Manage tenants →
+          </Link>
+        </section>
+      ) : null}
+
+      {tasks.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-medium text-zinc-500">For you to do</h2>
+          <Link
+            href="/app/employees/checklists"
+            className="rounded-lg border border-zinc-200 p-4 text-sm hover:border-blue-600 dark:border-zinc-800"
+          >
+            <span className="font-medium">
+              {tasks.length === 1 ? "1 task" : `${tasks.length} tasks`}
+            </span>{" "}
+            for people who join, change job or leave
+            {overdue > 0 ? (
+              <span className="text-red-700 dark:text-red-300">, {overdue} overdue</span>
+            ) : null}{" "}
+            →
           </Link>
         </section>
       ) : null}

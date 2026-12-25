@@ -30,21 +30,24 @@ model Tenant {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  organisations     Organisation[]
-  departments       Department[]
-  locations         Location[]
-  memberships       Membership[]
-  roles             Role[]
-  auditEvents       AuditEvent[]
-  sessions          Session[]
-  notifications     Notification[]
-  employees         Employee[]
-  applications      Application[]
-  features          TenantFeature[]
-  accessRequests    AccessRequest[]
-  accessReviews     AccessReview[]
-  accessReviewItems AccessReviewItem[]
-  accessApprovals   AccessApproval[]
+  organisations      Organisation[]
+  departments        Department[]
+  locations          Location[]
+  memberships        Membership[]
+  roles              Role[]
+  auditEvents        AuditEvent[]
+  sessions           Session[]
+  notifications      Notification[]
+  employees          Employee[]
+  applications       Application[]
+  features           TenantFeature[]
+  accessRequests     AccessRequest[]
+  accessReviews      AccessReview[]
+  accessReviewItems  AccessReviewItem[]
+  accessApprovals    AccessApproval[]
+  checklistTemplates ChecklistTemplate[]
+  checklists         Checklist[]
+  checklistTasks     ChecklistTask[]
 }
 
 /// A feature or option switched on for a tenant (US-122). No row means it is off.
@@ -179,6 +182,7 @@ model Employee {
   ownedApplications    Application[]   @relation("ApplicationOwner")
   backedUpApplications Application[]   @relation("ApplicationBackupOwner")
   accessRequests       AccessRequest[]
+  checklists           Checklist[]
 
   @@unique([tenantId, employeeNumber])
   @@unique([tenantId, workEmail])
@@ -406,6 +410,95 @@ model AccessReviewItem {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Checklists for joining, moving and leaving (Phase 6, CR-0021)
+// ─────────────────────────────────────────────────────────────
+
+enum ChecklistKind {
+  JOIN
+  MOVE
+  LEAVE
+}
+
+enum ChecklistStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+/// Who does a task; the people are worked out from current managers and roles.
+enum ChecklistTeam {
+  MANAGER
+  HR
+  IT
+  ACCESS
+}
+
+enum ChecklistTaskState {
+  OPEN
+  DONE
+  NOT_NEEDED
+}
+
+/// A tenant's own tasks for one kind of checklist. Without a row the ready-made tasks
+/// in `modules/checklists/rules.ts` are used.
+model ChecklistTemplate {
+  tenantId  String        @db.Uuid
+  kind      ChecklistKind
+  tasks     Json // [{title, details, team, days}]
+  updatedAt DateTime      @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, kind])
+}
+
+/// One employee joining, moving or leaving. At most one open per employee and kind
+/// (partial unique index in the migration).
+model Checklist {
+  id           String          @id @default(uuid()) @db.Uuid
+  tenantId     String          @db.Uuid
+  employeeId   String          @db.Uuid
+  kind         ChecklistKind
+  date         DateTime        @db.Date // first day, day of the change or last working day
+  status       ChecklistStatus @default(OPEN)
+  closedReason String? // why it was cancelled
+  closedAt     DateTime?
+  startedById  String?         @db.Uuid
+  createdAt    DateTime        @default(now())
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee  Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startedBy User?           @relation("ChecklistStarter", fields: [startedById], references: [id], onDelete: SetNull)
+  tasks     ChecklistTask[]
+
+  @@index([tenantId, status, date])
+  @@index([employeeId])
+}
+
+model ChecklistTask {
+  id          String             @id @default(uuid()) @db.Uuid
+  tenantId    String             @db.Uuid
+  checklistId String             @db.Uuid
+  position    Int
+  title       String
+  details     String?
+  team        ChecklistTeam
+  dueDate     DateTime           @db.Date
+  state       ChecklistTaskState @default(OPEN)
+  comment     String?
+  decidedById String?            @db.Uuid
+  decidedAt   DateTime?
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  checklist Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  decidedBy User?     @relation("ChecklistTaskDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([checklistId])
+  @@index([tenantId, state])
+  @@index([decidedById])
+}
+
+// ─────────────────────────────────────────────────────────────
 // Identity: users, memberships, sessions
 // ─────────────────────────────────────────────────────────────
 
@@ -441,13 +534,15 @@ model User {
   notifications     Notification[] @relation("NotificationRecipient")
   sentNotifications Notification[] @relation("NotificationActor")
 
-  accessRequests  AccessRequest[]    @relation("AccessRequester")
-  accessProvided  AccessRequest[]    @relation("AccessProvider")
-  accessRemoved   AccessRequest[]    @relation("AccessRemover")
-  accessDecisions AccessApproval[]   @relation("AccessDecider")
-  reviewsStarted  AccessReview[]     @relation("ReviewStarter")
-  reviewsClosed   AccessReview[]     @relation("ReviewCloser")
-  reviewDecisions AccessReviewItem[] @relation("ReviewDecider")
+  accessRequests        AccessRequest[]    @relation("AccessRequester")
+  accessProvided        AccessRequest[]    @relation("AccessProvider")
+  accessRemoved         AccessRequest[]    @relation("AccessRemover")
+  accessDecisions       AccessApproval[]   @relation("AccessDecider")
+  reviewsStarted        AccessReview[]     @relation("ReviewStarter")
+  reviewsClosed         AccessReview[]     @relation("ReviewCloser")
+  reviewDecisions       AccessReviewItem[] @relation("ReviewDecider")
+  startedChecklists     Checklist[]        @relation("ChecklistStarter")
+  decidedChecklistTasks ChecklistTask[]    @relation("ChecklistTaskDecider")
 }
 
 enum AuthTokenPurpose {

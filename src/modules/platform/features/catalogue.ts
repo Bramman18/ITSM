@@ -15,6 +15,8 @@ export type FeatureKey = "employees" | "applications" | "access_requests";
 export type OptionKey =
   | "employees.reporting_lines"
   | "employees.import"
+  | "employees.checklists"
+  | "employees.own_checklists"
   | "applications.owners"
   | "access_requests.manager_approval"
   | "access_requests.owner_approval"
@@ -49,6 +51,17 @@ export const FEATURES: readonly Feature[] = [
         key: "employees.import",
         name: "Employee import",
         description: "Add many employees at once from a CSV file.",
+      },
+      {
+        key: "employees.checklists",
+        name: "Joining and leaving checklists",
+        description: "Tasks for managers and IT when people join, change job or leave.",
+      },
+      {
+        key: "employees.own_checklists",
+        name: "Own checklist tasks",
+        description: "Change the ready-made tasks to match how the organisation works.",
+        requires: ["employees.checklists"],
       },
     ],
   },

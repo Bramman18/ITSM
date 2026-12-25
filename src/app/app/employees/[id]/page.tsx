@@ -3,15 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import { PageShell } from "@/components/page-shell";
+import { PageShell, formatDay } from "@/components/page-shell";
 import { Detail, DetailGrid, HistoryList, LOADING } from "@/components/record-view";
 import { applicationsOwnedBy } from "@/modules/applications/service";
 import { accountChoices } from "@/modules/employees/accounts";
 import { employeeNames, employeeOptions, getEmployee } from "@/modules/employees/service";
+import { listChecklists } from "@/modules/checklists/queries";
+import { KINDS, KIND_LABELS } from "@/modules/checklists/rules";
 import { Alert } from "@/components/ui";
 import { hasFeature, hasPermissions, requirePageAccess } from "@/modules/platform/auth/current";
 import { listDepartments, listLocations } from "@/modules/platform/organisation/service";
 import { parentOptions } from "../../organisation/departments/tree";
+import { ChecklistBadge } from "../checklists/checklist-ui";
+import { StartForm } from "../checklists/checklist-forms";
 import { AccountForm } from "./account-form";
 import { EmployeeForm } from "../employee-form";
 import { EmployeeStatusBadge, STATUS_LABELS, TYPE_LABELS } from "../employee-ui";
@@ -85,10 +89,20 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
     return value;
   };
 
+  const checklists =
+    canManage && hasFeature(user, "employees.checklists")
+      ? {
+          open: (await listChecklists(tenantId, { ended: false, employeeId: id })).checklists,
+          ended: (await listChecklists(tenantId, { ended: true, employeeId: id })).checklists,
+        }
+      : null;
+
   const notice = query.created
     ? "Employee added."
     : query.saved
-      ? "Employee saved."
+      ? query.saved === "moved" && checklists
+        ? "Employee saved. If this is a new job rather than a correction, start a checklist for it below."
+        : "Employee saved."
       : query.account
         ? "Sign-in account saved."
         : undefined;
@@ -162,6 +176,32 @@ async function Employee({ params, searchParams }: PageProps<"/app/employees/[id]
                 (a) => employee.workEmail && a.email.toLowerCase() === employee.workEmail,
               )?.value ?? null
             }
+          />
+        </section>
+      ) : null}
+
+      {checklists ? (
+        <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+          <h2 className="font-semibold">Checklists</h2>
+          {[...checklists.open, ...checklists.ended].map((c) => (
+            <div key={c.id} className="flex flex-wrap items-center gap-3">
+              <Link
+                href={`/app/employees/checklists/${c.id}`}
+                className="font-medium text-blue-600 hover:underline"
+              >
+                {KIND_LABELS[c.kind]}, {formatDay(c.date)}
+              </Link>
+              <ChecklistBadge {...c} />
+            </div>
+          ))}
+          <StartForm
+            key={checklists.open.length}
+            employeeId={employee.id}
+            kinds={KINDS.filter(
+              (k) =>
+                !checklists.open.some((c) => c.kind === k) &&
+                (k === "LEAVE" || employee.status !== "EXITED"),
+            )}
           />
         </section>
       ) : null}

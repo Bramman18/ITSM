@@ -31,6 +31,7 @@ async function NewEmployee() {
         departments={parentOptions(departments)}
         locations={locations.map((l) => ({ value: l.id, label: l.name }))}
         managers={managers}
+        offerChecklist={hasFeature(user, "employees.checklists")}
       />
     </PageShell>
   );

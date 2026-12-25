@@ -4,6 +4,13 @@ All notable changes to Nexora are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### CR-0021 — Checklists for joining, changing job and leaving (2026-12-25)
+
+- Added: checklists with tasks for managers, people administrators, IT and the access team; started for new employees on request and for leavers automatically (US-219).
+- Added: "My tasks", with a link on the home page and notifications (US-220).
+- Added: each organisation can change the ready-made tasks (US-221).
+- Added: options "Joining and leaving checklists" and "Own checklist tasks"; tables `Checklist`, `ChecklistTask` and `ChecklistTemplate` (migration `checklists`).
+
 ### CR-0020 — CSV import of employees and existing access (2026-12-25)
 
 - Added: import employees from a CSV file, with managers, and optionally new departments and locations (US-217).
